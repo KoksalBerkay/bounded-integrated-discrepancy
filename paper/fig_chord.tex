@@ -1,0 +1,43 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=.85\linewidth,
+  height=2.04in,
+  xmin=.09, xmax=1.045,
+  ymin=-.155, ymax=.004,
+  xtick={.125,.5,.833333333,1},
+  xticklabels={$a$,$t$,$x$,$b$},
+  tick label style={font=\small},
+  axis y line=none,
+  axis x line*=bottom,
+  axis line style={black!65},
+  samples=40,
+  enlargelimits=false,
+  clip=false
+]
+\addplot[curveblue, very thick, domain=.125:.25] {-3*x^2/2};
+\addplot[curveblue, very thick, domain=.25:.5] {x-.25-3*x^2/2};
+\addplot[curveblue, very thick, domain=.5:5/6] {2*x-.75-3*x^2/2};
+\addplot[curveblue, very thick, domain=5/6:1] {3*x-.75-5/6-3*x^2/2};
+\coordinate (a) at (axis cs:.125,-.0234375);
+\coordinate (t) at (axis cs:.5,-.125);
+\coordinate (x) at (axis cs:.833333333,-.125);
+\coordinate (b) at (axis cs:1,-.083333333);
+\coordinate (tshort) at (axis cs:.5,-.0772058824);
+\coordinate (tfull) at (axis cs:.5,-.0491071429);
+\coordinate (xfull) at (axis cs:.833333333,-.0719246032);
+\draw[chordgreen, thick] (a) -- (x);
+\draw[chordgreen, thick, densely dashed] (a) -- (b);
+\draw[black!50, dotted] (axis cs:.5,-.155) -- (t);
+\draw[black!50, dotted] (axis cs:.833333333,-.155) -- (x);
+\draw[black!70, <->] (t) -- (tshort);
+\draw[black!70, <->] (tshort) -- (tfull);
+\draw[black!70, <->] (x) -- (xfull);
+\draw[black!50, dotted] (xfull) -- (axis cs:.833333333,-.052);
+\node[above, font=\small] at (axis cs:.833333333,-.052) {$\Gamma_{G_3}(a,x,b)$};
+\fill[curveblue] (a) circle[radius=1.5pt];
+\fill[curveblue] (t) circle[radius=1.5pt];
+\fill[pointred] (x) circle[radius=1.8pt];
+\fill[curveblue] (b) circle[radius=1.5pt];
+\node[curveblue, font=\small] at (axis cs:.244,-.110) {$G_3$};
+\end{axis}
+\end{tikzpicture}
