@@ -6,9 +6,9 @@ authors:
     given-names: Köksal Berkay
     affiliation: Politecnico di Torino
     orcid: "https://orcid.org/0009-0008-9261-1007"
-version: 1.0.0
+version: 2.0.1
 doi: 10.5281/zenodo.24542921
-date-released: 2026-11-25
+date-released: 2026-11-29
 license: Apache-2.0
 repository-code: "https://github.com/KoksalBerkay/bounded-integrated-discrepancy"
 keywords:
