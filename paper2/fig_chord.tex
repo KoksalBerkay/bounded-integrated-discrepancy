@@ -1,0 +1,35 @@
+\definecolor{curveblue}{HTML}{245982}
+\definecolor{markred}{HTML}{A2482E}
+\definecolor{chordteal}{HTML}{2C756B}
+\begin{tikzpicture}
+\begin{axis}[
+  width=.83\textwidth,height=1.78in,scale only axis,
+  axis x line=bottom,axis y line=none,
+  axis line style={black!60},tick style={black!60},
+  tick label style={font=\small},clip=false,
+  xmin=.226,xmax=1.04,ymin=-.138,ymax=-.057,
+  xtick={.25,.5,.833333333,1},
+  xticklabels={$a=\frac14$,$t=\frac12$,$x=\frac56$,$b=1$},samples=44
+]
+\draw[black!30,densely dotted] (axis cs:.25,-.138) -- (axis cs:.25,-.09375);
+\draw[black!30,densely dotted] (axis cs:1,-.138) -- (axis cs:1,-.083333333);
+\draw[black!30,densely dotted] (axis cs:.5,-.138) -- (axis cs:.5,-.125);
+\draw[black!30,densely dotted] (axis cs:.833333333,-.138) -- (axis cs:.833333333,-.125);
+\addplot[curveblue,thick,domain=.25:.5] {x-.25-1.5*x^2};
+\addplot[curveblue,thick,domain=.5:.833333333] {2*x-.75-1.5*x^2};
+\addplot[curveblue,thick,domain=.833333333:1] {3*x-19/12-1.5*x^2};
+\addplot[markred,semithick,dashed] coordinates {(.25,-.09375) (1,-.083333333)};
+\addplot[chordteal,semithick,dashdotted] coordinates {(.25,-.09375) (.833333333,-.125)};
+\addplot[curveblue,only marks,mark=*,mark size=1.45pt]
+  coordinates {(.25,-.09375) (.5,-.125) (.833333333,-.125) (1,-.083333333)};
+\draw[chordteal,{Stealth[length=3pt]}-{Stealth[length=3pt]}]
+  (axis cs:.5,-.125) -- (axis cs:.5,-.107142857);
+\draw[markred,{Stealth[length=3pt]}-{Stealth[length=3pt]}]
+  (axis cs:.5,-.107142857) -- (axis cs:.5,-.090277778);
+\draw[markred,{Stealth[length=4pt]}-{Stealth[length=4pt]}]
+  (axis cs:.833333333,-.125) -- (axis cs:.833333333,-.085648148);
+\node[markred,font=\small,anchor=south] at (axis cs:.645,-.0875) {chord over $[a,b]$};
+\node[chordteal,font=\small,anchor=south west] at (axis cs:.565,-.109) {chord over $[a,x]$};
+\node[curveblue,font=\small,anchor=south west] at (axis cs:.939,-.101) {$G_3$};
+\end{axis}
+\end{tikzpicture}

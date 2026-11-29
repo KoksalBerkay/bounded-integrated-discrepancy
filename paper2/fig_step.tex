@@ -1,0 +1,44 @@
+\definecolor{curveblue}{HTML}{245982}
+\definecolor{markred}{HTML}{A2482E}
+\pgfplotsset{step axis/.style={
+  scale only axis,width=.40\textwidth,height=1.32in,
+  xmin=0,xmax=1,axis lines=left,axis line style={black!60},
+  tick style={black!60},tick label style={font=\small},
+  title style={font=\small},ymajorgrids,grid style={black!13},
+  clip=false,samples=41
+}}
+\begin{tikzpicture}
+\begin{axis}[
+  step axis,title={$D_2(t)$},ymin=-.57,ymax=1.08,
+  xtick={0,.25,.5,1},xticklabels={$0$,$\frac14$,$\frac12$,$1$},
+  ytick={-.5,0,.5,1},yticklabels={$-\frac12$,$0$,$\frac12$,$1$}
+]
+\addplot[curveblue,semithick,no marks] coordinates {(0,0) (.25,-.5)};
+\addplot[curveblue,semithick,no marks] coordinates {(.25,.5) (.5,0)};
+\addplot[curveblue,semithick,no marks] coordinates {(.5,1) (1,0)};
+\addplot[curveblue,only marks,mark=*,mark size=1.5pt] coordinates {(.25,.5) (.5,1)};
+\addplot[curveblue,only marks,mark=*,mark size=1.5pt,mark options={fill=white}] coordinates {(.25,-.5) (.5,0)};
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  step axis,title={Integrated discrepancy and greedy potential},
+  ymin=-.082,ymax=.346,
+  xtick={0,.25,.5,.833333333,1},
+  xticklabels={$0$,$\frac14$,$\frac12$,$\frac56$,$1$},
+  ytick={0,.1,.2,.3},
+  yticklabels={$0$,$0.1$,$0.2$,$0.3$}
+]
+\draw[markred!70,densely dotted] (axis cs:.833333333,-.082) -- (axis cs:.833333333,.291666667);
+\addplot[curveblue,semithick,dashed,domain=0:.25] {-x^2};
+\addplot[curveblue,semithick,dashed,domain=.25:.5] {x-.25-x^2};
+\addplot[curveblue,semithick,dashed,domain=.5:1] {2*x-.75-x^2};
+\addplot[curveblue,thick,domain=0:.25] {.5*x-1.5*x^2};
+\addplot[curveblue,thick,domain=.25:.5] {1.5*x-.25-1.5*x^2};
+\addplot[curveblue,thick,domain=.5:1] {2.5*x-.75-1.5*x^2};
+\addplot[markred,only marks,mark=*,mark size=1.8pt] coordinates {(.833333333,.291666667)};
+\node[anchor=south east,font=\small,inner sep=2pt] at (axis cs:.814,.293) {$G_2+\psi$};
+\node[anchor=north west,font=\small,inner sep=2pt] at (axis cs:.72,.189) {$G_2$};
+\end{axis}
+\end{tikzpicture}

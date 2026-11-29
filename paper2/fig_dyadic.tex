@@ -1,0 +1,18 @@
+\definecolor{shortblue}{HTML}{245982}
+\definecolor{addedteal}{HTML}{2C756B}
+\definecolor{firstred}{HTML}{A2482E}
+\begin{tikzpicture}[x=.60in,y=.36in, font=\small]
+\foreach \tick in {0,4,6,7,8,9}
+  \draw[black!28,densely dotted] (\tick,.15) -- (\tick,4);
+\foreach \x/\labeltext in {0/0,4/t_0-4h,6/t_0-2h,7/t_0-h,8/t_0,9/t_0+h}
+  \node[below,font=\footnotesize] at (\x,.12) {$\labeltext$};
+\draw[firstred,very thick] (8,3.6) -- node[above] {$h$} (9,3.6);
+\draw[shortblue,very thick] (7,3.6) -- node[above] {$h$} (8,3.6);
+\draw[firstred,-{Stealth[length=4pt]},semithick] (8.5,3.5) to[bend left=25] (7.5,3.5);
+\foreach \a/\b/\y/\lengthlabel in {6/7/2.6/2h,4/6/1.6/4h,0/4/.6/8h} {
+  \draw[addedteal,very thick] (\a,\y) -- (\b,\y);
+  \draw[shortblue,very thick] (\b,\y) -- (8,\y);
+  \draw[black!65] (\b,\y-.08) -- (\b,\y+.08);
+  \path (\a,\y) -- node[above,fill=white,inner sep=1.5pt] {$\lengthlabel$} (8,\y);
+}
+\end{tikzpicture}

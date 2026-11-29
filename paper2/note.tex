@@ -1,9 +1,12 @@
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[utf8]{inputenc}
-\usepackage{amssymb,amsthm,mathtools,hyperref,booktabs}
+\usepackage{amssymb,amsthm,mathtools,booktabs,tabularx}
 \usepackage[margin=1.1in]{geometry}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -12,492 +15,824 @@
 \newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
-\newcommand{\lean}[1]{\texttt{\small #1}}
-\newcommand{\clog}{\lceil\log_2N\rceil}
+\newcommand{\clog}{\lceil\log_2 N\rceil}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\dd}{\,dt}
 
-\title[K.~B.~Denkta\c{s} \,---\, Greedy $L^2$ sequences have logarithmic star discrepancy]{Greedy $L^2$ sequences have logarithmic star discrepancy, with a Lean formalization}
+\title[Greedy \texorpdfstring{$L^2$}{L2} sequences have logarithmic star discrepancy]{Greedy $L^2$ sequences have logarithmic star discrepancy, with a Lean formalization}
 \author{K\"oksal Berkay Denkta\c{s}}
 \address{B.Sc.\ student (third year) in Computer Engineering, Politecnico di Torino, Italy}
 \urladdr{https://orcid.org/0009-0008-9261-1007}
-\date{November 26, 2026. Zenodo: \href{https://doi.org/10.5281/zenodo.24556274}{doi:10.5281/zenodo.24556274}}
+\date{November 26, 2026. Zenodo \href{https://doi.org/10.5281/zenodo.24556273}{doi:10.5281/zenodo.24556273}}
 \subjclass[2020]{11K38 (primary); 11K06, 68V15}
 \keywords{discrepancy, low-discrepancy sequences, greedy algorithms, Kritzinger sequence, formal verification, Lean}
 
+\makeatletter
+\def\ps@headings{\ps@empty
+  \def\@evenhead{\setTrue{runhead}\normalfont\scriptsize
+    \rlap{\thepage}\hfil\def\thanks{\protect\thanks@warning}\leftmark{}{}\hfil}%
+  \def\@oddhead{\setTrue{runhead}\normalfont\scriptsize\hfil
+    \def\thanks{\protect\thanks@warning}\leftmark{}{}\quad\textendash\quad\rightmark{}{}\hfil
+    \llap{\thepage}}%
+  \let\@mkboth\markboth}
+\pagestyle{headings}
+\makeatother
 \begin{document}
+\raggedbottom
 
 \begin{abstract}
-Kritzinger's greedy $L^2$ sequence on $[0,1]$ starts at $\frac12$ and adds, at
-each step, the least point that minimises the $L^2$ star discrepancy of the
-extended list. Kritzinger conjectured that it is a low-discrepancy sequence,
-i.e.\ that its star discrepancy is $O(\log N)$. We prove this: for every greedy
-$L^2$ sequence started from the empty set (with any tie-break), every $N\ge1$
-and every $t\in[0,1]$,
-\[
-\bigl|\#\{k\le N:x_k\le t\}-Nt\bigr|\ \le\ \lceil\log_2N\rceil+3 .
-\]
-For greedy continuations of an arbitrary initial list of $m$ points the bound
-becomes $\lceil\log_2N\rceil+3+3m^2$ for $N\ge2m$, and the integrated
-discrepancy eventually lies in $[-\frac23-\varepsilon,\frac12+\varepsilon]$ for
-every $\varepsilon>0$, whatever the initial list. The proof starts from the chord
-invariant for the integrated discrepancy found in earlier work: for
-symmetric chords it says that, at every scale, the average of the local
-discrepancy cannot increase by more than $2$ across a point, and a dyadic
-argument turns this into a logarithmic bound. All results are verified in Lean~4
-with Mathlib, including Kritzinger's conjecture in his own formulation and the
-existence and uniqueness of his sequence.
+Does choosing each new point to minimise $L^2$ star discrepancy also keep the
+largest count error small? I prove Kritzinger's conjecture on the order of
+growth. The unnormalised star discrepancy of the first $N$ points is at most
+$\lceil\log_2 N\rceil+3$ from the empty list, with any choice at ties. The
+proof compares the average count errors on two adjacent intervals of the
+same length. A chord estimate bounds the increase from left to right by
+two. Doubling an interval towards the boundary can lower its average by
+at most one, which gives the logarithm. An initial list of $m$ points adds $3m^2$ to the bound
+for $N\ge2m$. From any such list the integrated discrepancy eventually lies
+in $[-\frac23-\varepsilon,\frac12+\varepsilon]$ for every $\varepsilon>0$.
+The main bounds are formalised in Lean~4.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-For points $x_1,\dots,x_N\in[0,1]$ let
+\subsection{Kritzinger's question}
+For a list $x_1,\dots,x_N\in[0,1]$, the interval $[0,t)$ has uniform target
+count $Nt$. Write
 \[
-D_N(t)=\#\{k\le N:x_k\le t\}-Nt,\qquad D_N^-(t)=\#\{k\le N:x_k<t\}-Nt ,
+D_N^-(t)=\#\{k\le N:x_k<t\}-Nt,
+\qquad
+D_N^*=\sup_{0\le t\le1}|D_N^-(t)|.
 \]
-and let $D_N^*=\sup_{t\in[0,1]}|D_N^-(t)|$ be the (unnormalised) star
-discrepancy. By Schmidt's theorem \cite{Sch} every infinite sequence has
-$D_N^*\ge c\log N$ for infinitely many $N$; sequences attaining this order, such
-as the van der Corput sequence, are called low-discrepancy sequences
-\cite{Kri}.
+Thus $D_N^*$ is the largest absolute count error over these intervals. I use
+unnormalised discrepancy and write $\log$ for the natural logarithm. Schmidt
+\cite{Sch} proved that every infinite sequence has $D_N^*\ge c\log N$ for
+infinitely many $N$, with an absolute constant $c>0$. The van der Corput
+sequence attains this order.
 
-Kritzinger \cite{Kri} proposed a greedy construction: $x_1=\frac12$ and, given
-$x_1,\dots,x_N$, choose $x_{N+1}$ as the least minimiser over $[0,1)$ of the
-squared $L^2$ star discrepancy $\int_0^1D_{N+1}^-(t)^2\,dt$ of the extended list. He
-proved that $x_N\in\{\frac{2i+1}{2N}\}$ and that the $L^2$ discrepancy is
-$O(\sqrt N)$, and stated:
+Kritzinger \cite[Section~4.1, Algorithm~2]{Kri} proposed starting at $x_1=\frac12$
+and taking $x_{N+1}$ to be the least minimiser over $[0,1)$ of the squared $L^2$ star
+discrepancy $\int_0^1(D_{N+1}^-(t))^2\dd$ of the extended list. He conjectured
+that the same choice gives a logarithmic bound for the largest count error.
 
-\begin{conjecture}[{\cite[Conjecture 2]{Kri}}]\label{conj:kri}
-The sequence is a low-discrepancy sequence, i.e.\ $D_N^*=O(\log N)$. Moreover
-$\limsup_N D_N^*/\log N<\frac1{3\log2}$, the constant of the van der Corput
-sequence.
+\begin{conjecture}[Kritzinger {\cite[Conjecture~2]{Kri}}]\label{conj:kri}
+Kritzinger's sequence has $D_N^*=O(\log N)$. Moreover,
+\[
+\limsup_{N\to\infty}\frac{D_N^*}{\log N}<\frac{1}{3\log 2},
+\]
+where $1/(3\log 2)$ is the constant for the van der Corput sequence.
 \end{conjecture}
 
-Its first part, the order of growth, is repeated in normalised form as
-\cite[Conjecture 2.2]{Cle}, where the sequence is also observed to be numerically
-competitive with the best one-dimensional constructions. Steinerberger \cite{Ste} showed that the same sequences arise from
-greedy minimisation of the Wasserstein distance $W_2$, for every finite initial
-set, and proved that the integrated discrepancy
-$G_N(t)=\int_0^tD_N(s)\,ds$ satisfies $\max_t|G_N(t)|\le2N^{1/3}$ for infinitely
-many $N$. In \cite{Den} we proved $-\frac23\le G_N\le\frac12$ for all $N$ when the
-sequence starts from the empty set.
-
-\subsection*{Results}
-We call a sequence a \emph{greedy $L^2$ sequence} if every $x_{N+1}$ is
-\emph{some} minimiser over $[0,1]$ of the $L^2$ star discrepancy of
-$(x_1,\dots,x_N,x)$; Kritzinger's sequence is the one with the least-minimiser
-tie-break (Section~\ref{sec:kri}).
+\subsection{The logarithmic bound}
+I call a step \emph{greedy} if it appends a point in $[0,1]$ minimising the
+$L^2$ star discrepancy of the extended list. I allow any minimiser at a tie.
+Starting from the empty list, I use a greedy step at every stage.
+Section~\ref{sec:kri} checks that including $1$ in the search leaves the
+minimisers unchanged. Write $D_N(t)=\#\{k\le N:x_k\le t\}-Nt$ for the
+count with the right endpoint included. The two conventions differ only
+at sample points, so they give the same integrals of the count error and
+of its square.
 
 \begin{theorem}\label{thm:main}
-Let $(x_k)$ be a greedy $L^2$ sequence started from the empty set. For every
-$N\ge1$ and every $t\in[0,1]$,
+Let $(x_k)$ be a greedy $L^2$ sequence from the empty list. For every $N\ge1$ and
+$t\in[0,1]$,
 \[
-D_N(t)\le\clog+3\qquad\text{and}\qquad -D_N^-(t)\le\clog+3 .
+D_N(t)\le\clog+3
+\qquad\text{and}\qquad
+-D_N^-(t)\le\clog+3.
 \]
-In particular $D_N^*\le\clog+3\le\frac{\log N}{\log2}+4$, and the first part of
-Conjecture~\ref{conj:kri} holds.
+In particular, $D_N^*\le\clog+3\le\frac{\log N}{\log 2}+4$, which proves the
+first part of Conjecture~\ref{conj:kri}.
 \end{theorem}
 
-The second part of Conjecture~\ref{conj:kri}, the constant, remains open: our
-constant $\frac1{\log2}\approx1.44$ is larger than $\frac1{3\log2}\approx0.48$,
-while numerically (empirical, every $N\le3\cdot10^4$, data of \cite{Den},
-\texttt{experiments/paper2\_numerics.py})
-$D_N^*\le0.342\log N$ for $10^3\le N\le3\cdot10^4$ (the ratio $D_N^*/\log N$ peaks
-at $N=3262$ in this range), and
-$D_{30000}^*=\frac{943}{407}\approx0.225\log 30000$.
+Since $D_N^-(t)\le D_N(t)$, the two bounds also give $|D_N(t)|\le\clog+3$.
+The coefficient of $\log N$ in Theorem~\ref{thm:main} is $1/\log 2$. The strict
+bound conjectured by Kritzinger remains open.
+
+Kritzinger showed that $x_N$ belongs to the grid $\{(2i+1)/(2N):0\le i<N\}$
+and that the $L^2$ star discrepancy is $O(\sqrt N)$ \cite{Kri}. Cl\'ement
+repeated the question about the logarithmic order in the normalised form
+$D_N^*/N=O(\log N/N)$ after comparisons with other one-dimensional
+constructions \cite[Conjecture~2.2]{Cle}.
+
+\subsection{Why the chord bound gives a logarithm}
+Steinerberger showed that the same steps greedily minimise the Wasserstein
+distance $W_2$ to Lebesgue measure \cite{Ste}. He studied the integrated
+discrepancy
+\[
+G_N(t)=\int_0^t D_N(s)\,ds
+\]
+and proved $\max_t|G_N(t)|\le2N^{1/3}$ for infinitely many $N$, even after
+an arbitrary finite start. In \cite{Den} I proved $-\frac23\le G_N\le\frac12$
+at every $N$ from the empty list. A mean count error on an interval of
+length $h$ is a change in $G_N$ divided by $h$. What lets me work at short
+scales is a chord estimate proportional to $h$.
+
+Consider $[t-h,t]$ and $[t,t+h]$. The right average of $D_N$ minus the left
+average is
+\[
+\frac{G_N(t+h)+G_N(t-h)-2G_N(t)}{h}.
+\]
+The numerator is twice the signed gap below the chord at its midpoint.
+The chord bound shows that the right average can exceed the left average
+by at most $2$, whatever the length $h$.
+
+If $D_N(t_0)$ is large at $t_0>0$, I start with a short interval to its right.
+Between points $D_N$ falls at rate $N$, and each point makes it jump up. On
+an interval of length at most $1/N$ its average is therefore at least
+$D_N(t_0)-\frac12$. The chord bound gives an almost as large average on the
+interval immediately to the left of $t_0$. To double this left interval, add
+a neighbouring interval of the same length. Its average can be at most two
+smaller, so the average over the union can fall by at most one. Taking
+$h=t_0/2^J$ with $J=\clog$ makes the first interval short enough and ensures
+that after $J$ doublings the left endpoint is exactly $0$. The average on
+$[0,t_0]$ is at most $\frac12$ by the upper bound $G_N(t_0)\le t_0/2$.
+Reflection handles a large deficit.
+
+\subsection{Arbitrary starting lists}
+An initial list can violate the bounds used above. For instance, putting
+all $m$ points at $0$ gives $G_m(1)=m/2$, which exceeds $1/2$ for $m>1$.
+Each insertion adds a concave quadratic away from the new corner. The estimates in
+Section~\ref{sec:from} track how much of the initial error can remain in the
+boundary and chord bounds. The same doubling argument then gives the
+logarithmic bound with an extra additive constant.
 
 \begin{theorem}\label{thm:from}
-Let $x_1,\dots,x_m\in[0,1]$, $m\ge1$, be an arbitrary list (repetitions allowed and
-counted with multiplicity) and let every later term be a greedy step. For $N\ge2m$ and $t\in[0,1]$,
+Let $x_1,\dots,x_m\in[0,1]$, $m\ge1$, be an arbitrary initial list, with
+repetitions counted with multiplicity, and let every later term be a greedy step.
+For $N\ge2m$ and $t\in[0,1]$,
 \[
-D_N(t)\le\clog+3+3m^2\qquad\text{and}\qquad -D_N^-(t)\le\clog+3+3m^2 .
+D_N(t)\le\clog+3+3m^2
+\qquad\text{and}\qquad
+-D_N^-(t)\le\clog+3+3m^2.
 \]
 \end{theorem}
 
 \begin{theorem}\label{thm:universal}
-In the setting of Theorem~\ref{thm:from}, for all $N\ge m$ and $t\in[0,1]$,
-$G_N(t)\le\frac12+\frac{(m-\frac12)^2}{2N}$ and
-$\bigl|\sum_{k\le N}x_k-\frac N2\bigr|\le\frac12+\frac{(m-\frac12)^2}{2N}$; and
-for every $\varepsilon>0$ there is $N_0$ such that
-$-\frac23-\varepsilon\le G_N(t)\le\frac12+\varepsilon$ for all $N\ge N_0$ and all $t$.
+Under the hypotheses of Theorem~\ref{thm:from}, for all $N\ge m$ and $t\in[0,1]$,
+\[
+G_N(t)\le\frac12+\frac{(m-\frac12)^2}{2N}
+\qquad\text{and}\qquad
+\left|\sum_{k\le N}x_k-\frac N2\right|\le\frac12+\frac{(m-\frac12)^2}{2N}.
+\]
+For every $\varepsilon>0$ there is an $N_0$ such that for all $N\ge N_0$ and
+$t\in[0,1]$,
+\[
+-\frac23-\varepsilon\le G_N(t)\le\frac12+\varepsilon.
+\]
 \end{theorem}
 
-So the limiting bounds $-\frac23\le G_N\le\frac12$ of \cite{Den} do not depend on
-the initial list, and neither does the leading term of Theorem~\ref{thm:from}.
+\section{The potential and its slopes}\label{sec:potential}
 
-\subsection*{Idea of the proof}
-The key input from \cite{Den} is that $G_N$ never falls far below its chords. For
-symmetric chords this gives (Lemma~\ref{lem:sd})
-\[
-G_N(t+h)+G_N(t-h)-2G_N(t)\le2h ,
-\]
-i.e.\ the average of $D_N$ over $[t,t+h]$ exceeds its average over $[t-h,t]$ by
-at most $2$, at every scale $h$. Suppose $D_N(t_0)=K$. Just to the right of $t_0$
-the function $D_N$ decreases at rate $N$ and only jumps up, so its average on
-$[t_0,t_0+h]$ is at least $K-\frac12$ for $h\le\frac1N$. Doubling the scale step
-by step towards $0$ loses at most $1$ per step, so after about $\log_2N$ steps the
-average of $D_N$ on $[0,t_0]$ is at least $K-\log_2N-O(1)$. But that average is
-$G_N(t_0)/t_0\le\frac12$ by the envelope of \cite{Den}.
+I use a graph whose slope is the count error and whose value determines
+where the next point goes. With $(u)_+=\max(u,0)$, integration of the count
+gives
+\begin{equation}\label{eq:G}
+G_N(t)=\sum_{k\le N}(t-x_k)_+-\frac{Nt^2}{2},
+\qquad
+G_N(0)=0,\qquad G_N(1)=\frac N2-\sum_{k\le N}x_k .
+\end{equation}
+The first formula extends $G_N$ to $\mathbb R$ and agrees with
+$\int_0^t D_N(s)\,ds$ for all $t\ge0$, using the same count formula for
+$D_N$ outside $[0,1]$. I also use the count formula for $D_N^-$ on
+$\mathbb R$. The graph of $G_N$ is a downward parabola between points.
+Its right and left slopes are $D_N(t)$ and $D_N^-(t)$ respectively, so
+the slope jumps by the multiplicity at $t$.
 
-\subsection*{Formal verification}
-All theorems, lemmas and corollaries of this paper are verified in Lean~4 with
-Mathlib; Section~\ref{sec:lean} lists the formal statements. In particular the
-Lean library contains the statement of Kritzinger's conjecture (written before
-this work, in \cite{Den}) and a proof of it, together with the existence and
-uniqueness of Kritzinger's sequence and the equivalence of his search space
-$[0,1)$ with $[0,1]$.
+Put $\psi(u)=u(1-u)/2$. The function to maximise in a greedy step is
+$G_N+\psi$, as in Figure~\ref{fig:step}.
 
-\section{Preliminaries from \texorpdfstring{\cite{Den}}{[Den]}}
-
-Write $\psi(t)=\frac{t(1-t)}2$ and $(u)_+=\max(u,0)$. For points in $[0,1]$,
-\[
-G_N(t)=\sum_{k\le N}(t-x_k)_+-\frac{Nt^2}2,\qquad G_N(0)=0 ,
-\]
-and $G_N(t)=\int_0^tD_N$ for $t\ge0$ (\lean{G\_eq\_integral\_D}).
-
-\begin{lemma}[{\cite[Lemma 3]{Den}}]\label{lem:step}
-$x$ minimises the $L^2$ star discrepancy of $(x_1,\dots,x_N,x)$ over $[0,1]$ if
-and only if it maximises $G_N+\psi$ over $[0,1]$. Then
-$G_{N+1}=G_N+(\cdot-x)_+-(\cdot)^2/2$, and for all $u\in[0,1]$
+\begin{lemma}[The greedy step {\cite{Den}}]\label{lem:step}
+A point $x\in[0,1]$ minimises the $L^2$ star discrepancy of
+$(x_1,\dots,x_N,x)$ over $[0,1]$ if and only if it maximises $G_N+\psi$
+over $[0,1]$. After the step,
+\begin{equation}\label{eq:update}
+G_{N+1}(u)=G_N(u)+(u-x)_+-\frac{u^2}{2},
+\end{equation}
+and for all $u\in[0,1]$,
 \begin{equation}\label{eq:max}
 G_N(u)\le G_N(x)+\psi(x)-\psi(u).
 \end{equation}
 \end{lemma}
 
-The link between the objective and $\int_0^1(D^-)^2$ is Warnock's formula, which
-is formalised (\lean{l2sq\_eq\_integral}, \lean{l2sq\_cons}).
+\begin{proof}
+For a candidate $x$, the new count error is $D_N(t)-t+\mathbf{1}_{\{t\ge x\}}$.
+The terms of its square that depend on $x$ integrate to
+\[
+\int_x^1\bigl(2D_N(t)-2t+1\bigr)\,dt
+=2G_N(1)-2\bigl(G_N(x)+\psi(x)\bigr).
+\]
+Thus minimising the squared discrepancy is equivalent to maximising
+$G_N+\psi$, and \eqref{eq:max} follows. Integrating the new count error
+gives \eqref{eq:update}. Using \eqref{eq:G}, the same objective, up to
+an additive constant, is Kritzinger's expression from Warnock's formula
+\cite[Section~4.1]{Kri}
+\begin{equation}\label{eq:objective}
+f_N(x)=-2\sum_{k\le N}\max(x_k,x)+(N+1)x^2-x .
+\end{equation}
+\end{proof}
 
-\begin{theorem}[{\cite[Theorem 4]{Den}}]\label{thm:env}
-For a greedy $L^2$ sequence started from the empty set and $t\in[0,1]$:
-$G_N(t)\le\frac t2$ and $G_N(t)\le G_N(1)+\frac{1-t}2$.
-\end{theorem}
+\begin{figure}[htbp]
+\centering
+\input{fig_step}
+\caption{The list $\frac12,\frac14$ gives the count error $D_2$ on the left.
+Its integral $G_2$ is the dashed curve on the right. Adding $\psi$ gives
+the solid curve, which attains its maximum at $\frac56$, the next point.}
+\label{fig:step}
+\end{figure}
 
-For $f:[0,1]\to\mathbb R$ and $a\le t\le b$, $a<b$, let
-$\Gamma_f(a,t,b)=\frac{(b-t)f(a)+(t-a)f(b)}{b-a}-f(t)$ and $p=(t-a)(b-t)$.
-
-\begin{theorem}[{\cite[Theorem 6]{Den}}]\label{thm:chord}
-For a greedy $L^2$ sequence started from the empty set,
-$\Gamma_{G_N}(a,t,b)\le\sqrt p-\frac p2$.
-\end{theorem}
+To estimate a slope of $G_N$ at $t$, I use a secant over a short interval.
+Moving right from $t$, the count can only increase while the term $-Nu$
+falls at rate $N$ as $u$ increases. Moving left, the count at any $u<t$
+is at most the number of points strictly below $t$.
 
 \begin{lemma}\label{lem:slope}
 For any points, $t\in\mathbb R$ and $L\ge0$,
 \[
-G_N(t+L)-G_N(t)\ge L\,D_N(t)-\frac{NL^2}2,\qquad
-G_N(t)-G_N(t-L)\le L\,D_N^-(t)+\frac{NL^2}2 .
+\begin{aligned}
+G_N(t+L)-G_N(t)&\ge L D_N(t)-\frac{NL^2}2,\\
+G_N(t)-G_N(t-L)&\le L D_N^-(t)+\frac{NL^2}2.
+\end{aligned}
 \]
-\lean{G\_increment\_ge, G\_decrement\_le}
 \end{lemma}
 
 \begin{proof}
-For each point, $(t+L-x_k)_+-(t-x_k)_+\ge L\,\mathbf 1[x_k\le t]$ and
-$(t-x_k)_+-(t-L-x_k)_+\le L\,\mathbf 1[x_k<t]$; add the quadratic terms.
+In the forward increment of a ramp in \eqref{eq:G}, a point $x_k\le t$
+contributes exactly $L$ and every other contribution is nonnegative. In
+the backward increment each point $x_k<t$ contributes at most $L$, and
+the other contributions vanish. The quadratic part gives $-NtL-NL^2/2$
+in the first increment and $-NtL+NL^2/2$ in the second.
 \end{proof}
 
-\section{Proof of Theorem~\ref{thm:main}}
+Reflection exchanges the two ends of the interval. For the reflected
+list $1-x_k$, write $\widetilde D_N$ and $\widetilde G_N$ for the resulting
+functions. Counting complements and integrating gives
+\begin{equation}\label{eq:reflect}
+\widetilde D_N(t)=-D_N^-(1-t),
+\qquad
+\widetilde G_N(t)=G_N(1-t)-G_N(1).
+\end{equation}
+Since $\psi(1-t)=\psi(t)$, a maximiser of $G_N+\psi$ reflects to a
+maximiser of $\widetilde G_N+\psi$. Thus a greedy step reflects to
+a greedy step when all choices among ties are allowed.
+
+\section{Chords at every scale}\label{sec:chords}
+
+A short secant tells me about the slope at one point. To move from that
+secant to the boundary I need a bound on how much the slope can rise
+between adjacent intervals. Both the boundary and the slope comparison
+come from estimates in \cite{Den}.
+
+\begin{theorem}[Upper envelopes {\cite{Den}}]\label{thm:env}
+For a greedy $L^2$ sequence from the empty list and every $t\in[0,1]$,
+\[
+ G_N(t)\le\frac t2
+ \qquad\text{and}\qquad
+ G_N(t)\le G_N(1)+\frac{1-t}{2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $e_N(t)=G_N(t)-t/2$ and $x=x_{N+1}$. If $t\le x$, the update
+\eqref{eq:update} gives $e_{N+1}(t)=e_N(t)-t^2/2$. If $t>x$, combining
+\eqref{eq:max} and \eqref{eq:update} gives $e_{N+1}(t)\le e_N(x)-x^2/2$.
+Thus for any greedy step,
+\begin{equation}\label{eq:envelope-step}
+e_{N+1}(t)\le e_N(s)-s^2/2,\qquad s=\min(t,x).
+\end{equation}
+From the empty list, $e_0(t)=-t/2\le0$. The inequality preserves this
+upper bound at every step. Applying the first envelope to the
+reflected list in \eqref{eq:reflect} gives the second.
+\end{proof}
+
+For $F:[0,1]\to\mathbb R$ and $0\le a\le t\le b\le1$ with $a<b$, put
+\[
+\Gamma_F(a,t,b)=\frac{(b-t)F(a)+(t-a)F(b)}{b-a}-F(t),
+\qquad p=(t-a)(b-t).
+\]
+The chord gap $\Gamma_F$ is positive where the graph lies below the
+chord. The next estimate is uniform over the position and length of the
+chord.
+
+\begin{theorem}[Chord bound {\cite{Den}}]\label{thm:chord}
+For a greedy $L^2$ sequence from the empty list,
+\[
+\Gamma_{G_N}(a,t,b)\le\sqrt p-\frac p2
+\]
+for every $0\le a\le t\le b\le1$ with $a<b$.
+\end{theorem}
+
+The proof of the chord bound and its extension to arbitrary initial
+lists is in Appendix~\ref{app:chords}. For the empty list proof of the
+discrepancy bound, I only need chords with $t$ at their midpoint.
 
 \begin{lemma}\label{lem:sd}
-For a greedy $L^2$ sequence started from the empty set and
+For a greedy $L^2$ sequence from the empty list and
 $0\le t-h\le t+h\le1$,
 \[
 G_N(t+h)+G_N(t-h)-2G_N(t)\le2h .
 \]
-\lean{greedy\_secondDiff}
 \end{lemma}
 
 \begin{proof}
-For $h=0$ both sides vanish. For $h>0$ apply Theorem~\ref{thm:chord} with $a=t-h$,
-$b=t+h$, $p=h^2$:
-$\frac{G_N(t-h)+G_N(t+h)}2-G_N(t)\le h-\frac{h^2}2\le h$.
+For $h>0$ the left side is twice the chord gap over $[t-h,t+h]$,
+with $p=h^2$. Theorem~\ref{thm:chord} bounds it by $2h-h^2$.
+For $h=0$ it vanishes.
 \end{proof}
 
-\begin{lemma}[dyadic propagation]\label{lem:dyadic}
+After division by $h$, this says that the mean of $D_N$ on $[t,t+h]$
+can exceed the mean on $[t-h,t]$ by at most $2$.
+
+\section{From local slopes to star discrepancy}\label{sec:dyadic}
+
+Once a steep secant is found on a short interval, the second difference
+bound transports its slope to a boundary. I state the argument with an
+error $e$ so it can also be used for an arbitrary initial list.
+
+\begin{figure}[htbp]
+\centering
+\input{fig_dyadic}
+\caption{The secant on $[t_0,t_0+h]$ first controls the one on
+$[t_0-h,t_0]$. The latter interval then doubles to the left, keeping its right
+endpoint fixed. Here $t_0=8h$.}
+\label{fig:dyadic}
+\end{figure}
+
+\begin{lemma}[Dyadic propagation]\label{lem:dyadic}
 Let $G:\mathbb R\to\mathbb R$ satisfy
-$G(t+h)+G(t-h)-2G(t)\le ch+e$ whenever $0\le t-h\le t+h\le1$, with $c,e\ge0$.
-Let $h>0$, $J\in\mathbb N$, $t_0=2^Jh$, $t_0+h\le1$, and suppose
-$G(t_0+h)-G(t_0)\ge h(K-\frac12)$. Then
 \[
-G(t_0)-G(0)\ge t_0\Bigl(K-\tfrac12-c-\tfrac{cJ}2\Bigr)-e\,(2^{J+1}-1).
+G(t+h)+G(t-h)-2G(t)\le ch+e
+\qquad (0\le t-h\le t+h\le1),
 \]
-Symmetrically, if $1-t_0=2^Jh$, $t_0-h\ge0$ and $G(t_0)-G(t_0-h)\le h(-K+\frac12)$,
-then $G(1)-G(t_0)\le(1-t_0)(-K+\frac12+c+\frac{cJ}2)+e(2^{J+1}-1)$.
-\lean{dyadic\_left\_E, dyadic\_right\_E; dyadic\_left, dyadic\_right ($c=2$, $e=0$)}
+where $c,e\ge0$. Let $h>0$ and $J\in\mathbb N$. If $t_0=2^Jh$,
+$t_0+h\le1$, and $G(t_0+h)-G(t_0)\ge h(K-\frac12)$, then
+\[
+G(t_0)-G(0)\ge
+t_0\Bigl(K-\frac12-c-\frac{cJ}2\Bigr)-e(2^{J+1}-1).
+\]
+If instead $1-t_0=2^Jh$, $t_0-h\ge0$, and
+$G(t_0)-G(t_0-h)\le h(-K+\frac12)$, then
+\[
+G(1)-G(t_0)\le
+(1-t_0)\Bigl(-K+\frac12+c+\frac{cJ}2\Bigr)+e(2^{J+1}-1).
+\]
 \end{lemma}
 
 \begin{proof}
-Let $H_j=2^jh$ and $X_j=G(t_0)-G(t_0-H_j)$. The hypothesis at $t_0$ with
-half-width $h$ gives $X_0\ge G(t_0+h)-G(t_0)-ch-e\ge h(K-\frac12-c)-e$. For
-$j<J$, the hypothesis at $t_0-H_j$ with half-width $H_j$ (note
-$t_0-2H_j\ge0$) gives $G(t_0-H_j)-G(t_0-2H_j)\ge X_j-cH_j-e$, hence
-$X_{j+1}\ge2X_j-cH_j-e$. By induction
-$X_j\ge H_j(K-\frac12-c-\frac{cj}2)-e(2^{j+1}-1)$, and $H_J=t_0$. The second
-statement is the mirror image, run to the right.
+First compare the given secant with the adjacent one to its left.
+Then double the interval ending at $t_0$, as in Figure~\ref{fig:dyadic}.
+If the old interval has length $H$, the added half has slope at least
+the old slope minus $c+e/H$. Averaging the two halves therefore costs at
+most $c/2+e/(2H)$ at each doubling.
+
+In detail, let $H_j=2^jh$ and $X_j=G(t_0)-G(t_0-H_j)$. The second
+difference at $t_0$ gives
+$X_0/h\ge K-\frac12-c-e/h$. At $t_0-H_j$, with radius $H_j$, it gives
+$X_{j+1}\ge2X_j-cH_j-e$ for $j<J$. Hence
+\[
+\frac{X_J}{H_J}\ge K-\frac12-c-\frac{cJ}{2}
+                    -\frac eh\sum_{j=0}^J2^{-j}.
+\]
+Since $H_J=t_0$, multiplying by $H_J$ proves the first inequality.
+Apply it to $G(1-\cdot)$ at $1-t_0$ to obtain the second.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Let $J=\clog$, so $N\le2^J$.
+Let $J=\clog$, so $N\le2^J$. Fix $t_0\in[0,1]$ and put
+$K=D_N(t_0)$. It suffices to consider $K\ge1$. Since $K\le N(1-t_0)$,
+there is room for an interval of length $1/N$ to the right of $t_0$.
 
-\emph{Excess.} Let $K=D_N(t_0)$ and suppose $K\ge1$. Since
-$\#\{k:x_k\le t_0\}\le N$, $t_0\le1-\frac1N$. If $t_0=0$, Lemma~\ref{lem:slope}
-with $L=\frac1N$ gives $G_N(\frac1N)\ge\frac{K-1/2}N$, and
-$G_N(\frac1N)\le\frac1{2N}$ by Theorem~\ref{thm:env}, so $K\le1$. If $t_0>0$, let
-$h=t_0/2^J\le\frac1N$. Then $t_0+h\le1$ and, by Lemma~\ref{lem:slope},
-$G_N(t_0+h)-G_N(t_0)\ge hK-\frac{Nh^2}2\ge h(K-\frac12)$. Lemma~\ref{lem:dyadic}
-with $c=2$, $e=0$ (Lemma~\ref{lem:sd}) and $G_N(0)=0$ gives
-$G_N(t_0)\ge t_0(K-\frac52-J)$. Since $G_N(t_0)\le\frac{t_0}2$, $K\le J+3$.
+If $t_0>0$, take $h=t_0/2^J\le1/N$. The interval $[t_0,t_0+h]$ stays in
+$[0,1]$, and Lemma~\ref{lem:slope} gives
+$G_N(t_0+h)-G_N(t_0)\ge h(K-\frac12)$. Apply Lemma~\ref{lem:dyadic}
+with $c=2$ and $e=0$, as supplied by Lemma~\ref{lem:sd}.
+The resulting secant runs from $0$ to $t_0$. Its slope is at least
+$K-\frac12-2-J$ and at most $\frac12$ by Theorem~\ref{thm:env}. Hence
+\[
+K\le \underbrace{\tfrac12}_{\text{first secant}}+
+     \underbrace{2}_{\text{first move left}}+
+     \underbrace{J}_{\text{doublings}}+
+     \underbrace{\tfrac12}_{\text{boundary}}=J+3.
+\]
+At $t_0=0$ the first short secant already starts at the
+boundary. Lemma~\ref{lem:slope} and the same boundary bound give
+$(K-\frac12)/N\le G_N(1/N)\le1/(2N)$, so $K\le1$.
 
-\emph{Deficit.} Let $K=-D_N^-(t_0)\ge1$; then $t_0\ge\frac1N$. If $t_0=1$,
-Lemma~\ref{lem:slope} with $L=\frac1N$ and
-$G_N(1-\frac1N)\le G_N(1)+\frac1{2N}$ give $K\le1$. Otherwise let
-$h=(1-t_0)/2^J\le\frac1N$; then $t_0-h\ge0$ and
-$G_N(t_0)-G_N(t_0-h)\le-hK+\frac{Nh^2}2\le h(-K+\frac12)$. The second part of
-Lemma~\ref{lem:dyadic} gives $G_N(1)-G_N(t_0)\le(1-t_0)(-K+\frac52+J)$, while
-$G_N(1)-G_N(t_0)\ge-\frac{1-t_0}2$ by Theorem~\ref{thm:env}. So $K\le J+3$.
+Applying this upper bound to the reflected list in \eqref{eq:reflect}
+gives $-D_N^-(t_0)\le J+3$. Since $D_N^-(t_0)\le D_N(t_0)$, these bounds
+give the claimed estimate for $D_N^*$. Finally, $J\le\log N/\log 2+1$.
 \end{proof}
 
-\begin{remark}
-The proof uses only Lemma~\ref{lem:sd}, the two envelopes, $G_N(0)=0$ and the
-slope estimates of Lemma~\ref{lem:slope}, which hold because $D_N$ has slope $-N$
-between points and only jumps up. Hence any point set whose $G_N$ has second
-differences $O(h)$ and satisfies the envelopes has logarithmic star discrepancy.
+\begin{remark}\label{rem:ingredients}
+The argument applies to any sequence of point sets whose integrated
+discrepancies satisfy the two boundary bounds and an upper bound of
+order $h$ on the second differences, with a constant uniform in $N$
+and $t$. The short secant estimates hold for every point set.
 \end{remark}
 
-\section{Kritzinger's formulation}\label{sec:kri}
+\section{Kritzinger's search interval}\label{sec:kri}
 
-Kritzinger minimises over $[0,1)$, and the library over $[0,1]$. With
-$f_N(x)=-2\sum_k\max(x_k,x)+(N+1)x^2-x$ (the part of the $L^2$ discrepancy of the
-extended list that depends on $x$; \lean{l2sq\_cons}), the inequality
-$\max(a,1)-\max(a,y)\le1-y$ gives
+To apply Theorem~\ref{thm:main} to Kritzinger's sequence, it remains to
+check that including $1$ in the search leaves the greedy rule unchanged.
+Recall the objective $f_N$ in \eqref{eq:objective}. For $y\le1$ and any
+$a$, $\max(a,1)-\max(a,y)\le1-y$, so
 \[
-f_N(1)-f_N(y)\ge(1-y)\bigl((N+1)y-N\bigr)>0\qquad\text{for }\tfrac N{N+1}<y<1 ,
+f_N(1)-f_N(y)\ge (1-y)\bigl((N+1)y-N\bigr)>0
+\qquad\left(\frac{N}{N+1}<y<1\right).
 \]
-so $1$ is never a minimiser over $[0,1]$ and the minimisers over $[0,1)$ and over
-$[0,1]$ coincide (\lean{isGreedyStep\_iff\_HO}).
+Thus every minimum on $[0,1]$ is attained in $[0,1)$, and the two
+intervals give the same minimisers.
 
 \begin{proposition}\label{prop:exist}
-Kritzinger's sequence exists and is unique: there is exactly one sequence with
-$x_1=\frac12$ in which every $x_{N+1}$ is the least minimiser of $f_N$ over
-$[0,1)$, equivalently over $[0,1]$.
-\lean{exists\_unique\_kritzingerSeqHO, exists\_kritzingerSeq, kritzingerSeq\_unique}
+Kritzinger's sequence exists and is unique. It begins at $x_1=\frac12$,
+and every $x_{N+1}$ is the least minimiser of $f_N$ over $[0,1)$,
+equivalently over $[0,1]$.
 \end{proposition}
 
 \begin{proof}
-$f_N$ is continuous, so its minimisers on $[0,1]$ form a nonempty closed set, which
-contains its infimum. Uniqueness follows by induction.
+The continuous function $f_N$ has a nonempty compact set of minimisers
+on $[0,1]$, so that set has a least element. The preceding comparison
+also makes it the least minimiser on $[0,1)$. The first step from the
+empty list minimises $f_0(x)=x^2-x$, with its unique minimum at $1/2$.
+Thereafter the least-minimiser rule determines each term from the
+preceding ones.
 \end{proof}
 
 \begin{corollary}\label{cor:kri}
-For Kritzinger's sequence, $D_N^*\le\frac5{\log2}\log N$ for all $N\ge2$.
-\lean{greedy\_star\_le\_log, kSeq\_star\_le\_log}; in the existential form of
-\cite[Conjecture 2]{Kri}: \lean{kritzinger\_conjecture\_holds},
-\lean{kritzinger\_conjecture\_halfOpen}.
+For Kritzinger's sequence, $D_N^*\le\dfrac5{\log 2}\log N$ for every $N\ge2$.
 \end{corollary}
+
+\begin{proof}
+By Proposition~\ref{prop:exist} the sequence satisfies
+Theorem~\ref{thm:main}. For $N\ge2$, $\log_2 N+4\le5\log_2 N$.
+\end{proof}
 
 \section{Arbitrary initial lists}\label{sec:from}
 
-In this section $x_1,\dots,x_m\in[0,1]$ is an arbitrary list ($m\ge1$, repetitions
-allowed) and every later term is a greedy step.
+Fix $m\ge1$ initial points in $[0,1]$, counted with multiplicity, and
+continue by greedy steps. For $N\ge2m$, the boundary and midpoint
+estimates below allow an extra error of order $m^2/N$. The shortest
+secants in the proof have length comparable to $1/N$, so dividing an
+error by that length costs $O(m^2)$ in the slope bound. As the intervals
+double, the slope errors from the midpoint estimate form a geometric
+sum. This accounts for the additive term in Theorem~\ref{thm:from},
+with the same coefficient of $\log_2 N$ as for the empty list. The chord
+estimate also gives the lower bound in Theorem~\ref{thm:universal}.
 
+\subsection{Boundary bounds with an error}
 \begin{theorem}\label{thm:repair}
 For all $N\ge m$ and $t\in[0,1]$,
 \[
-G_N(t)\le\frac t2+\frac{(m-\frac12)^2}{2N},\qquad
-G_N(t)\le G_N(1)+\frac{1-t}2+\frac{(m-\frac12)^2}{2N}.
+G_N(t)\le\frac t2+\frac{(m-\frac12)^2}{2N},
+\qquad
+G_N(t)\le G_N(1)+\frac{1-t}{2}+\frac{(m-\frac12)^2}{2N}.
 \]
-\lean{envelope\_repair, repair\_consequences}
 \end{theorem}
 
 \begin{proof}
-Let $e_N(t)=G_N(t)-\frac t2$ and $x=x_{N+1}$. If $t\le x$,
-$e_{N+1}(t)=e_N(t)-\frac{t^2}2$; if $t>x$, \eqref{eq:max} gives
-$e_{N+1}(t)\le e_N(x)-\frac{x^2}2$. So $e_{N+1}(t)\le e_N(s)-\frac{s^2}2$ with
-$s=\min(t,x)\le t$, and by induction
-$e_{m+k}(t)\le\max_{0\le s\le t}(e_m(s)-\frac{ks^2}2)$. Since $(s-x_j)_+\le s$,
-$e_m(s)\le(m-\frac12)s-\frac{ms^2}2$, and the maximum over all real $s$ of
-$(m-\frac12)s-\frac{(m+k)s^2}2$ is $\frac{(m-1/2)^2}{2(m+k)}$, which bounds the
-maximum over $s\in[0,t]$. The second inequality is the mirror image (with
-$s=\max(t,x)$ and $(1-s)^2/2$). Since $t\le1$ the first gives the bound on $G_N$, and
-$t=1$, $t=0$ together with $G_N(1)=\frac N2-\sum_kx_k$ give the bound on the sum.
+For the excess $e_N(t)=G_N(t)-t/2$, iterating \eqref{eq:envelope-step}
+over $k$ greedy steps gives
+\[
+e_{m+k}(t)\le\max_{0\le s\le t}\left(e_m(s)-\frac{ks^2}{2}\right).
+\]
+For the induction, the recurrence first evaluates the preceding bound
+at some $u\le t$ and subtracts $u^2/2$. In the maximum at $u$, each
+$s\le u$ has $s^2/2\le u^2/2$. Thus one can subtract $s^2/2$ inside the
+maximum and enlarge the range to $[0,t]$.
+
+For the initial list, each ramp $(s-x_j)_+$ is at most $s$, so
+$e_m(s)\le(m-\frac12)s-ms^2/2$. Completing the square gives
+\[
+(m-\tfrac12)s-\frac{(m+k)s^2}{2}\le\frac{(m-\frac12)^2}{2(m+k)}.
+\]
+This proves the first bound. Reflecting the list by \eqref{eq:reflect}
+gives the second.
 \end{proof}
+
+\subsection{Chord bounds with an error}
+For a chord on $[a,b]$ recall that $p=(t-a)(b-t)$. The proof traces its
+gap backward through the insertions. At each step it keeps the current
+interval or shortens it at the inserted point, keeping $t$ inside. The
+chord reached at the initial list has parameter $q\le p$. Each update
+then supplies a deduction of at least $\mu q/2$ from the excess. The
+parameter $\mu$ controls how much of the quadratic improvement in the
+chord bound goes into this deduction.
 
 \begin{theorem}\label{thm:chordrepair}
-Let $\mu\in[0,1]$ and $\varphi_\mu(p)=\sqrt p-(1-\mu)\frac p2$. For $N\ge m$ and
-$0\le a\le t\le b\le1$, $a<b$, there is $q\in[0,p]$ with
+Let $\mu\in[0,1]$ and $\varphi_\mu(p)=\sqrt p-(1-\mu)p/2$. For
+$N\ge m$ and $0\le a\le t\le b\le1$ with $a<b$, there is a $q\in[0,p]$
+such that
 \[
-\Gamma_{G_N}(a,t,b)\le\varphi_\mu(p)+\frac m2\sqrt q-\frac{\mu(N-m)}2\,q ;
+\Gamma_{G_N}(a,t,b)\le
+\varphi_\mu(p)+\frac m2\sqrt q-\frac{\mu(N-m)}2q.
 \]
-in particular $\Gamma_{G_N}(a,t,b)\le\varphi_\mu(p)+\frac{m^2}{8\mu(N-m)}$ if
-$\mu>0$ and $N>m$. \lean{greedy\_chordRepair, excess\_le}
+In particular, if $\mu>0$ and $N>m$, then
+\[
+\Gamma_{G_N}(a,t,b)\le\varphi_\mu(p)+\frac{m^2}{8\mu(N-m)}.
+\]
 \end{theorem}
 
-\begin{proof}
-Write $\Gamma=\varphi_\mu+\beta$. If the new point $x$ is outside $(a,b)$, the ramp
-$(\cdot-x)_+$ is affine on $[a,b]$ and $\Gamma$ drops by $\frac p2$. If
-$a<x<b$ and $t\le x$, then
-$\Gamma'(a,t,b)=\Gamma'(a,t,x)+\frac{t-a}{x-a}\Gamma'(a,x,b)$, where
-$\Gamma'(a,t,x)=\Gamma(a,t,x)-\frac{p'}2$ with $p'=(t-a)(x-t)$, and
-$\Gamma'(a,x,b)\le\frac{(x-a)(b-x)}{b-a}$ by \eqref{eq:max} \cite{Den}. The bridge
-inequalities of \cite{Den},
+Appendix~\ref{app:chords} proves this estimate by induction. Taking
+$\mu=1$ and using a symmetric chord gives, for $N>m$,
+\begin{equation}\label{eq:seed-second}
+G_N(t+h)+G_N(t-h)-2G_N(t)
+\le2h+\frac{m^2}{4(N-m)}
+\qquad(0\le t-h\le t+h\le1).
+\end{equation}
+When $h=0$ the left side is zero.
+
+\begin{proof}[Proof of Theorem~\ref{thm:from}]
+Put $\delta=(m-\frac12)^2/(2N)$ and $e=m^2/(4(N-m))$. For $N\ge2m$,
 \[
-\sqrt{uv}-uv+\tfrac{uw}L\le\sqrt{u(v+w)}-\tfrac{u(v+w)}2,\qquad
-\sqrt{uv}+\tfrac{uw}L\le\sqrt{u(v+w)}
+4eN\le2m^2,\qquad N\delta\le\frac{m^2}{2}.
 \]
-($u=t-a$, $v=x-t$, $w=b-x$, $L=b-a\le1$), combined with weights $1-\mu$ and $\mu$,
-give $\beta'(a,t,b)\le\beta(a,t,x)-\mu\frac{p'}2$. The case $x<t$ is
-symmetric. So the excess either drops by $\frac p2$ on the same interval or moves
-to a sub-interval containing $t$, with smaller $p$, and drops by $\mu$ times its
-own $\frac p2$. Formally, we prove by induction on $N\ge m$ that for every
-$(a,t,b)$ there is a witness $q\in[0,p]$ with
-$\beta\le\frac m2\sqrt q-\frac{\mu(N-m)}2q$. At $N=m$ take $q=p$: each ramp has chord
-gap at most $\frac{uv}{u+v}\le\frac{\sqrt p}2$ (with $u=t-a$, $v=b-t$), the term
-$-\frac{mt^2}2$ contributes $-\frac{mp}2\le0$, and $\varphi_\mu(p)\ge0$ since
-$p\le\frac14$. In the outside case keep the witness and use $\mu q\le p$. In the
-inside case take the witness of the child interval and use $q\le p'\le p$; the
-extra drop $\mu\frac{p'}2\ge\mu\frac q2$ gives the coefficient $\frac{\mu(N+1-m)}2$.
-This covers $\mu=0$, $p=0$ and $t=x$. The second bridge inequality follows from
-$r=\sqrt{u(v+w)}\le\frac L2$, $s=\sqrt{uv}\le r$ and $uw=(r-s)(r+s)$:
-$\frac{uw}L\le\frac{(r-s)\,2r}{L}\le r-s$. Finally, for $d=\mu(N-m)>0$,
-$\frac m2\sqrt q-\frac d2q\le\frac{m^2}{8d}$ by completing the square.
+As in the empty list case, it suffices to bound $K=D_N(t_0)$ when
+$K\ge1$, so that $t_0+1/N\le1$. With an error in the second difference
+bound, the first secant must have length comparable to $1/N$. Otherwise
+its slope estimate would lose too much when the error is divided by
+its length.
+
+If $Nt_0\le1$, use length $1/N$ and compare its two endpoint values
+directly. The ramp formula gives $G_N(t_0)\ge-Nt_0^2/2$, and the boundary
+bound gives $G_N(t_0+1/N)\le(t_0+1/N)/2+\delta$. With
+Lemma~\ref{lem:slope} this yields
+\[
+K-\tfrac12\le\frac{Nt_0+1}{2}+N\delta+\frac{(Nt_0)^2}{2}
+\le\tfrac32+N\delta,
+\]
+so $K\le2+N\delta$.
+
+If $Nt_0>1$, take $J=\lceil\log_2(Nt_0)\rceil$. Then
+$J\le\clog$, $Nt_0\le2^J<2Nt_0$, and $h=t_0/2^J$ belongs to
+$(1/(2N),1/N]$. Lemma~\ref{lem:slope} again gives the initial secant
+bound $G_N(t_0+h)-G_N(t_0)\ge h(K-\frac12)$.
+Lemma~\ref{lem:dyadic}, with $c=2$ and the error $e$ in
+\eqref{eq:seed-second}, now gives
+\[
+t_0(K-\tfrac52-J)-e(2^{J+1}-1)\le G_N(t_0)\le\frac{t_0}2+\delta .
+\]
+Since $2^{J+1}<4Nt_0$ and $1/t_0<N$, division by $t_0$ gives
+$K\le J+3+4eN+N\delta\le\clog+3+\frac52m^2$. Both cases are bounded by
+$\clog+3+3m^2$. Reflection gives the same bound for $-D_N^-(t_0)$.
 \end{proof}
+
+\subsection{A lower bound for the integrated discrepancy}
+The last greedy point gives an extra place where the value of $G_{N+1}$
+is known from below. Interpolating on either side of that point and
+subtracting the chord gap gives the following uniform estimate.
 
 \begin{theorem}\label{thm:lower}
 For $N>m$, $\mu\in(0,1]$ and $t\in[0,1]$,
 \[
-G_{N+1}(t)\ge-\frac23-\frac\mu8-\frac{(m-\frac12)^2}{2(N+1)}-\frac{m^2}{8\mu(N-m)} .
+G_{N+1}(t)\ge-\frac23-\frac\mu8
+ -\frac{(m-\frac12)^2}{2(N+1)}-\frac{m^2}{8\mu(N-m)}.
 \]
-\lean{greedy\_G\_lower\_repair}
 \end{theorem}
 
 \begin{proof}
-As in \cite[Corollary 7]{Den}. The last point $x=x_{N+1}$ satisfies
-$G_{N+1}(x)\ge-\frac x2$ by \eqref{eq:max} at $u=0$. Also $G_{N+1}(0)=0$, and
-$G_{N+1}(1)\ge-\frac12-\frac{(m-1/2)^2}{2(N+1)}$ by Theorem~\ref{thm:repair}.
-On $[0,x]$ or $[x,1]$ the chord is at least $-\frac t2$ minus that error, and the
-gap of $G_{N+1}$ is the gap of $G_N$ minus $\frac p2$. By
+Let $x=x_{N+1}$, $\delta=(m-\frac12)^2/(2(N+1))$ and
+$E=m^2/(8\mu(N-m))$. Since $G_N(0)=\psi(0)=0$, maximality gives
+$G_N(x)+\psi(x)\ge0$. By \eqref{eq:update}, $G_{N+1}(x)\ge-x/2$.
+Also $G_{N+1}(0)=0$, and Theorem~\ref{thm:repair} at $0$ gives
+$G_{N+1}(1)\ge-1/2-\delta$.
+
+The conclusion at $t=x$ follows from $G_{N+1}(x)\ge-x/2$. For $t<x$ use
+the chord over $[0,x]$, and for $t>x$ use the chord over $[x,1]$. Each
+chord lies above the line $-t/2-\delta$. On the chosen interval the
+new ramp is affine, so the update lowers the chord gap by $p/2$. By
 Theorem~\ref{thm:chordrepair},
-$G_{N+1}(t)\ge-\frac t2-\delta-\sqrt p+p-\frac{\mu p}2-E$ with
-$\delta=\frac{(m-1/2)^2}{2(N+1)}$, $E=\frac{m^2}{8\mu(N-m)}$. Now
-$\sqrt p\le\frac16+\frac32p$, $\frac t2+\frac p2\le\frac t2+\frac{t(1-t)}2\le\frac12$ and
-$\frac{\mu p}2\le\frac\mu8$ give the claim; at $t=x$ use $G_{N+1}(x)\ge-\frac x2$
-directly.
+\[
+G_{N+1}(t)\ge -\frac t2-\delta-\sqrt p+p-\frac{\mu p}2-E .
+\]
+Here $\sqrt p\le\frac16+\frac32p$ by squaring $\sqrt p-\frac13$, and
+$p\le t(1-t)\le1/4$. Hence $t/2+p/2\le1/2$ and $\mu p/2\le\mu/8$,
+which give the stated bound.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:universal}]
-The first two claims are Theorem~\ref{thm:repair} at $t=1$ and $t=0$. For the
-third, take $\mu=\min(\varepsilon,1)$ in Theorem~\ref{thm:lower}, so that
-$\frac\mu8\le\frac\varepsilon8$, and $N$ so large that the two remaining error terms
-are at most $\frac\varepsilon4$ and $\frac\varepsilon8$
-(\lean{greedy\_G\_eventually}).
+The first boundary bound of Theorem~\ref{thm:repair} and $t\le1$ give the
+pointwise upper bound. The two boundary bounds at $t=1$ and $t=0$ give
+bounds on $G_N(1)$, and \eqref{eq:G} expresses this value as
+$N/2-\sum_{k\le N}x_k$.
+
+For the eventual bounds, fix $\varepsilon>0$ and take
+$\mu=\min(\varepsilon,1)$ in Theorem~\ref{thm:lower}. Then
+$\mu/8\le\varepsilon/8$, and the two terms involving $N$ are eventually
+at most $\varepsilon/4$ and $\varepsilon/8$, respectively. This gives
+the lower bound for all sufficiently large indices, uniformly in $t$.
+The pointwise upper bound already proved gives the upper bound for those
+indices after increasing $N_0$ if necessary.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:from}]
-Theorem~\ref{thm:chordrepair} with $\mu=1$ gives, for $N>m$, second differences
-$G_N(t+h)+G_N(t-h)-2G_N(t)\le2h+e$ with $e=\frac{m^2}{4(N-m)}$
-(\lean{secondDiff\_from}). Let $\delta=\frac{(m-1/2)^2}{2N}$ and $N\ge2m$, so that
-$4eN\le2m^2$ and $N\delta\le\frac{m^2}2$.
-
-Let $K=D_N(t_0)\ge1$; as in Theorem~\ref{thm:main}, $K\ge1$ gives
-$t_0+\frac1N\le1$ (and $t_0\ge\frac1N$ for a deficit), so the first step stays in
-$[0,1]$. If $Nt_0\le1$, Lemma~\ref{lem:slope} with $L=\frac1N$,
-Theorem~\ref{thm:repair} at $t_0+\frac1N$ and $G_N(t_0)\ge-\frac{Nt_0^2}2$ give
-$K\le2+N\delta$. If $Nt_0>1$, choose $J\le\clog$ with $Nt_0\le2^J<2Nt_0$
-(\lean{exists\_scale}) and $h=t_0/2^J\in(\frac1{2N},\frac1N]$.
-Lemma~\ref{lem:dyadic} with $c=2$ and $G_N(t_0)\le\frac{t_0}2+\delta$ give
-\[
-t_0\bigl(K-\tfrac52-J\bigr)-e(2^{J+1}-1)\le\tfrac{t_0}2+\delta ,
-\]
-and $e\,2^{J+1}\le4eNt_0$, $\delta\le t_0N\delta$, so
-$K\le J+3+4eN+N\delta\le\clog+3+\frac52m^2$. The deficit is symmetric. In the
-case $N(1-t_0)\le1$ use $G_N(1)-G_N(t_0)\le\frac{N(1-t_0)^2}2$.
-\lean{greedy\_star\_log\_from}
-\end{proof}
-
-\begin{remark}
-The leading term $\log_2N$ does not depend on the initial list, and $m$ only
-enters an additive constant. The repair results give the same flavour for
-$G_N$: the excesses over the bounds of \cite{Den} decay at rates
-$O(m^2/N)$ and $O(m/\sqrt N)$.
+\begin{remark}\label{rem:rates}
+The upper error for $G_N$ is $O(m^2/N)$. In the lower bound one can
+take $\mu=m/\sqrt{N-m}$ once $N-m\ge m^2$, giving an error
+$O(m/\sqrt N)$ as $N\to\infty$ for fixed $m$. The leading term
+$\log_2 N$ in Theorem~\ref{thm:from} is independent of $m$.
 \end{remark}
 
-\section{Remarks and open problems}
+\section{Further questions}
 
-\begin{enumerate}
-\item \emph{The constant.} Theorem~\ref{thm:main} gives
-$\limsup D_N^*/\log N\le\frac1{\log2}$. Kritzinger conjectures
-$<\frac1{3\log2}$; numerically (empirical) $D_N^*\le0.342\log N$ for
-$10^3\le N\le3\cdot10^4$. The loss comes from the factor $2$ in Lemma~\ref{lem:sd}
-and from $\sqrt p$ in Theorem~\ref{thm:chord}.
-\item \emph{The $L^2$ discrepancy.} Kritzinger's Conjecture~1, that
-$\int_0^1(D_N^-)^2=O(\log N)$ with a constant below that of the symmetrised van der
-Corput sequence, remains open; Theorem~\ref{thm:main} only gives the trivial
-consequence $\int_0^1(D_N^-)^2\le(D_N^*)^2$.
-\item \emph{The sharp bound for $G_N$.} \cite{Den} conjectures
-$|G_N|\le\frac12$. Numerically (empirical) even $G_N(t)\ge-t+\frac{t^2}2$ holds for
-$N\le3\cdot10^4$.
-\item \emph{Higher dimensions and other kernels.} Clément \cite{Cle} conjectures
-$O((\log N)^d/N)$ for the normalised discrepancy, i.e.\ $O((\log N)^d)$ in our
-unnormalised convention, in dimension $d$. For the greedy construction with a
-log-sine kernel, Steinerberger \cite{Ste19} conjectures logarithmic discrepancy;
-Pausinger \cite{Pau} obtained it when the construction is started from a single
-point, via permuted van der Corput sequences, while general initial sets remain open.
-Whether a second-difference argument applies there is open.
-\end{enumerate}
+The proof gives $\limsup D_N^*/\log N\le1/\log 2$. The loss of one per
+doubling comes from the $\sqrt p$ term in the chord bound, which allows
+a rise of two between the means on adjacent intervals. On the stored
+prefixes, I found that the ratio $D_N^*/\log N$ is at most $0.342$ over
+$10^3\le N\le3\cdot10^4$, with the largest value at $N=3262$. The prefix
+generator screens candidates in floating point and compares near-ties
+exactly, as described in \cite{Den}. For the stored rational points at
+$N=30000$, exact arithmetic gives $D_N^*=943/407$, about $0.225\log 30000$.
+The script is \texttt{experiments/paper2\_numerics.py}.
+
+Kritzinger's Conjecture~1 \cite{Kri} asks for an $O(\log N)$ bound on the
+squared $L^2$ discrepancy with a smaller limiting coefficient than for
+the symmetrised van der Corput sequence. Theorem~\ref{thm:main}, through
+$\int_0^1(D_N^-(t))^2\dd\le(D_N^*)^2$, gives $O((\log N)^2)$.
+The conjecture $|G_N|\le1/2$ from \cite{Den} also remains open. For the
+computed prefixes through $N=30000$, the stronger lower bound
+$G_N(t)\ge-t+t^2/2$ holds numerically. The script includes $0$, $1$ and
+all sample points in this check. These locations suffice because
+$G_N(t)+t-t^2/2$ is concave between consecutive points.
+
+Cl\'ement \cite[Conjecture~3.1]{Cle} asks for normalised star
+discrepancy $O((\log N)^d/N)$ in dimension $d$, corresponding to
+$O((\log N)^d)$ for count errors. For the log-sine kernel on the circle,
+Steinerberger \cite{Ste19} asks for logarithmic discrepancy.
+Pausinger's theorem \cite{Pau} gives it for a single starting point
+through permutations of the van der Corput sequence. The logarithmic
+bound for arbitrary initial lists remains open. Could a second difference
+estimate give it?
+
+\appendix
+
+\section{The chord induction}\label{app:chords}
+
+The chord estimate is an induction on the insertion of new points.
+If the new point lies outside the open chord interval, the update
+reduces the gap by the full contribution of the quadratic. If it lies
+inside, maximality of $G_N+\psi$ bounds the gap at the new point. I can
+then compare with a shorter chord that has the new point as an endpoint
+(Figure~\ref{fig:chord}).
+
+\begin{figure}[htbp]
+\centering
+\input{fig_chord}
+\caption{The chord split for $G_3$ after the insertion in
+Figure~\ref{fig:step}. The gap at $t$ below the chord over $[a,b]$ is the
+gap below the chord over $[a,x]$ plus the vertical separation of the two
+chords at $t$. That separation is $(t-a)/(x-a)$ times the gap at $x$.}
+\label{fig:chord}
+\end{figure}
+
+\begin{proof}[Proof of Theorems~\ref{thm:chord} and~\ref{thm:chordrepair}]
+Write $p=(t-a)(b-t)$ for the chord on $[a,b]$ at $t$. From the empty list
+take $m=\mu=0$. The benchmark is then
+$\varphi_0(p)=\sqrt p-p/2$, and the aim is to keep the chord gap at or
+below it. For an arbitrary initial list use
+$\varphi_\mu(p)=\sqrt p-(1-\mu)p/2$. Taking $\mu>0$ leaves room for a
+deduction at each step to offset the initial excess above this benchmark.
+
+Put $G=G_N$, $F=G_{N+1}$ and $x=x_{N+1}$. Write
+$\beta_G(a,t,b)=\Gamma_G(a,t,b)-\varphi_\mu(p)$ and use the analogous
+notation for $F$. If $x\notin(a,b)$, the ramp is affine on $[a,b]$.
+The update \eqref{eq:update} then gives
+\begin{equation}\label{eq:outside}
+\beta_F(a,t,b)=\beta_G(a,t,b)-p/2 .
+\end{equation}
+
+Suppose $a<x<b$. At $x$ the old function $G+\psi$ is above its chord.
+The chord gap of $\psi$ at $x$ is $-(x-a)(b-x)/2$, so the old gap of $G$
+is at most $(x-a)(b-x)/2$. The update adds a ramp with chord gap
+$(x-a)(b-x)/(b-a)$ at $x$ and a quadratic that cancels the old upper bound.
+Thus
+\begin{equation}\label{eq:kink}
+\Gamma_F(a,x,b)\le\frac{(x-a)(b-x)}{b-a}.
+\end{equation}
+For $t\le x$, interpolating the difference between the two chords gives
+\begin{equation}\label{eq:split}
+\Gamma_F(a,t,b)=\Gamma_F(a,t,x)+\frac{t-a}{x-a}\Gamma_F(a,x,b).
+\end{equation}
+Set $u=t-a$, $v=x-t$, $w=b-x$, $L=u+v+w\le1$ and $p'=uv$.
+The gap over $[a,x]$ fell by $p'/2$. By \eqref{eq:kink} and
+\eqref{eq:split},
+\[
+\Gamma_F(a,t,b)
+\le\Gamma_G(a,t,x)-\frac{p'}2+\frac{uw}{L}.
+\]
+\par\pagebreak[3]
+Put $r=\sqrt{u(v+w)}$ and $s=\sqrt{uv}$. Then $r^2=p$, $s^2=p'$, and
+$uw=r^2-s^2$. If $r=0$, both $s$ and $uw$ vanish, so the bounds by $r$
+and $r-r^2/2$ hold. Otherwise the arithmetic--geometric mean inequality
+gives $2r\le L\le1$, so $uw/L\le(r^2-s^2)/(2r)$. Hence
+\begin{align}
+s+\frac{uw}{L}&\le r-\frac{(r-s)^2}{2r}\le r,\label{eq:bridge-two}\\
+s-s^2+\frac{uw}{L}&\le r-\bigl((r-s)^2+s^2\bigr)
+\le r-\frac{r^2}{2}.\label{eq:bridge-one}
+\end{align}
+The first inequality in \eqref{eq:bridge-one} uses $2r\le1$, and the
+second uses $(r-s)^2+s^2=r^2/2+2(s-r/2)^2$.
+
+Weighting \eqref{eq:bridge-two} by $\mu$ and \eqref{eq:bridge-one} by
+$1-\mu$ gives $\sqrt{p'}-(1-\mu)p'+uw/L\le\varphi_\mu(p)$.
+Since $\varphi_\mu(p')-p'/2=\sqrt{p'}-(1-\mu)p'-\mu p'/2$, this leaves
+the deduction $\mu p'/2$ in the excess bound,
+\begin{equation}\label{eq:child}
+\beta_F(a,t,b)\le\beta_G(a,t,x)-\frac{\mu p'}2 .
+\end{equation}
+For $t\ge x$ the same computation with the interval reversed gives the
+bound from $[x,b]$, with $p'=(t-x)(b-t)$.
+
+To start the induction at $N=m$, each initial ramp has chord gap at most
+$p/(b-a)$. Indeed, for a ramp with corner $y\in(a,b)$ the gap is
+$(t-a)(b-y)/(b-a)$ for $t\le y$ and $(y-a)(b-t)/(b-a)$ for $t\ge y$.
+A ramp with corner outside $(a,b)$ has gap zero. Since
+$b-a\ge2\sqrt p$, each gap is at most $\sqrt p/2$, and the initial
+quadratic contributes $-mp/2$. Also $\varphi_\mu(p)\ge0$ since
+$p\le1/4$. Thus $q=p$ gives
+$\beta_{G_m}\le(m/2)\sqrt q$.
+
+At stage $N$, suppose each chord has a witness $q$ as in
+Theorem~\ref{thm:chordrepair}. In \eqref{eq:outside} keep that same $q$.
+The deduction $p/2$ is at least $\mu q/2$. In \eqref{eq:child} take the
+witness from the shorter chord. Then $q\le p'\le p$, so the deduction
+$\mu p'/2$ is again at least $\mu q/2$. In either case the coefficient
+of $-q/2$ increases from $\mu(N-m)$ to $\mu(N+1-m)$. This proves the
+witness estimate. The argument includes $m=0$ with $G_0=0$. Taking
+$\mu=0$ there gives exactly Theorem~\ref{thm:chord}.
+
+Finally, for $d=\mu(N-m)>0$, completing the square in $\sqrt q$ gives
+$m\sqrt q/2-dq/2\le m^2/(8d)$, proving the second bound of
+Theorem~\ref{thm:chordrepair}.
+\end{proof}
 
 \section{Formal verification}\label{sec:lean}
 
-The Lean~4 library is available at
-\url{https://github.com/KoksalBerkay/bounded-integrated-discrepancy}, release
-\texttt{v2.0.0}, which is the revision described here. Lean v4.31.0 and Mathlib
-(rev \texttt{fabf563}) are pinned in \texttt{lean/}. To verify, run
-\texttt{lake exe cache get} and then \texttt{./check.sh} in the directory
-\texttt{lean/}: it builds the library, prints the axioms of every theorem listed in
-\texttt{lean/AxiomAudit.lean} (all Lean names in the table below, and more) and
-fails unless each of them is printed and depends only on \texttt{propext},
-\texttt{Classical.choice} and \texttt{Quot.sound}.
-Points are indexed from $0$ in Lean (\texttt{pref x n} is $x_0,\dots,x_{n-1}$), and
-$D_N^*$ is \texttt{StarDiscLE} (unnormalised, intervals $[0,t)$), as in
-Kritzinger's definition.
+The Lean library is in the
+\href{https://github.com/KoksalBerkay/bounded-integrated-discrepancy/releases/tag/v2.0.0}{\texttt{v2.0.0} software release}.
+\par The \texttt{lean/} directory pins Lean v4.31.0 and Mathlib at commit
+\texttt{fabf563}. There, run \texttt{lake exe cache get} and then
+\texttt{./check.sh}. The script builds the library and checks that every
+result in \texttt{AxiomAudit.lean} is printed and uses only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
-\begin{center}
-\begin{tabular}{@{}ll@{}}
+The declarations are in \lean{GreedyDiscrepancy}. The list
+\lean{pref x n} consists of $x_0,\dots,x_{n-1}$. The declaration
+\lean{greedy\_star\_log} bounds $D_N(t)$ and $-D_N^-(t)$ for any $J$ with
+$N\le2^J$. Theorem~\ref{thm:main} takes the smallest such $J$.
+The predicate \lean{StarDiscLE} bounds the unnormalised discrepancy
+on $[0,t)$.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
-Statement & Lean name \\
+Statement & Lean declarations \\
 \midrule
-Lemma \ref{lem:slope} & \lean{G\_increment\_ge}, \lean{G\_decrement\_le} \\
-Lemma \ref{lem:sd} & \lean{greedy\_secondDiff} \\
-Lemma \ref{lem:dyadic} & \lean{dyadic\_left(\_E)}, \lean{dyadic\_right(\_E)} \\
-Theorem \ref{thm:main} & \lean{greedy\_star\_log}, \lean{greedy\_star\_le\_log} \\
-Corollary \ref{cor:kri} & \lean{greedy\_star\_le\_log}, \lean{kSeq\_star\_le\_log}; \lean{kritzinger\_conjecture\_holds}, \lean{kritzinger\_conjecture\_halfOpen} \\
-Proposition \ref{prop:exist} & \lean{exists\_unique\_kritzingerSeqHO}, \lean{isKritzingerSeq\_iff\_HO} \\
-Theorem \ref{thm:from} & \lean{greedy\_star\_log\_from}, \lean{secondDiff\_from}, \lean{exists\_scale} \\
-Theorem \ref{thm:repair} & \lean{envelope\_repair}, \lean{repair\_consequences} \\
-Theorem \ref{thm:chordrepair} & \lean{greedy\_chordRepair}, \lean{excess\_le} \\
-Theorem \ref{thm:lower} & \lean{greedy\_G\_lower\_repair} \\
-Theorem \ref{thm:universal} & \lean{repair\_consequences}, \lean{greedy\_G\_eventually} \\
-Integral forms & \lean{G\_eq\_integral\_D}, \lean{l2sq\_eq\_integral}, \lean{quadrature\_eq\_integral\_D} \\
+Theorem~\ref{thm:main} & \lean{greedy\_star\_log}, \lean{greedy\_star\_le\_log} \\
+Theorem~\ref{thm:from} & \lean{greedy\_star\_log\_from}, \lean{secondDiff\_from}, \lean{exists\_scale} \\
+Theorem~\ref{thm:universal} & \lean{repair\_consequences}, \lean{greedy\_G\_eventually} \\
+Lemma~\ref{lem:step} & \lean{kObj\_eq\_G}, \lean{l2sq\_cons}, \lean{l2sq\_cons\_le\_iff} \\
+Lemma~\ref{lem:slope} & \lean{G\_increment\_ge}, \lean{G\_decrement\_le} \\
+Theorem~\ref{thm:env} & \lean{envelope} \\
+Theorem~\ref{thm:chord} & \lean{greedy\_chord\_deficit\_sharp} \\
+Lemma~\ref{lem:sd} & \lean{greedy\_secondDiff} \\
+Lemma~\ref{lem:dyadic} & \lean{dyadic\_left\_E}, \lean{dyadic\_right\_E};
+  \lean{dyadic\_left}, \lean{dyadic\_right} for $c=2$, $e=0$ \\
+Proposition~\ref{prop:exist} & \lean{exists\_unique\_kritzingerSeqHO},
+  \lean{isKritzingerSeq\_iff\_HO}, \lean{isGreedyStep\_iff\_HO},
+  \lean{exists\_kritzingerSeq}, \lean{kritzingerSeq\_unique} \\
+Corollary~\ref{cor:kri} & \lean{greedy\_star\_le\_log}, \lean{kSeq\_star\_le\_log},
+  \lean{kritzinger\_conjecture\_holds}, \lean{kritzinger\_conjecture\_halfOpen} \\
+Theorem~\ref{thm:repair} & \lean{envelope\_repair}, \lean{repair\_consequences} \\
+Theorem~\ref{thm:chordrepair} & \lean{greedy\_chordRepair}, \lean{excess\_le} \\
+Theorem~\ref{thm:lower} & \lean{greedy\_G\_lower\_repair} \\
+Integral forms & \lean{G\_eq\_integral\_D}, \lean{l2sq\_eq\_integral},
+  \lean{quadrature\_eq\_integral\_D} \\
 \bottomrule
-\end{tabular}
-\end{center}
-
-The definitions \lean{IsGreedyStep}, \lean{IsKritzingerSeq}, \lean{StarDiscLE}
-and \lean{KritzingerConjecture} are those of \cite{Den}, unchanged;
-\lean{IsKritzingerSeqHO} and \lean{KritzingerConjectureHO} restate them with
-Kritzinger's search space $[0,1)$. The objective is linked to the $L^2$ star
-discrepancy by \lean{l2sq\_cons} and \lean{l2sq\_eq\_integral}. Numerical
-statements, marked empirical, are not part of the formalisation.
+\end{tabularx}
+\par
+\endgroup
 
 \medskip
-\noindent\textbf{AI assistance.} This work was carried out with the help of
-Claude Opus~5.5 in Claude Code. The manuscript, the proofs, the Lean code and the
-literature search were reviewed by GPT-6.2 Sol in Codex. All theorems are checked
-by the Lean kernel.
+The predicates \lean{IsGreedyStep}, \lean{IsKritzingerSeq},
+\lean{StarDiscLE} and \lean{KritzingerConjecture} come from \cite{Den}.
+The definitions \lean{IsKritzingerSeqHO} and \lean{KritzingerConjectureHO}
+use the half-open search interval. The formal conjectures assert
+$O(\log N)$ with an existential constant. Numerical observations
+are outside the formalisation.
 
+\begingroup
+\raggedright
 \begin{thebibliography}{9}
 \bibitem{Cle} F.~Cl\'ement, \emph{Outperforming the best 1D low-discrepancy
 constructions with a greedy algorithm}, arXiv:2406.18132.
 \bibitem{Den} K.~B.~Denkta\c{s}, \emph{Bounded integrated discrepancy of greedy
-$L^2$ sequences, with a Lean formalization} (2026), Zenodo,
-doi:10.5281/zenodo.24542921.
+$L^2$ sequences, with a Lean formalization} (2026). Manuscript and Lean code in
+the \href{https://github.com/KoksalBerkay/bounded-integrated-discrepancy/releases/tag/v2.0.0}{\texttt{v2.0.0} software release},
+version archive \href{https://doi.org/10.5281/zenodo.24556155}{doi:10.5281/zenodo.24556155}.
 \bibitem{Kri} R.~Kritzinger, \emph{Uniformly distributed sequences generated by
 a greedy minimization of the $L_2$ discrepancy}, Moscow J. Combin. Number
 Theory 11 (2022), 215--236; arXiv:2109.06298.
@@ -512,4 +847,12 @@ arXiv:2207.08043.
 \bibitem{Ste19} S.~Steinerberger, \emph{Dynamically defined sequences with small
 discrepancy}, arXiv:1902.03269.
 \end{thebibliography}
+\endgroup
+
+\medskip
+\noindent\textbf{AI assistance.} I used Claude Opus~5.5 in Claude Code in this
+work. I used GPT-6.2 Sol in Codex to review the manuscript, the proofs, the
+Lean code and the literature search. The Lean kernel checks the formal
+statements listed in Appendix~\ref{sec:lean}.
+
 \end{document}

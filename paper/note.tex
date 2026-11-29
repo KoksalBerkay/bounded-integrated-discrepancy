@@ -1,9 +1,11 @@
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[utf8]{inputenc}
-\usepackage{amssymb,amsthm,mathtools,hyperref}
-\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,amsthm,mathtools,array,booktabs}
+\usepackage[hmargin=1.1in,vmargin=1in]{geometry}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -12,381 +14,453 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title[K.~B.~Denkta\c{s} \,---\, Bounded integrated discrepancy of greedy $L^2$ sequences]{Bounded integrated discrepancy of greedy $L^2$ sequences, with a Lean formalization}
+\definecolor{curveblue}{HTML}{24577C}
+\definecolor{chordgreen}{HTML}{32766A}
+\definecolor{pointred}{HTML}{AC4C32}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title[Bounded integrated discrepancy of greedy $L^2$ sequences]{Bounded integrated discrepancy of greedy $L^2$ sequences, with a Lean formalization}
 \author{K\"oksal Berkay Denkta\c{s}}
 \address{B.Sc.\ student (third year) in Computer Engineering, Politecnico di Torino, Italy}
 \urladdr{https://orcid.org/0009-0008-9261-1007}
 \date{November 25, 2026}
+\subjclass[2020]{11K38 (primary), 65D30}
+\keywords{integrated discrepancy, greedy sequences, numerical integration}
 
+\makeatletter
+\def\ps@headings{\ps@empty
+  \def\@evenhead{\setTrue{runhead}\normalfont\scriptsize
+    \rlap{\thepage}\hfil\def\thanks{\protect\thanks@warning}\leftmark{}{}\hfil}%
+  \def\@oddhead{\setTrue{runhead}\normalfont\scriptsize\hfil
+    \def\thanks{\protect\thanks@warning}\leftmark{}{}\quad\textendash\quad\rightmark{}{}\hfil
+    \llap{\thepage}}%
+  \let\@mkboth\markboth}
+\pagestyle{headings}
+\makeatother
 \begin{document}
 
 \begin{abstract}
-Kritzinger introduced the sequence on $[0,1]$ in which each new point minimises
-the $L^2$ star discrepancy of the extended point list; Steinerberger showed that
-it also arises from greedy minimisation of the Wasserstein distance $W_2$, and
-proved that its integrated discrepancy
-$G_N(t)=\int_0^t(\#\{k\le N:x_k\le s\}-Ns)\,ds$ satisfies
-$\max_t|G_N(t)|\le 2N^{1/3}$ for infinitely many $N$, remarking that it is
-unclear whether $G_N$ is bounded. We prove that every greedy $L^2$ sequence started from the empty set
-satisfies
-\[
--\tfrac23\;\le\; G_N(t)\;\le\;\tfrac12\qquad\text{for all }N\text{ and all }t\in[0,1].
-\]
-The upper bound comes from two linear envelopes that are preserved by every
-greedy step; the lower bound from a three-point ``chord'' invariant:
-with $p=(t-a)(b-t)$, $G_N$ never falls more than $\sqrt p-\frac p2$ below its
-chord on $[a,b]$.
-Consequences: $|x_1+\dots+x_N-\frac N2|\le\frac12$ for all $N$, and for every
-$f\in C^2[0,1]$ the quadrature error satisfies
-$|\sum_{k\le N}f(x_k)-N\int_0^1f|\le\frac{|f'(1)|}{2}+\frac23\int_0^1|f''|$
-for all $N$, with a sharper one-sided bound for convex $f$. The main bounds and
-the closed-form quadrature identity are verified in the Lean~4 proof assistant
-with Mathlib. Numerically
-$-0.488<G_N<0.491$ for $N\le3\cdot10^5$, and we conjecture $|G_N|\le\frac12$.
+For a list of $N$ points in $[0,1]$, let $G_N(t)$ be the running integral of the signed count error on the intervals $[0,s]$ with $0\le s\le t$. Steinerberger asked whether this integral stays bounded when points are appended by Kritzinger's greedy $L^2$ rule. I prove $-\frac23\le G_N(t)\le\frac12$ for every $N$ and $t$ from the empty list, with any choice at ties. A new point bends the graph down by a quadratic and adds an upward corner. Tracking those two changes preserves upper bounds by lines and a lower bound relative to chords. The integral also stays bounded from any fixed finite initial list. For twice continuously differentiable functions the bounds give an $O(N^{-1})$ quadrature error. The main bounds and the quadrature identity are formalised in Lean~4.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-For a list of points $x_1,\dots,x_N\in[0,1]$ (counted with multiplicity) let
-$D_N(t)=\#\{k\le N: x_k\le t\}-Nt$ be the local discrepancy. Schmidt proved
-that every infinite sequence has $\sup_t|D_N(t)|\ge c\log N$ for infinitely
-many $N$, and classical constructions (van der Corput, Kronecker) attain this
-order.
+\subsection{The question}
 
-Kritzinger~\cite{Kri} proposed a greedy construction: $x_1=\tfrac12$ and, given
-$x_1,\dots,x_N$, choose $x_{N+1}$ as the least minimiser over $[0,1]$ of the
-$L^2$ star discrepancy $\int_0^1 D_{N+1}(t)^2\,dt$ of the list
-$(x_1,\dots,x_N,x_{N+1})$. He proved that $x_N\in\{\frac{2i+1}{2N}\}$, gave an
-$O(\sqrt N)$ bound for the $L^2$ discrepancy, and conjectured that the star
-discrepancy is $O(\log N)$. In experiments its star discrepancy is
-competitive, on sampled prefixes, with the best known one-dimensional
-constructions \cite{Kri,Ste,Cle}.
-Steinerberger~\cite{Ste} showed that the same sequence arises from greedy $W_2$
-minimisation and proved the first bound below the square-root barrier: for
-infinitely many $N$,
+The uniform target for the number of points in $[0,t]$ is $Nt$. For a list $x_1,\dots,x_N\in[0,1]$, I count points with multiplicity and write
 \[
-\max_{0\le t\le 1}|G_N(t)|\le 2N^{1/3},\qquad
-G_N(t):=\int_0^t D_N(s)\,ds .
+D_N(t)=\#\{k\le N:x_k\le t\}-Nt,
+\qquad
+G_N(t)=\int_0^t D_N(s)\,ds.
 \]
-He remarked that $O(\sqrt{\log N})$ might be the truth and that it is not clear
-whether $G_N$ could even be bounded.
+Here $D_N$ is the local count error, and $G_N$ is the signed area under it up to $t$. Positive and negative count errors can cancel in this area.
 
-\medskip
-\noindent\textbf{Results.} We call a sequence a \emph{greedy $L^2$ sequence} if
-each $x_{N+1}$ is \emph{some} global minimiser (any tie-break) over $[0,1]$ of
-the $L^2$ star discrepancy of the list $(x_1,\dots,x_N,x)$, starting from the
-empty list (so $x_1=\frac12$). Kritzinger's sequence is one of them.
+Kritzinger's rule appends the point that minimises $\int_0^1D_{N+1}(t)^2\,dt$ for the enlarged list, taking the smallest minimiser at a tie \cite[Algorithm~2]{Kri}. Steinerberger~\cite[Theorem~1]{Ste} showed that greedy minimisation of the Wasserstein distance $W_2$ to the uniform measure gives the same rule. He proved $\max_t|G_N(t)|\le 2N^{1/3}$ for infinitely many $N$, even after a finite initial set. After Theorem~2 of \cite{Ste} he suggested the scale $\sqrt{\log N}$ and asked whether a bound independent of $N$ was possible.
+
+\subsection{Result}
+
+I call a sequence \emph{greedy $L^2$} if it starts from the empty list and minimises the same integral over $x_{N+1}\in[0,1]$ at every step. The first point is $\frac12$. At later steps I allow any minimiser.
 
 \begin{theorem}\label{thm:main}
 For every greedy $L^2$ sequence, every $N\ge0$ and every $t\in[0,1]$,
 \[
--\frac23\;\le\;G_N(t)\;\le\;\min\Bigl(\frac t2,\;G_N(1)+\frac{1-t}{2}\Bigr)\;\le\;\frac12 .
+-\frac23\le G_N(t)\le
+\min\Bigl(\frac t2,\ G_N(1)+\frac{1-t}{2}\Bigr)\le\frac12.
 \]
 \end{theorem}
 
-This answers Steinerberger's question for the sequence started from the empty
-set: the integrated discrepancy of Kritzinger's sequence is bounded, for every
-$N$. The lower part rests on the following invariant (Theorem~\ref{thm:chord}): for all $0\le a\le t\le b\le1$
-with $a<b$,
-\[
-\frac{(b-t)G_N(a)+(t-a)G_N(b)}{b-a}-G_N(t)\;\le\;\sqrt{(t-a)(b-t)}-\frac{(t-a)(b-t)}{2} .
-\]
-Steinerberger's theorem allows an arbitrary finite initial set; our bounds also
-hold after any fixed initial list, with additive constants depending on it
-(Theorem~\ref{thm:start}).
+The theorem gives a quadrature estimate. For $f\in C^2[0,1]$, averaging $f$ over the first $N$ points approximates $\int_0^1 f(t)\,dt$ with error $O(N^{-1})$. Section~\ref{sec:quad} gives the error bound, including a sharper one-sided estimate for convex $f$. Appendix~\ref{app:start} gives the bounds for a fixed initial list.
 
-\begin{corollary}\label{cor}
-For every greedy $L^2$ sequence and every $N$:
-$\bigl|\sum_{k=1}^N x_k-\frac N2\bigr|\le\frac12$; and for every
-$f\in C^2[0,1]$,
-\[
-\Bigl|\sum_{k=1}^N f(x_k)-N\int_0^1 f\Bigr|\le \frac{|f'(1)|}{2}+\frac23\int_0^1|f''| .
-\]
-\end{corollary}
+\subsection{Idea of the proof}
 
-So the average $\frac1N\sum_k f(x_k)$ approximates $\int_0^1f$ with error
-$O(1/N)$ and no logarithmic factor, uniformly in $N$, for every $C^2$
-function. For convex $f$ there is a sharper one-sided bound
-(Corollary~\ref{cor:convex}).
+The greedy rule inserts a point $x$ where $G_N(t)+t(1-t)/2$ is largest. To the left of $x$, the update just subtracts $t^2/2$ from $G_N(t)$. To the right it also adds $t-x$. The fact that $x$ maximises the potential bounds this additional rise and keeps the graph below the line $t/2$. Reflecting the points gives the upper bound from the other endpoint.
 
-\section{The greedy step as a maximisation}
+For the lower bound, draw a chord through two points of the graph. On an interval without the new corner in its interior, subtracting the quadratic reduces the gap below the chord. If $x$ is inside the interval, I split the chord there. The old potential is at its maximum at $x$, hence above its chord. This controls the separation between the long chord and the shorter one. The induction hypothesis controls the gap below the shorter chord. To bound $G_N$ itself I choose a chord through the latest point and an endpoint of $[0,1]$, where the graph has known lower bounds.
 
-Write $\psi(t)=t(1-t)/2$ and $(u)_+=\max(u,0)$. Since
-$\int_0^t \mathbf 1[x_k\le s]\,ds=(t-x_k)_+$,
-\[
-G_N(t)=\sum_{k=1}^N (t-x_k)_+-\frac{N t^2}{2},\qquad G_N(0)=0,\quad
-G_N(1)=\frac N2-\sum_{k=1}^N x_k .
-\]
+For the count error itself, Schmidt~\cite{Sch} proved that $\sup_t|D_N(t)|\ge c\log N$ infinitely often for every infinite sequence. The van der Corput sequence and some Kronecker sequences attain that order. Kritzinger proved that $x_N$ is of the form $(2i+1)/(2N)$ with $0\le i<N$ and that the $L^2$ star discrepancy is $O(\sqrt N)$ \cite[Theorems~1 and~2]{Kri}. His Conjecture~2 asks for $O(\log N)$ star discrepancy. On sampled prefixes the sequence is competitive with classical constructions \cite{Kri,Ste,Cle}.
 
-\begin{lemma}\label{lem:step}
-Given $x_1,\dots,x_N$, a point $x\in[0,1]$ minimises the $L^2$ star
-discrepancy of the list $(x_1,\dots,x_N,x)$ if and only if it maximises
-$G_N+\psi$ on $[0,1]$. Moreover $G_{N+1}(t)=G_N(t)+(t-x_{N+1})_+-t^2/2$.
+\section{The greedy step}\label{sec:step}
+
+Write $(u)_+=\max(u,0)$. The indicator of a point $x_k$ in the count switches on at $x_k$, so its integral up to $t$ is $(t-x_k)_+$. Subtracting the integral of the uniform count gives
+\begin{equation}\label{eq:G}
+G_N(t)=\sum_{k=1}^N(t-x_k)_+-\frac{Nt^2}{2},\qquad
+G_N(0)=0,\qquad G_N(1)=\frac N2-\sum_{k=1}^N x_k.
+\end{equation}
+Between points the graph is quadratic. Its slope is $D_N$ almost everywhere and jumps up by one for each point. Define $\psi(t)=t(1-t)/2$.
+
+\begin{lemma}[The greedy step]\label{lem:step}
+Given $x_1,\dots,x_N\in[0,1]$, a point $x\in[0,1]$ minimises the $L^2$ star discrepancy of $(x_1,\dots,x_N,x)$ if and only if it maximises $G_N+\psi$ on $[0,1]$. When the new point is $x_{N+1}$, the update is
+\begin{equation}\label{eq:update}
+G_{N+1}(t)=G_N(t)+(t-x_{N+1})_+-\frac{t^2}{2}.
+\end{equation}
 \end{lemma}
 
 \begin{proof}
-By Warnock's formula, the part of $\int_0^1 D_{N+1}^2$ that depends on $x$
-is Kritzinger's function
-$f_N(x)=-2\sum_k\max(x_k,x)+(N+1)x^2-x$ \cite{Kri}. Using
-$\max(a,x)=a+(x-a)_+$ we get
-$f_N(x)=-2\sum_k x_k-2\bigl(G_N(x)+\psi(x)\bigr)$. The update formula is
-immediate from the expression for $G_N$.
+For a candidate $x$, the new count error is $D_N(t)-t+\mathbf{1}_{\{t\ge x\}}$. On squaring, the terms that depend on $x$ integrate to
+\[
+\int_x^1\bigl(2D_N(t)-2t+1\bigr)\,dt
+=2G_N(1)-2\bigl(G_N(x)+\psi(x)\bigr).
+\]
+Thus minimising the squared discrepancy is equivalent to maximising $G_N+\psi$. The update follows by integrating the new count error. Using \eqref{eq:G}, the same objective, up to a constant independent of $x$, is Warnock's expression \cite[\S4.1]{Kri}
+\[
+f_N(x)=-2\sum_{k=1}^N\max(x_k,x)+(N+1)x^2-x.
+\]
 \end{proof}
 
-This is equivalent to the representation in \cite[\S\S2.2--2.3]{Ste}, since
-$(z^3+(1-z)^3)/6=\tfrac16-\psi(z)$. Kritzinger's search over $[0,1)$ and ours
-over $[0,1]$ give the same minimisers, since $f_N'(1^-)>0$. Below, a
-\emph{greedy step} means: $x$ maximises $G+\psi$ on $[0,1]$, and
-$G'=G+(\,\cdot-x)_+-(\cdot)^2/2$. In particular, for all $u\in[0,1]$,
+Steinerberger uses the same maximisation in \cite[\S\S2.2--2.3]{Ste}, writing the quadratic as $(z^3+(1-z)^3)/6=\frac16-\psi(z)$. The left derivative of $f_N$ at $1$ is $1+2\#\{k\le N:x_k=1\}>0$, so including $1$ leaves Kritzinger's minimisers unchanged. From the empty list the potential is $\psi$, whose unique maximum is at $\frac12$. Figure~\ref{fig:step} shows the next step.
+
+\begin{figure}[htbp]
+\centering
+\input{fig_step}
+\caption{The second step. The left panel shows $G_1+\psi$ for $x_1=\frac12$. Its two maxima are at $\frac14$ and $\frac34$. Kritzinger's rule selects $\frac14$ (filled dot). The right panel shows the new $G_2$, with its new corner at $\frac14$. The dotted curve in both panels is $G_1$.}
+\label{fig:step}
+\end{figure}
+
+For the choice $x_2=\frac14$ in Figure~\ref{fig:step}, the graph starts as $G_2(t)=-t^2$ up to the first corner, so $G_2(\frac14)=-\frac1{16}$. At the far endpoint, $G_2(1)=1-(\frac12+\frac14)=\frac14$. This is the amount by which the point sum falls short of its uniform target $N/2$.
+
+For one step I write $G$ for the old integrated discrepancy, $x$ for the new point and $G^+$ for the updated function. Maximality gives
 \begin{equation}\label{eq:max}
-G(u)\le G(x)+\psi(x)-\psi(u).
+G(t)\le G(x)+\psi(x)-\psi(t)\qquad(0\le t\le1).
 \end{equation}
+One way to write the update is $G^+(t)=(G+\psi)(t)+(t-x)_+-t/2$. In this form the new corner is the only nonaffine addition to the potential $G+\psi$.
 
-\section{The upper bound}
+\section{Two upper envelopes}\label{sec:upper}
 
-\begin{theorem}\label{thm:upper}
+Two endpoint bounds are enough here. Bounding the graph by $t/2$ gives $G_N(t)\le\frac12$. The reflected bound will also tell me that $G_N(1)\ge-\frac12$, a value needed for the lower bound.
+
+\begin{theorem}[Upper envelopes]\label{thm:upper}
 For every greedy $L^2$ sequence, every $N\ge0$ and every $t\in[0,1]$,
 \[
-\text{(A)}\quad G_N(t)\le \frac t2,
-\qquad\qquad
-\text{(C)}\quad G_N(t)\le G_N(1)+\frac{1-t}{2}.
+\textup{(A)}\quad G_N(t)\le\frac t2,
+\qquad
+\textup{(C)}\quad G_N(t)\le G_N(1)+\frac{1-t}{2}.
 \]
 \end{theorem}
 
 \begin{proof}
-Induction on $N$; $G_0\equiv0$. Assume (A), (C) for $G=G_N$, let $x=x_{N+1}$
-and $G'=G_{N+1}$, so $G'(1)=G(1)+\tfrac12-x$.
+For (A), the initial graph $G_0$ is zero. Suppose $G(t)\le t/2$ before the insertion at $x$. If $t\le x$, the update subtracts $t^2/2$, so the bound still holds. If $t>x$, I use maximality at $x$ in \eqref{eq:max} and bound $G(x)$ by $x/2$:
 
-\emph{(A).} If $t\le x$ then $G'(t)=G(t)-t^2/2\le t/2$. If $t>x$, by
-\eqref{eq:max} and (A) at $x$,
-$G'(t)\le \frac x2+\psi(x)-\psi(t)+t-x-\frac{t^2}{2}=\frac t2-\frac{x^2}{2}$.
-
-\emph{(C).} If $t\ge x$ then
-$G'(t)-G'(1)=G(t)-G(1)-\frac{(1-t)^2}{2}\le\frac{1-t}{2}$. If $t<x$, by
-\eqref{eq:max} and (C) at $x$,
-$G'(t)-G'(1)=G(t)-\frac{t^2}{2}-G(1)-\frac12+x\le\frac{1-t}{2}-\frac{(1-x)^2}{2}$.
+\[
+G^+(t)\le \frac x2+\psi(x)-\psi(t)+t-x-\frac{t^2}{2}
+=\frac t2-\frac{x^2}{2}.
+\]
+For (C), reflect each point across $\frac12$. By \eqref{eq:G} the reflected graph is $\widetilde G_N(t)=G_N(1-t)-G_N(1)$. Since $\psi(1-t)=\psi(t)$, a greedy insertion at $x$ reflects to a greedy insertion at $1-x$. Applying (A) to the reflected list at $1-t$ gives (C).
 \end{proof}
 
-(A) at $t=1$ and (C) at $t=0$ give $|G_N(1)|\le\frac12$, which is the first
-claim of Corollary~\ref{cor}. (A) and (C) are exchanged by the reflection
-$G(t)\mapsto G(1-t)-G(1)$, under which the greedy dynamics (with free
-tie-breaking) is invariant.
+Taking $t=1$ in (A) and $t=0$ in (C) gives
+\begin{equation}\label{eq:end}
+|G_N(1)|\le\frac12.
+\end{equation}
 
-\subsection*{Arbitrary initial sets}
-Kritzinger already allows arbitrary initial sets \cite[Remark 1]{Kri}, and
-Steinerberger's theorem applies to sequences started from an arbitrary finite
-set; both observe numerically that bad initial configurations are repaired
-\cite{Ste,Cle}. The computation above carries additive constants unchanged:
+\section{The gap below a chord}\label{sec:chord}
 
-\begin{theorem}\label{thm:start}
-Let $x_1,\dots,x_m\in[0,1]$ be arbitrary, let every later term be a greedy
-step, and let $e_A,e_C\ge0$ satisfy $G_m(t)\le\frac t2+e_A$ and
-$G_m(t)\le G_m(1)+\frac{1-t}{2}+e_C$ on $[0,1]$. Then the same two
-inequalities hold for every $N\ge m$. In particular $G_N\le\frac12+e_A$ and
-$-\tfrac12-e_A\le \sum_{k\le N}x_k-\tfrac N2\le\tfrac12+e_C$. If moreover
-$\Gamma_{G_m}(a,t,b)\le B+\sqrt{(t-a)(b-t)}$ for all $a<b$ (notation of
-Section~4), then $G_N(t)\ge-(\tfrac12+e_C)t-B-\sqrt{t(1-t)}$ for all $N\ge m$.
-\end{theorem}
+The latest point $x$ gives a value I can bound from below: $G_N(x)\ge -x/2$. The values at $0$ and $1$ also lie above the line $-t/2$. For a given $t$, I use the chord on $[0,x]$ or $[x,1]$, whichever contains $t$. Both chords lie above that line, so a bound on the gap below the chord gives a lower bound on $G_N(t)$. The induction below controls that gap for any chord by splitting at the new point whenever it lies inside the interval.
 
-The last statement follows from the proof of Theorem~\ref{thm:chord}, in which
-the additive constant $B$ is carried unchanged. Since every finite initial list
-admits such constants, $G_N$ is bounded on both sides for every fixed start.
-
-\section{The lower bound}
-
-For $f:[0,1]\to\mathbb R$ and $a\le t\le b$, $a<b$, write
-$\Gamma_f(a,t,b)=\frac{(b-t)f(a)+(t-a)f(b)}{b-a}-f(t)$ for the amount by which
-$f(t)$ lies below the chord.
-
-\begin{theorem}\label{thm:chord}
-For every greedy $L^2$ sequence, every $N$ and all $0\le a\le t\le b\le 1$
-with $a<b$,
+For a function $F$ on $[0,1]$ and $0\le a\le t\le b\le1$ with $a<b$, write
 \[
-\Gamma_{G_N}(a,t,b)\le\sqrt{p}-\frac p2,\qquad p=(t-a)(b-t) .
+\Gamma_F(a,t,b)=\frac{(b-t)F(a)+(t-a)F(b)}{b-a}-F(t).
+\]
+This signed gap is linear in $F$ and vanishes for affine functions. If $a<x<b$ and $t\le x$, then
+\begin{equation}\label{eq:split}
+\Gamma_F(a,t,b)=\Gamma_F(a,t,x)+\frac{t-a}{x-a}\Gamma_F(a,x,b).
+\end{equation}
+Indeed, the two chords agree at $a$, so their difference at $t$ is the fraction $(t-a)/(x-a)$ of their difference at $x$. Figure~\ref{fig:chord} shows this decomposition. For $x\le t$ the same identity holds with the shorter chord over $[x,b]$ and the weight $(b-t)/(b-x)$.
+
+\begin{figure}[htbp]
+\centering
+\input{fig_chord}
+\caption{The two chords of $G_3$ over $[a,b]$ (dashed) and $[a,x]$ (solid), where $x=\frac56$ is the third point of Kritzinger's sequence. The lower part of the gap at $t$ is the gap to the shorter chord. The upper part is the separation of the two chords, which grows linearly from $a$ to $x$.}
+\label{fig:chord}
+\end{figure}
+
+\begin{theorem}[Chord bound]\label{thm:chord}
+For every greedy $L^2$ sequence, every $N\ge0$ and all $0\le a\le t\le b\le1$ with $a<b$,
+\[
+\Gamma_{G_N}(a,t,b)\le\sqrt p-\frac p2,\qquad p=(t-a)(b-t).
 \]
 \end{theorem}
 
 \begin{proof}
-Induction on $N$; for $G_0\equiv0$ the left side is $0\le\sqrt p-\frac p2$
-since $p\le\frac14$. Let $x$ be the new point and
-$G'=G+(\,\cdot-x)_+-(\cdot)^2/2$.
+The estimate holds for $G_0=0$ since $0\le p\le\frac14$. For the induction step, let $x=x_{N+1}$, $G=G_N$ and $G^+=G_{N+1}$.
 
-\emph{Case $x\le a$ or $x\ge b$.} Then $(\,\cdot-x)_+$ is affine on $[a,b]$,
-and the chord gap of $-u^2/2$ equals $-(t-a)(b-t)/2$. Hence
+If $x\le a$ or $x\ge b$, the corner term $(t-x)_+$ is affine on $[a,b]$. The gap of the subtracted quadratic is $-p/2$, so
 \begin{equation}\label{eq:out}
-\Gamma_{G'}(a,t,b)=\Gamma_G(a,t,b)-\tfrac{(t-a)(b-t)}{2},
+\Gamma_{G^+}(a,t,b)=\Gamma_G(a,t,b)-\frac p2.
 \end{equation}
-and $\Gamma_{G'}\le\sqrt p-p\le\sqrt p-\frac p2$.
+The induction hypothesis therefore gives $\Gamma_{G^+}(a,t,b)\le\sqrt p-p$.
 
-\emph{Case $a<x<b$.} First, at $t=x$: by \eqref{eq:max} at $a$ and at $b$,
-$\Gamma_G(a,x,b)\le\frac{(b-x)(\psi(x)-\psi(a))+(x-a)(\psi(x)-\psi(b))}{b-a}=\frac{(x-a)(b-x)}{2}$,
-and a direct computation gives
+If $a<x<b$, first consider the gap at $x$. The potential $G+\psi$ is maximal at $x$, so its chord gap there is nonpositive. This gives $\Gamma_G(a,x,b)\le (x-a)(b-x)/2$ because the gap of $\psi$ is $-(x-a)(b-x)/2$. In the update the corner term contributes $(x-a)(b-x)/(b-a)$, since it is zero at $a$ and $x$ and equals $b-x$ at $b$. With $p_x=(x-a)(b-x)$ this gives
 \begin{equation}\label{eq:in}
-\Gamma_{G'}(a,x,b)=\Gamma_G(a,x,b)+\frac{(x-a)(b-x)}{b-a}-\frac{(x-a)(b-x)}{2}
-\le\frac{(x-a)(b-x)}{b-a}.
+\Gamma_{G^+}(a,x,b)=\Gamma_G(a,x,b)+\frac{p_x}{b-a}-\frac{p_x}{2}
+\le\frac{p_x}{b-a}.
 \end{equation}
-Now let $a\le t\le x$ (the case $x\le t\le b$ is symmetric, with
-$u=b-t$, $v=t-x$, $w=x-a$). Chord gaps split:
-$\Gamma_{G'}(a,t,b)=\Gamma_{G'}(a,t,x)+\frac{t-a}{x-a}\Gamma_{G'}(a,x,b)$. On
-$[a,x]$ the new point is an endpoint, so by \eqref{eq:out} and the hypothesis
-$\Gamma_{G'}(a,t,x)\le\sqrt{uv}-uv$, where $u=t-a$, $v=x-t$, $w=b-x$,
-$L=u+v+w=b-a\le1$. With \eqref{eq:in},
-$\Gamma_{G'}(a,t,b)\le\sqrt{uv}-uv+\frac{uw}{L}$, and we need
+
+Now suppose $a\le t\le x$ and set
 \[
-\frac{uw}{L}+\frac{uw-uv}{2}\le r-s,\qquad r=\sqrt{u(v+w)},\ s=\sqrt{uv}.
+u=t-a,\qquad v=x-t,\qquad w=b-x,\qquad L=b-a=u+v+w .
 \]
-If $u=0$ this is trivial. Otherwise put $q=s/r\in[0,1]$, so $uw=r^2(1-q^2)$ and
-$uv=r^2q^2$; by AM--GM $r\le L/2\le\frac12$, hence $r^2/L\le r/2$ and
-$r^2/2\le r/4$. If $2q^2\le1$ the left side is at most
-$r\frac{1-q^2}{2}+r\frac{1-2q^2}{4}=r(\tfrac34-q^2)\le r(1-q)$, the last step
-being $(q-\tfrac12)^2\ge0$; if $2q^2>1$ it is at most
-$r\frac{1-q^2}{2}\le r(1-q)$. In both cases this is $r-s$.
+On $[a,x]$ the new point is an endpoint, so \eqref{eq:out} and the induction hypothesis bound the shorter gap by $\sqrt{uv}-uv$. Adding the contribution from \eqref{eq:in} with its weight in \eqref{eq:split} gives
+\[
+\Gamma_{G^+}(a,t,b)\le\sqrt{uv}-uv+\frac{uw}{L}.
+\]
+For $x\le t\le b$, the same argument uses $[x,b]$ with $u=b-t$, $v=t-x$ and $w=x-a$. In both cases $p=u(v+w)$.
+
+Put $r=\sqrt{u(v+w)}$ and $s=\sqrt{uv}$. If $r=0$, both $uv$ and $uw$ vanish and the bound follows. Otherwise $2r\le L\le1$ by the arithmetic--geometric mean inequality. Since $uw=r^2-s^2$,
+\[
+s+\frac{uw}{L}\le s+\frac{r^2-s^2}{2r}=r-\frac{(r-s)^2}{2r}.
+\]
+The square left over after covering the corner contribution lets me keep the quadratic correction. Since $2r\le1$ and $(r-s)^2+s^2=r^2/2+2(s-r/2)^2$,
+\[
+\Gamma_{G^+}(a,t,b)\le s-s^2+\frac{uw}{L}
+\le r-\bigl((r-s)^2+s^2\bigr)\le r-\frac{r^2}{2}.
+\]
+This is the desired bound since $r^2=p$. The correction $-p/2$ will be used when the last insertion subtracts another $p/2$ in the proof below.
 \end{proof}
+
+\subsection{Choosing the endpoints}
+
+The full interval gives a lower bound in terms of $G_N(1)$. To obtain a uniform constant I can use a shorter chord, because the latest point has a lower bound of its own.
 
 \begin{corollary}\label{cor:lower}
-For every greedy $L^2$ sequence, all $N$ and $t\in[0,1]$:
-$G_N(t)\ge tG_N(1)-\sqrt{t(1-t)}+\frac{t(1-t)}{2}$, and
-$G_N(t)\ge-\frac16-\frac{t(2-t)}{2}\ge-\frac23$.
+For every greedy $L^2$ sequence, every $N\ge0$ and every $t\in[0,1]$,
+\[
+\begin{aligned}
+G_N(t)&\ge tG_N(1)-\sqrt{t(1-t)}+\frac{t(1-t)}2,\\
+G_N(t)&\ge-\frac16-\frac{t(2-t)}2\ge-\frac23 .
+\end{aligned}
+\]
 \end{corollary}
 
 \begin{proof}
-The first bound is Theorem~\ref{thm:chord} with $a=0$, $b=1$ and $G_N(0)=0$.
-For the second, the case $N=0$ is trivial. For $N\ge1$ let $x=x_N$ be the last
-point. By \eqref{eq:max} with $u=0$, $G_{N-1}(x)+\psi(x)\ge0$, so
-$G_N(x)=G_{N-1}(x)-\frac{x^2}{2}\ge-\frac x2$; this settles $t=x$. If $t<x$ let
-$[a,b]=[0,x]$, if $t>x$ let $[a,b]=[x,1]$. The endpoint values of $G_N$ are at
-least $-\frac a2$ and $-\frac b2$ (using $G_N(0)=0$ and $G_N(1)\ge-\frac12$), so
-the chord at $t$ is at least $-\frac t2$. Since $x$ is an endpoint,
-Theorem~\ref{thm:chord} for $G_{N-1}$ and \eqref{eq:out} give
-$\Gamma_{G_N}(a,t,b)\le\sqrt p-p$ with $p=(t-a)(b-t)\le t(1-t)$. Using
-$\sqrt p\le\frac16+\frac32p$,
-$G_N(t)\ge-\frac t2-\frac16-\frac p2\ge-\frac16-\frac{t(2-t)}{2}\ge-\frac23$.
+The first inequality is the chord bound on $[0,1]$, using $G_N(0)=0$. For the second, $G_0=0$, so suppose $N\ge1$ and write $x=x_N$. The old potential at $x$ is at least its value $0$ at the origin. The update in Section~\ref{sec:step} gives
+\[
+G_N(x)=(G_{N-1}+\psi)(x)-\frac x2\ge-\frac x2.
+\]
+This gives the desired bound at $t=x$. For $t<x$ take $[a,b]=[0,x]$, and for $t>x$ take $[a,b]=[x,1]$. At each endpoint of the chord $G_N$ is at least the value of the line $-t/2$, by the bound at $x$, the value at $0$ and \eqref{eq:end} at $1$. Thus the whole chord lies at or above that line.
+
+Since $x$ is an endpoint, \eqref{eq:out} and Theorem~\ref{thm:chord} for $G_{N-1}$ give $\Gamma_{G_N}(a,t,b)\le\sqrt p-p$. Here $p=(t-a)(b-t)\le t(1-t)$. The inequality $\sqrt p\le\frac16+\frac32p$ follows by expanding $(\sqrt p-\frac13)^2\ge0$. It gives
+\[
+G_N(t)\ge-\frac t2-\sqrt p+p
+\ge-\frac t2-\frac16-\frac p2
+\ge-\frac16-\frac{t(2-t)}2.
+\]
+Now $t(2-t)=1-(1-t)^2\le1$.
 \end{proof}
 
-\begin{remark}
-Why three points? Consider two-point families
-$G(t)-G(s)\le\varphi(s,t)$, $G(s)-G(t)\le\chi(s,t)$ and the natural sufficient
-update rules obtained, as in Theorem~\ref{thm:upper}, from \eqref{eq:max} and
-the family itself by case analysis on the position of $x$. With $x=1$ and
-$(s,t)=(0,\frac12)$ these rules require
-$\chi(0,\frac12)\ge\varphi(\frac12,1)+\frac18$, and with $x=0$ and
-$(s,t)=(\frac12,1)$ they require $\varphi(\frac12,1)\ge\chi(0,\frac12)+\frac18$;
-so this particular system has no finite solution. Simple lower bounds such as
-$G\ge-\frac12$ are indeed not preserved by one step for arbitrary point sets:
-from $(0.34,0.52,0.55,0.56)$, which satisfies (A) and (C), the step inserts
-$\frac9{10}$ and then $G(\frac{11}{20})=-\frac{413}{800}$. The chord invariant
-uses three points.
-\end{remark}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Theorem~\ref{thm:upper} bounds $G_N(t)$ by the minimum of the two envelopes, which is at most $t/2\le1/2$. Corollary~\ref{cor:lower} gives the bound from below.
+\end{proof}
 
 \section{Quadrature}\label{sec:quad}
 
-For $f\in C^2[0,1]$ write $E_f(N)=\sum_{k=1}^N f(x_k)-N\int_0^1 f$. Since
-$D_N(0^-)=D_N(1)=0$ and $G_N'=D_N$, two integrations by parts give
-\begin{equation}\label{eq:quad}
-E_f(N)=-\int_0^1 D_N f'\,dt=-f'(1)\,G_N(1)+\int_0^1 G_N(t)\,f''(t)\,dt .
-\end{equation}
-Hence $|E_f(N)|\le\|G_N\|_\infty(|f'(1)|+\|f''\|_{L^1})$, and taking $f'(1)=0$
-with $f''$ concentrated near a point where $|G_N|$ is maximal shows that
-$\sup\{|E_f(N)|:|f'(1)|+\|f''\|_{L^1}\le1\}=\|G_N\|_\infty$. With
-Theorem~\ref{thm:main} and $|G_N(1)|\le\frac12$ this gives the quadrature bound
-in Corollary~\ref{cor}.
-
-\begin{corollary}\label{cor:convex}
-For every greedy $L^2$ sequence, every convex $f\in C^2[0,1]$ and every $N$,
+For a list of $N$ points and $f\in C^2[0,1]$, define the quadrature error before division by $N$ as
 \[
-E_f(N)\;\le\;\frac{f(0)+f(1)}{2}-f(b_N),
-\qquad b_N:=\frac{N+1}{2}-\sum_{k=1}^N x_k\in[0,1].
+E_f(N)=\sum_{k=1}^N f(x_k)-N\int_0^1 f(t)\,dt.
 \]
-In particular $E_f(N)\le\frac{f(0)+f(1)}{2}-\min_{[0,1]}f$, with equality in
-the first bound for affine $f$.
+Write $f(x_k)=f(1)-\int_{x_k}^1 f'(t)\,dt$ and express the uniform integral the same way. Subtracting gives an integral of the count error against $f'$. Integration by parts, using $G_N(0)=0$ and $G_N'=D_N$ almost everywhere, gives an integral of $G_N$ against $f''$ and a boundary term at $1$.
+\begin{equation}\label{eq:quad}
+E_f(N)=-\int_0^1 D_N(t) f'(t)\,dt
+       =-f'(1)G_N(1)+\int_0^1G_N(t)f''(t)\,dt .
+\end{equation}
+The absolute value is at most $\|G_N\|_\infty(|f'(1)|+\|f''\|_{L^1})$. This coefficient is exact for a fixed list. Take $f'(1)=0$ and let $f''$ be a continuous bump of integral one concentrated near a point where $|G_N|$ is maximal. Continuity of $G_N$ gives
+\begin{equation}\label{eq:norm}
+\sup_{\substack{f\in C^2[0,1]\\ |f'(1)|+\|f''\|_{L^1}\le1}}|E_f(N)|=\|G_N\|_\infty .
+\end{equation}
+
+\begin{corollary}\label{cor:quad}
+For every greedy $L^2$ sequence and every $N\ge0$,
+\[
+\Bigl|\sum_{k=1}^N x_k-\frac N2\Bigr|\le\frac12.
+\]
+For every $f\in C^2[0,1]$,
+\[
+|E_f(N)|\le\frac{|f'(1)|}{2}+\frac23\int_0^1|f''(t)|\,dt .
+\]
 \end{corollary}
 
 \begin{proof}
-$b_N=G_N(1)+\tfrac12\in[0,1]$, and the minimum of (A) and (C) is
-$G_N(t)\le \tfrac t2-(t-b_N)_+$. Insert this into \eqref{eq:quad} using
-$f''\ge0$, and evaluate
-$\int_0^1\tfrac t2 f''=\tfrac{f'(1)}{2}-\tfrac{f(1)-f(0)}{2}$ and
-$\int_0^1(t-b)_+f''=(1-b)f'(1)-f(1)+f(b)$. The terms with $f'(1)$ cancel.
+The first bound is \eqref{eq:end} in view of \eqref{eq:G}. In \eqref{eq:quad} use \eqref{eq:end} for the boundary term and $\|G_N\|_\infty\le2/3$ from Theorem~\ref{thm:main} for the integral.
 \end{proof}
 
-For example $\sum_{k\le N}x_k^2-\frac N3\le\frac12$ for every $N$.
-Table~\ref{tab:quad} compares observed errors with the van der Corput sequence
-(base~2) and the golden-ratio Kronecker sequence.
+Dividing by $N$ gives an $O(N^{-1})$ bound for the error of the average. For convex functions, the integral in \eqref{eq:quad} is monotone in $G_N$. In that case I can use the full upper envelope, whose corner is at the intersection of the two lines in Theorem~\ref{thm:upper}.
 
-\begin{table}[h]
+\begin{corollary}\label{cor:convex}
+For every greedy $L^2$ sequence, every convex $f\in C^2[0,1]$ and every $N\ge0$,
+\[
+E_f(N)\le\frac{f(0)+f(1)}2-f(b_N),
+\qquad
+b_N=\frac{N+1}{2}-\sum_{k=1}^N x_k\in[0,1].
+\]
+In particular $E_f(N)\le\frac{f(0)+f(1)}2-\min_{[0,1]}f$, and the first inequality is an equality for affine $f$.
+\end{corollary}
+
+\begin{proof}
+Since $b_N=G_N(1)+\frac12$, \eqref{eq:end} puts $b_N$ in $[0,1]$. The minimum of the two lines is $t/2-(t-b_N)_+$. In \eqref{eq:quad} I replace $G_N$ by this upper bound, which is allowed because $f''\ge0$. Integration by parts gives
+\[
+\begin{aligned}
+\int_0^1 \frac t2 f''(t)\,dt
+   &=\frac{f'(1)}2-\frac{f(1)-f(0)}2,\\
+\int_0^1 (t-b_N)_+ f''(t)\,dt
+   &=(1-b_N)f'(1)-f(1)+f(b_N).
+\end{aligned}
+\]
+The coefficient of $f'(1)$ cancels the boundary term in \eqref{eq:quad}, leaving the stated bound. For affine $f$ the replacement in the integral is an equality since $f''=0$.
+\end{proof}
+
+For instance $\sum_{k\le N} x_k^2-N/3\le1/2$. Table~\ref{tab:quad} gives the observed ranges of $E_f(N)$ for three sequences.
+
+\begin{table}[htbp]
 \centering
-\begin{tabular}{lcccc}
-$f$ & bound & Kritzinger & van der Corput & golden Kronecker\\\hline
-$x$ & $0.500$ & $[-0.491,\,0.485]$ & $[-3.389,\,-0.500]$ & $[-1.334,\,1.311]$\\
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$f$ & Upper bound & Kritzinger & Van der Corput & Golden Kronecker\\
+\midrule
+$x$   & $0.500$ & $[-0.491,\,0.485]$ & $[-3.389,\,-0.500]$ & $[-1.334,\,1.311]$\\
 $x^2$ & $0.500$ & $[-0.594,\,0.463]$ & $[-3.426,\,-0.333]$ & $[-1.447,\,1.232]$\\
-$e^x$ & $0.859$ & $[-0.927,\,0.794]$ & $[-5.840,\,-0.718]$ & $[-2.383,\,2.155]$
+$e^x$ & $0.859$ & $[-0.927,\,0.794]$ & $[-5.840,\,-0.718]$ & $[-2.383,\,2.155]$\\
+\bottomrule
 \end{tabular}
-\caption{Range of $E_f(N)$ over $N\le 3\cdot10^5$ (floating point), and the
-upper bound $\frac{f(0)+f(1)}{2}-\min f$ of Corollary~\ref{cor:convex}. Van der
-Corput starts at $n=0$, the Kronecker sequence $\{n(\sqrt5-1)/2\}$ at $n=1$.}\label{tab:quad}
+\caption{Floating-point ranges of $E_f(N)$ for $1\le N\le3\cdot10^5$ and the upper bound $\frac{f(0)+f(1)}2-\min f$ for Kritzinger's sequence, rounded to three decimal places. The base-$2$ van der Corput sequence starts at index $0$, and $\{n(\sqrt5-1)/2\}$ starts at $n=1$.}
+\label{tab:quad}
 \end{table}
 
-\section{Numerical evidence and the sharp constant}\label{sec:num}
+\section{Numerical evidence}\label{sec:num}
 
-We computed Kritzinger's sequence to $N=3\cdot10^5$ with the equivalent rule
-``insert $\frac{2j+1}{2(N+1)}$ at the least $j$ maximising
-$\sum_{k\le j}(\frac{k}{N+1}-y_k)$'' ($y_k$ the sorted points). Scores are
-computed in floating point and all candidates within $10^{-9}$ of the maximum
-are compared in exact rational arithmetic; we have no rigorous rounding-error
-bound for the excluded candidates, so the long run is empirical. For
-$N\le3\cdot10^4$ it agrees term by term with a second generator that
-minimises $f_N$ directly over the candidate grid (also screening candidates in
-floating point, with exact comparison of near-ties).
-For every $N\le3\cdot10^5$ we found $-0.48764<G_N(t)<0.49086$. The maximum
-occurs at $N=28038$, $t=\frac{9305}{9346}$, and the minimum at $N=222650$,
-$t\approx0.9913$: in both cases near $t=1$, just after a point was inserted
-next to an endpoint. Records of $\max G_N$ and $\min G_N$ were tracked
-separately for every $N$.
-Starting instead from $k$ uniformly random points ($k=1,5,20,100$, three runs
-each), $|G|$ was below $\frac12$ at every fifth $N$ from at most $15$ steps
-after the start up to $N=2\cdot10^4$. We also observe an interval version of the bounds,
-$|G_N(t)-G_N(s)|\le\frac{|t-s|}{2}+0.11$, for every $N\le3000$ and every
-$31$st $N\le3\cdot10^4$.
+The proof gives a lower bound of $-\frac23$. To see how close the least-minimiser sequence comes to it, I computed the greatest and least values of $G_N$ separately for each $N$ through $3\cdot10^5$.
 
-\begin{conjecture}
+With $y_1\le\cdots\le y_N$ the old points in order, I inserted $(2j+1)/(2(N+1))$ at the least $j\in\{0,\dots,N\}$ maximising the score
+\[
+\sum_{k=1}^j\left(\frac{k}{N+1}-y_k\right).
+\]
+The identity $\sum_k(t-y_k)_+=\max_{0\le j\le N}(jt-\sum_{k=1}^j y_k)$ writes $G_N+\psi$ as the pointwise maximum of $N+1$ quadratics. The $j$th quadratic has its vertex at $(2j+1)/(2(N+1))$ and its height there is the score plus $1/(8(N+1))$. The global maximisers of the potential are precisely the vertices of the quadratics with greatest height. The least index with that height gives the smallest maximiser.
+
+I computed the scores in floating point and compared those within $10^{-9}$ of the maximum in exact rational arithmetic. The long run is empirical because the screening has no certified rounding-error bound. Through $N=3\cdot10^4$ the terms agreed with a second generator, which evaluated $f_N$ on the candidate grid and also used floating-point screening with exact comparisons near ties.
+
+On each gap between successive sample points or endpoints, $G_N$ is a concave quadratic with derivative $j-Nt$, where $j$ is the number of points to the left. Its slope jumps up at each sample point. In \texttt{experiments/records.py} I checked the sample points and $0,1$ for the minimum. For the maximum I checked $0,1$ and the stationary points $j/N$ in their respective gaps.
+
+The observed values satisfied $-0.48764<G_N(t)<0.49086$ for every $N\le3\cdot10^5$. The maximum occurred at $N=28038$, $t=9305/9346$, and the minimum at $N=222650$, $t\approx0.9913$. Both were near $t=1$, just after an insertion near an endpoint.
+
+Steinerberger and Cl\'ement found numerically that the greedy rule could repair poor initial configurations \cite{Ste,Cle}. For $k=1,5,20,100$ I tried three starts of $k$ uniformly random points each. In each run $\max_t|G_N(t)|$ was below $\frac12$ at every fifth $N$ from at most $15$ steps after the start through $N=2\cdot10^4$.
+
+For the interval check, put $H_\pm(t)=\pm G_N(t)-t/2$. For $s\le t$, the two signs of the increment after subtracting $(t-s)/2$ are $H_\pm(t)-H_\pm(s)$. The script \texttt{experiments/interval\_slack.py} scans the endpoints, sample points and stationary points of these functions in order. For each $t$ in the scan it subtracts the smallest value so far for the same sign. I found
+\[
+|G_N(t)-G_N(s)|\le \frac{|t-s|}{2}+0.11
+\]
+for every $N\le3000$ and every $31$st $N$ through $3\cdot10^4$.
+
+\begin{conjecture}\label{conj:half}
 For Kritzinger's sequence, $|G_N(t)|\le\frac12$ for all $N$ and $t\in[0,1]$.
 \end{conjecture}
 
-The upper half is Theorem~\ref{thm:upper}; the lower constant $\frac23$
-of Corollary~\ref{cor:lower} is not expected to be sharp.
+Theorem~\ref{thm:upper} gives the upper half of the conjecture. The lower bound $G_N(t)\ge-\frac12$ remains open.
 
-\section{Formal verification}
+\appendix
 
-Theorems~\ref{thm:upper}, \ref{thm:start} and~\ref{thm:chord}, the bounds in
-Corollaries~\ref{cor}, \ref{cor:lower} and~\ref{cor:convex}, and the identity
-\eqref{eq:quad} in its closed form are formalised in Lean~4 (v4.31.0) with
-Mathlib; the main theorems depend only on the standard axioms
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The formal
-statements quantify over sequences $x:\mathbb N\to\mathbb R$ in which each
-$x_n$ minimises Kritzinger's function $f_n$ over $[0,1]$ given
-$x_0,\dots,x_{n-1}$ (any tie-break), and also specialise to Kritzinger's
-sequence. The scope is as follows. $G_N$ is defined by its closed form
-$\sum_k(t-x_k)_+-Nt^2/2$, the $L^2$ discrepancy by Warnock's closed form, and
-the identity \eqref{eq:quad} is proved as
-$E_f(N)=-f'(1)G_N(1)+\int_0^1G_Nf''$; the classical identities equating these
-closed forms with $\int_0^tD_N$, $\int_0^1D_N^2$ and $-\int_0^1D_Nf'$ are not
-formalised. In the quadrature statements $f,f',f''$ are given on $\mathbb R$
-with $f''$ continuous; every $f\in C^2[0,1]$ extends to such a function. The
-remarks on sharpness (the operator-norm identity after \eqref{eq:quad} and
-equality for affine $f$) are proved in the text only.
-The Lean code, the experiment scripts and the data are available at
-\url{https://github.com/KoksalBerkay/bounded-integrated-discrepancy} and are
-archived at Zenodo, \url{https://doi.org/10.5281/zenodo.24542921}.
+\section{Arbitrary initial lists}\label{app:start}
 
-\medskip
-\noindent\textbf{AI assistance.} This work was carried out with the help of
-Claude Opus~5.5 in Claude Code and GPT-6.2 Sol in Codex; the chord invariant
-(Theorem~\ref{thm:chord}) and the sharpened constant $\frac23$ were found by
-GPT-6.2 Sol.
+Kritzinger~\cite[Remark~1]{Kri} and Steinerberger~\cite{Ste} allow arbitrary starting lists. I carry the bounds through the induction with an allowance for the initial graph.
+
+\begin{theorem}\label{thm:start}
+Let $x_1,\dots,x_m\in[0,1]$ be arbitrary, and let each later point be a greedy step. Suppose $e_A,e_C\ge0$ and, for $0\le t\le1$,
+\[
+G_m(t)\le\frac t2+e_A,\qquad G_m(t)\le G_m(1)+\frac{1-t}{2}+e_C.
+\]
+Then both inequalities hold with $G_N$ in place of $G_m$ for every $N\ge m$. In particular,
+\[
+G_N(t)\le\frac12+e_A,\qquad
+-\frac12-e_A\le\sum_{k\le N}x_k-\frac N2\le\frac12+e_C .
+\]
+If also $\Gamma_{G_m}(a,t,b)\le B+\sqrt{(t-a)(b-t)}$ for all $0\le a\le t\le b\le1$ with $a<b$, then for all $N\ge m$ and $t\in[0,1]$,
+\[
+G_N(t)\ge-\Bigl(\frac12+e_C\Bigr)t-B-\sqrt{t(1-t)}.
+\]
+\end{theorem}
+
+\begin{proof}
+The proof of (A) uses the old bound once, at $t$ or at the new point $x$. Adding $e_A$ to the old bound carries the same constant through the step. For (C), apply this argument to the reflected list with allowance $e_C$. Induction from $m$ gives both estimates. Evaluating at the opposite endpoints and using \eqref{eq:G} gives the inequalities for the sum.
+
+For the lower bound I propagate the chord allowance $B+\sqrt p$. On intervals with the new point outside the interior, \eqref{eq:out} decreases the gap. If the point lies inside, use \eqref{eq:in} at $x$ and split the chord by \eqref{eq:split}. With the lengths $u,v,w$ and $L$ from the proof of Theorem~\ref{thm:chord}, the new gap is at most $B+\sqrt{uv}-uv/2+uw/L$. The same comparison $uw/L\le\sqrt{p}-\sqrt{uv}$ bounds this by $B+\sqrt p$. On the full chord $[0,1]$ this gives $G_N(t)\ge tG_N(1)-B-\sqrt{t(1-t)}$. The upper envelope based at $1$, evaluated at $0$, gives $G_N(1)\ge-\frac12-e_C$.
+\end{proof}
+
+Every finite initial list admits such constants. The graph $G_m$ is continuous and bounded, and every chord gap is at most its maximum minus its minimum. Thus $G_N$ stays bounded for each fixed start.
+
+\section{Why use three points?}\label{app:two}
+
+\begin{remark}\label{rem:two}
+The upper envelopes compare each point with an endpoint. For bounds on all pairs, consider $G(t)-G(s)\le\varphi(s,t)$ and $G(s)-G(t)\le\chi(s,t)$ for $s\le t$. One way to try to preserve them is to use maximality at $x$ and apply an old pair bound.
+
+Put $a=\frac16$, $b=\frac12$ and $d=\frac56$. After $(\frac12,\frac14)$ the rule inserts $d$, as in Figure~\ref{fig:chord}. The update increases $G(a)-G(b)$ by $(b^2-a^2)/2=\frac19$. Since $\psi(a)=\psi(d)$, maximality gives $G(a)\le G(d)$. Using the old bound on $G(d)-G(b)$ would require $\chi(a,b)\ge\varphi(b,d)+\frac19$. Reflecting the prefix gives an insertion at $a$ and the opposite requirement $\varphi(b,d)\ge\chi(a,b)+\frac19$. These two requirements are incompatible.
+
+Even with both upper envelopes in force, the bound $G\ge-\frac12$ can fail after one step from an arbitrary list. For $(0.34,0.52,0.55,0.56)$, checking the extrema on the five quadratic pieces gives (A), (C) and $G\ge-\frac12$. The largest score from Section~\ref{sec:num} is at $j=4$, giving $x=\frac9{10}$ and $G^+(\frac{11}{20})=-\frac{413}{800}$.
+\end{remark}
+
+\section{The Lean formalisation}\label{app:lean}
+
+The Lean declarations below are available in the
+\href{https://github.com/KoksalBerkay/bounded-integrated-discrepancy/releases/tag/v2.0.0}{\texttt{v2.0.0} release}.
+The software archive, which includes the code, scripts and data, is at
+\url{https://doi.org/10.5281/zenodo.24542921}.
+
+Lean~v4.31.0 and Mathlib \lean{fabf563a7c95a166b8d7b6efca11c8b4dc9d911f} are pinned.
+With Elan installed, run from the repository root
+\begin{verbatim}
+cd lean
+lake exe cache get
+./check.sh
+\end{verbatim}
+The cache command fetches prebuilt Mathlib dependencies. The script builds the library and checks that the declarations in \lean{lean/AxiomAudit.lean} use only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+The code indexes sequences from $0$ and represents each prefix as a list. A greedy step minimises Kritzinger's objective on $[0,1]$, with any tie-break. The code defines $G_N$ and the squared $L^2$ discrepancy by their closed forms and proves the integral identities. The quadrature results take $f\in C^2(\mathbb R)$. Every $f\in C^2[0,1]$ extends by its quadratic Taylor polynomials at $0$ and $1$.
+
+The declarations below share the prefix \lean{GreedyDiscrepancy}.
+
+\par\smallskip
+\begingroup
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.60\linewidth}@{}}
+\toprule
+Statement & Lean declarations\\
+\midrule
+Theorem~\ref{thm:main} &
+\lean{envelope}, \lean{G\_le\_half}, \lean{greedy\_G\_ge\_two\_thirds}\newline
+\lean{kritzinger\_G\_two\_sided} (least minimiser)\\
+Lemma~\ref{lem:step} and \eqref{eq:G} &
+\lean{l2sq\_eq\_integral}, \lean{l2sq\_cons\_le\_iff}, \lean{kObj\_eq\_G}\newline
+\lean{G\_append}, \lean{G\_eq\_integral\_D}, \lean{isGreedyStep\_iff\_HO}\\
+First two steps in Section~\ref{sec:step} &
+\lean{greedy\_nil}, \lean{greedy\_half}\\
+Theorem~\ref{thm:upper} and \eqref{eq:end} &
+\lean{envelope\_step}, \lean{envelope}, \lean{sum\_near\_half}\\
+Chord splitting \eqref{eq:split} &
+\lean{chordGap\_split\_left}, \lean{chordGap\_split\_right}\\
+Theorem~\ref{thm:chord} &
+\lean{greedy\_chord\_deficit\_sharp}\\
+Corollary~\ref{cor:lower} &
+\lean{greedy\_chord\_deficit\_sharp}, \lean{greedy\_G\_zero}\newline
+\lean{greedy\_G\_ge\_quadratic\_sharp\_v2}, \lean{greedy\_G\_ge\_two\_thirds}\\
+Quadrature identity \eqref{eq:quad} &
+\lean{quadrature\_eq\_integral\_D}, \lean{quadrature\_identity}\\
+Corollary~\ref{cor:quad} &
+\lean{sum\_near\_half}, \lean{greedy\_quadrature\_two\_sided}\\
+Corollary~\ref{cor:convex}, bound &
+\lean{greedy\_convex\_quadrature\_sharp}\\
+Theorem~\ref{thm:start} &
+\lean{envelope\_from}, \lean{sum\_near\_half\_from}\newline
+\lean{greedy\_G\_lower\_from\_start}\\
+\bottomrule
+\end{tabular}
+\par
+\endgroup
+\smallskip
+
+The first bound in Corollary~\ref{cor:lower} specialises the Lean chord estimate to $[0,1]$. The operator-norm identity \eqref{eq:norm} and affine equality in Corollary~\ref{cor:convex} are proved only in the text. The two-point argument, numerical results and Conjecture~\ref{conj:half} are also outside the formalisation.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{Cle} F.~Cl\'ement, \emph{Outperforming the best 1D
 low-discrepancy constructions with a greedy algorithm}, arXiv:2406.18132.
 \bibitem{Kri} R.~Kritzinger, \emph{Uniformly distributed sequences generated by
@@ -398,5 +472,10 @@ Arith. 21 (1972), 45--50.
 Wasserstein minimization}, J. Math. Anal. Appl. 532 (2024), 127940;
 arXiv:2207.08043.
 \end{thebibliography}
+
+\medskip
+\noindent\textbf{AI assistance.} I used Claude Opus~5.5 in Claude Code and
+GPT-6.2 Sol in Codex in this work. GPT-6.2 Sol found the chord invariant
+(Theorem~\ref{thm:chord}) and the sharpened constant $\frac23$.
 
 \end{document}
