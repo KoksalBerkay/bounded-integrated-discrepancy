@@ -1,0 +1,218 @@
+\section{The Lean formalisation}\label{app:lean}
+
+The declarations use real lifts in dimension one and pairs of real lifts on the torus.
+Lists store the newest point first. Periodicity makes a global minimum on $\mathbb R$
+equivalent to a minimum on $\T$, and likewise in two dimensions.
+The count of an arc $(\alpha,\alpha+\ell]$ uses
+$1-\ell\le\{\alpha-x\}$ for each list entry $x$.
+The inductive predicate \lean{GreedyFrom} has an unrestricted initial list
+and accepts any global minimiser at each step. In particular,
+\lean{Circle.b2\_energy\_log} gives the complete logarithmic-order energy
+bound with both of these quantifiers. The declarations for the
+conjectured coefficient $1/18$ give exact results for binary starts
+and conditional bounds in the general case.
+
+The Lean energy and discrepancy estimates at dyadic scales take $J$ as a parameter.
+I choose a ceiling to express those bounds in terms of $n$. The dyadic secant estimate
+\eqref{eq:dyadic-secants} follows by translating the two inequalities of
+Lemma~\ref{lem:dyadic}. The accompanying source snapshot includes the
+\path{lean/GreedyDiscrepancy} library and the axiom audit.
+
+\begingroup
+\small
+\newcommand{\leanrow}[2]{
+  \noindent\hbox to\textwidth{\parbox[t]{.28\textwidth}{\raggedright #1}\hfil
+  \parbox[t]{.70\textwidth}{\raggedright #2}}\par\smallskip
+}
+\newcommand{\leanheading}[1]{
+  \par\addvspace{\medskipamount}
+  \noindent\begin{minipage}{\textwidth}
+  \hrule\smallskip
+  \leanrow{\textbf{#1}}{\textbf{Lean declarations}}
+  \hrule
+  \end{minipage}\par\nobreak\smallskip\nobreak
+}
+\leanheading{Main text}
+\leanrow{Theorem~\ref{article:thm:main}}{\lean{GreedyDiscrepancy.Circle.uc\_energy\_log}\newline
+  \lean{GreedyDiscrepancy.Circle.energyF} (the energy $E_n(f)$)}
+\leanrow{Bound \eqref{article:eq:mainB2}}{\lean{GreedyDiscrepancy.Circle.b2\_energy\_log}}
+\leanrow{Theorem~\ref{thm:sharp}}{\lean{GreedyDiscrepancy.Circle.b2\_energy\_log\_sharp}\newline
+  \lean{GreedyDiscrepancy.Circle.b2\_energy\_window\_lower}\newline
+  \lean{GreedyDiscrepancy.Circle.b2\_energy\_window\_lower48}\newline
+  \lean{GreedyDiscrepancy.Circle.b2\_energy\_window\_lower\_double}\newline
+  \lean{GreedyDiscrepancy.Circle.integral\_weighted\_saw\_sq\_lower}\newline
+  \lean{GreedyDiscrepancy.Circle.b2\_energy\_limsup\_lower\_double}}
+\leanrow{Proposition~\ref{article:prop:HT}}{\lean{GreedyDiscrepancy.Circle.energy\_le\_of\_HTBound}}
+\leanrow{Lemma~\ref{article:lem:ucHT}}{\lean{GreedyDiscrepancy.Circle.uc\_Qp\_HT}}
+\leanrow{Lemma~\ref{article:lem:Ecomp}}{\lean{GreedyDiscrepancy.Circle.uc\_energyF\_le}}
+\leanrow{Kernel condition \eqref{article:eq:K}}{\lean{GreedyDiscrepancy.Circle.Kernel}}
+\leanrow{Theorem~\ref{article:thm:pot}}{\lean{GreedyDiscrepancy.Circle.circle\_osc}\newline
+  \lean{GreedyDiscrepancy.Circle.circle\_osc\_empty}\newline
+  \lean{GreedyDiscrepancy.Circle.circle\_pot\_bounded}}
+\leanrow{Theorem~\ref{article:thm:bernoulli}, arc count}{\lean{GreedyDiscrepancy.Circle.b2\_arc\_discrepancy\_chain}}
+\leanrow{Theorem~\ref{thm:disc-refine}, sharper arc count}{\lean{GreedyDiscrepancy.Circle.b2\_arc\_discrepancy\_repair}\newline
+  \lean{GreedyDiscrepancy.Circle.b2\_arc\_discrepancy\_empty}}
+\leanrow{Arc increments \eqref{article:eq:arc}}{\lean{GreedyDiscrepancy.Circle.Kp\_arc}}
+\leanrow{Energy identity \eqref{article:eq:EK}}{\lean{GreedyDiscrepancy.Circle.b2\_energy\_eq}\newline
+  \lean{GreedyDiscrepancy.Circle.integral\_saw\_pair}}
+\leanrow{Chord splitting \eqref{article:eq:split}}{\lean{GreedyDiscrepancy.chordGap\_split\_left}\newline
+  \lean{GreedyDiscrepancy.chordGap\_split\_right}}
+\leanrow{Kink bound \eqref{article:eq:kink}}{\lean{GreedyDiscrepancy.Circle.chordGap\_term\_kink}}
+\leanrow{Theorem~\ref{article:thm:chord}}{\lean{GreedyDiscrepancy.Circle.circle\_chord}}
+\leanrow{Chordal example}{\lean{GreedyDiscrepancy.Circle.chordK\_kernel}\newline
+  \lean{GreedyDiscrepancy.Circle.chordal\_osc}}
+\leanrow{Lemma~\ref{article:lem:B}}{\lean{GreedyDiscrepancy.Circle.Qp\_HT}}
+\leanrow{Lemma~\ref{article:lem:chain}}{\lean{GreedyDiscrepancy.Cover.chain}}
+\leanrow{Lemma~\ref{article:lem:tail}}{\lean{GreedyDiscrepancy.Cover.tail}}
+\leanrow{Corollary~\ref{article:cor:l2}}{\lean{GreedyDiscrepancy.Cover.sum\_sq\_le}}
+\leanrow{Haar sum and bound \eqref{article:eq:FJ}}{\lean{GreedyDiscrepancy.Haar.F\_eq\_sum}\newline
+  \lean{GreedyDiscrepancy.Haar.F\_succ}\newline
+  \lean{GreedyDiscrepancy.Circle.F\_le}}
+\leanrow{Theorem~\ref{thm:one} and \eqref{eq:dup}}{\lean{GreedyDiscrepancy.Circle.B2\_duplication}\newline
+  \lean{GreedyDiscrepancy.Circle.oneSeed\_energy}\newline
+  (the initial list is empty because the first insertion is arbitrary)\newline
+  \lean{GreedyDiscrepancy.Circle.e\_even}, \lean{GreedyDiscrepancy.Circle.e\_odd}\newline
+  \lean{GreedyDiscrepancy.Circle.e\_pow}, \lean{GreedyDiscrepancy.Circle.e\_upper}, \lean{GreedyDiscrepancy.Circle.e\_lower}\newline
+  \lean{GreedyDiscrepancy.Circle.oneSeed\_energy\_limits}}
+\leanrow{Lemma~\ref{article:lem:count}}{\lean{GreedyDiscrepancy.Circle.arcCount\_le}}
+\leanrow{Cell comparison}{\lean{GreedyDiscrepancy.Circle.Kp\_cell}}
+\leanrow{Lemma~\ref{article:lem:pq}}{\lean{GreedyDiscrepancy.Circle.corner\_eq\_on}\newline
+  \lean{GreedyDiscrepancy.Circle.corner\_kernel}\newline
+  \lean{GreedyDiscrepancy.Circle.pot\_corner}\newline
+  \lean{GreedyDiscrepancy.Circle.negpot\_pqK}\newline
+  \lean{GreedyDiscrepancy.Circle.shiftSum\_dslope\_le}\newline
+  \lean{GreedyDiscrepancy.Circle.shiftSum\_dslope\_ge}\newline
+  (these shift inequalities are for first secants. The adjacent-secant
+  comparison is in \lean{GreedyDiscrepancy.Circle.uc\_Qp\_HT}.
+  The assertion for an arbitrary linear $T$ commuting with translations follows
+  by applying $T$ to the corner identity.)}
+\leanrow{Lemma~\ref{article:lem:approx}}{\lean{GreedyDiscrepancy.Circle.kernel\_lip}\newline
+  \lean{GreedyDiscrepancy.Circle.interp\_eq}\newline
+  \lean{GreedyDiscrepancy.Circle.wsum\_cl\_le}\newline
+  \lean{GreedyDiscrepancy.Circle.interp\_close}}
+\leanrow{Theorem~\ref{thm:torus}}{\lean{GreedyDiscrepancy.Torus.energy\_le\_rpow}\newline
+  \lean{GreedyDiscrepancy.Torus.energy\_le\_width}\newline
+  \lean{GreedyDiscrepancy.Torus.coordinate\_separation}\newline
+  \lean{GreedyDiscrepancy.Torus.exists\_greedyFrom}}
+\leanrow{Appendix~\ref{app:torus}}{\lean{GreedyDiscrepancy.Torus.energy\_le\_five\_sixths}\newline
+  \lean{GreedyDiscrepancy.Torus.localized\_energy\_bound}\newline
+  \lean{GreedyDiscrepancy.Torus.energy\_le\_decayMesh}}
+\leanrow{Proposition~\ref{prop:line}}{\lean{GreedyDiscrepancy.Torus.unshifted\_line\_from\_origin}\newline
+  (the declaration counts $n$ insertions after the origin, for length $n+1$)}
+\leanrow{Theorem~\ref{article:thm:nc}}{\lean{GreedyDiscrepancy.Fourier.nc\_energy\_log}\newline
+  \lean{GreedyDiscrepancy.Fourier.nc\_pot\_log}\newline
+  (the hypotheses are the structure \lean{GreedyDiscrepancy.Fourier.NCKernel}; the kernel is
+  written as $\sum_{k\ge0}2c_k\cos(2\pi(k+1)x)$)}
+\leanrow{Theorem~\ref{article:thm:nc}, general $p$}{\lean{GreedyDiscrepancy.Fourier.ncs\_energy\_log}\newline
+  \lean{GreedyDiscrepancy.Fourier.ncs\_pot\_log}\newline
+  (hypotheses: \lean{GreedyDiscrepancy.Fourier.NCKernelS}; the polynomial case is
+  \lean{GreedyDiscrepancy.Fourier.NCKernel.toSmooth})}
+\leanrow{Section~\ref{article:sec:nc}}{\lean{GreedyDiscrepancy.Circle.chordH\_greedy}\newline
+  \lean{GreedyDiscrepancy.Circle.secantH\_greedy}\newline
+  \lean{GreedyDiscrepancy.Cover.sum\_sq\_leL}\newline
+  \lean{GreedyDiscrepancy.Fourier.band\_energy\_le}\newline
+  \lean{GreedyDiscrepancy.Fourier.deep\_min}\newline
+  \lean{GreedyDiscrepancy.Fourier.pot\_le\_sqrt\_energy}}
+\leanrow{Example $B_2+2\lambda\cos(2\pi x)$}{\lean{GreedyDiscrepancy.Fourier.kser\_B2}\newline
+  \lean{GreedyDiscrepancy.Fourier.B2\_cos\_energy\_log}}
+\leanrow{Corollary~\ref{article:cor:chordal}}{\lean{GreedyDiscrepancy.Fourier.kser\_chord}\newline
+  \lean{GreedyDiscrepancy.Fourier.chord\_energy\_log}}
+\leanrow{Proposition~\ref{article:prop:full}}{\lean{GreedyDiscrepancy.Fourier.fc\_energy\_three\_quarters}\newline
+  \lean{GreedyDiscrepancy.Fourier.fc\_pot\_three\_eighths}\newline
+  \lean{GreedyDiscrepancy.Fourier.fejer\_step}\newline
+  \lean{GreedyDiscrepancy.Fourier.resR\_le}}
+\leanrow{Proposition~\ref{article:prop:lower-only}}{\lean{GreedyDiscrepancy.Fourier.counter\_energy\_ge}\newline
+  \lean{GreedyDiscrepancy.Fourier.cntC\_lower}}
+\leanheading{The circle constant}
+\leanrow{Namespace for this group}{\lean{GreedyDiscrepancy.Circle}}
+\leanrow{Proposition~\ref{prop:scales}}{\lean{GreedyDiscrepancy.Fourier.scale\_identity}\newline
+  \lean{GreedyDiscrepancy.Fourier.hScale\_cons}\newline
+  \lean{GreedyDiscrepancy.Fourier.hScale} (the scale energy $h_n(s)$)}
+\leanrow{Proposition~\ref{prop:one-scales}}{\lean{GreedyDiscrepancy.Circle.q1b\_hScale\_binary\_phase}\newline
+  \lean{GreedyDiscrepancy.Circle.e\_closed}\newline
+  \lean{GreedyDiscrepancy.Circle.e\_scale\_term\_le}\newline
+  \lean{GreedyDiscrepancy.Circle.q1b\_e\_le\_depth}}
+\leanrow{Proposition~\ref{prop:detail}}{\lean{q1bDetail} (the detail energy $\Delta_n(2^{-j-2})$)\newline
+  \lean{q1bDetail\_nonneg}, \lean{energy\_eq\_detail\_sum}\newline
+  \lean{phase\_fold\_succ}, \lean{q1b\_binary\_detail\_eq}\newline
+  \lean{q1b\_binary\_detail\_eq\_small}, \lean{q1b\_binary\_detail\_le}}
+\leanrow{Theorem~\ref{thm:detail-criterion}}{\lean{q1b\_M2\_of\_detail}, \lean{hScale\_le\_of\_detail\_from}\newline
+  \lean{q1b\_M2\_iff\_sharp\_eventually}}
+\leanrow{Grouped details and Proposition~\ref{prop:match-criterion}}{\lean{q1b\_M2\_of\_detail\_k}\newline
+  \lean{q1bSharpMatched}, \lean{q1bSharpMatchedLength}\newline
+  \lean{q1b\_M2\_of\_uncovered\_detail\_from}\newline
+  \lean{q1b\_M2\_of\_pointwise\_pairs\_from}\newline
+  \lean{q1b\_matched\_box\_of\_greedy}, \lean{q1b\_sharp\_covered\_from\_box}}
+\leanrow{Proposition~\ref{prop:periodize}}{\lean{periodize}, \lean{hScale\_periodize}\newline
+  \lean{energy\_periodize}}
+\leanrow{Binary alignment in Proposition~\ref{prop:binary-alignment}}{
+  \lean{Q1bBinaryAligned}, \lean{Q1bBinaryAligned.greedyFrom}\newline
+  \lean{q1b\_binary\_aligned\_iff\_reaches\_dyadic}\newline
+  \lean{q1b\_binary\_aligned\_energy}\newline
+  \lean{q1b\_binary\_step\_of\_dyadic\_consecutive}\newline
+  \lean{q1b\_reverse\_suffix\_to\_dyadic}\newline
+  \lean{b2\_two\_seed\_reaches\_fullDyadicGrid\_iff} (two points)}
+\leanrow{Instability in Proposition~\ref{prop:binary-alignment}}{
+  \lean{binary\_shadow\_step}, \lean{q1b\_centered\_perturb\_bounds}\newline
+  \lean{q1b\_centered\_shadow\_below\_scale}\newline
+  \lean{q1b\_centered\_break\_at\_dyadic}\newline
+  \lean{q1b\_centered\_departure\_by\_dyadic}\newline
+  \lean{q1b\_centered\_departure\_scale}\newline
+  \lean{q1b\_centered\_all\_ties\_depart}}
+\leanrow{Proposition~\ref{prop:arc-energy} and the local rule}{
+  \lean{q1b\_arc\_Kp\_centered}, \lean{q1b\_arc\_energy\_identity}\newline
+  \lean{q1b\_greedy\_partition\_bound}, \lean{q1b\_arc\_greedy\_contact}\newline
+  \lean{q1b\_aligned\_arc\_imbalance}\newline
+  \lean{q1b\_aligned\_dyadic\_arc\_imbalance}}
+\leanrow{Coupling condition \eqref{eq:binary-coupling}}{
+  \lean{couplingEnergy\_step\_le}, \lean{couplingEnergy\_le\_sum}\newline
+  \lean{energy\_le\_binary\_of\_coupled}\newline
+  \lean{energy\_limsup\_le\_of\_binary\_coupled}}
+\leanrow{Binary record \eqref{eq:binary-record} and the $7/17$ example}{
+  \lean{q1b\_binary\_record\_formula}\newline
+  \lean{q1b\_record\_counterexample}, \lean{q1b\_record\_lifted\_counterexample}}
+\leanrow{Criterion in \eqref{eq:record-ancestry}}{
+  \lean{q1b\_clipped\_refinement\_best}, \lean{q1b\_time\_score\_step}\newline
+  \lean{q1b\_energy\_bound\_of\_ancestry}\newline
+  \lean{q1b\_record\_comparison\_of\_dyadic\_maxima}\newline
+  \lean{q1b\_limsup\_of\_dyadic\_maxima}\newline
+  \lean{q1b\_ancestry\_defect\_eq\_excess\_add\_loss}}
+\leanrow{Scalar depth example}{
+  \lean{q1b\_energy\_step\_depth}, \lean{q1b\_depth\_succ\_ge}\newline
+  \lean{q1b\_scalar\_constraints}, \lean{q1b\_scalar\_example\_dyadic\_obstruction}}
+\leanheading{Appendices}
+\leanrow{Theorem~\ref{thm:uc}}{\lean{GreedyDiscrepancy.Circle.uc\_arc\_discrepancy}\newline
+  \lean{GreedyDiscrepancy.Circle.slope\_g\_ge}\newline
+  \lean{GreedyDiscrepancy.Circle.slope\_g\_le}}
+\leanrow{Lemma~\ref{lem:dyadic} and \eqref{eq:dyadic-secants}}{\lean{GreedyDiscrepancy.dyadic\_left\_E}\newline
+  \lean{GreedyDiscrepancy.dyadic\_right\_E}}
+\leanrow{Proposition~\ref{prop:tri}}{\lean{GreedyDiscrepancy.Circle.tri\_kernel}\newline
+  \lean{GreedyDiscrepancy.Circle.tri\_counterexample}\newline
+  \lean{GreedyDiscrepancy.Circle.circle\_osc\_empty}}
+\leanrow{Theorem~\ref{thm:repair}}{\lean{GreedyDiscrepancy.Circle.b2\_repair\_inv}\newline
+  \lean{GreedyDiscrepancy.Circle.Qp\_secondDiff\_repair}}
+\leanrow{Logarithmic chord estimate}{\lean{GreedyDiscrepancy.Circle.b2\_log\_repair\_inv}\newline
+  \lean{GreedyDiscrepancy.Circle.Qp\_chordGap\_log\_uniform}\newline
+  \lean{GreedyDiscrepancy.Circle.Qp\_chordGap\_log\_ge}}
+\leanrow{Second moment on a grid}{\lean{GreedyDiscrepancy.Cover.sum\_sq\_le\_log}\newline
+  \lean{GreedyDiscrepancy.Circle.mesh\_moment\_le\_decay} (with gap age)}
+\leanrow{Corollary~\ref{cor:energy-decay}}{\lean{GreedyDiscrepancy.Circle.b2\_energy\_log\_decay}\newline
+  \lean{GreedyDiscrepancy.Circle.energyDecayAdd} (the constant $C(m)$)}
+\leanrow{Corollary~\ref{cor:decay}}{\lean{GreedyDiscrepancy.Circle.b2\_osc\_repair}}
+\leanrow{Bernoulli increments \eqref{eq:b2-increments}}{\lean{GreedyDiscrepancy.Circle.Qp\_right}\newline
+  \lean{GreedyDiscrepancy.Circle.Qp\_left}}
+\leanrow{Theorem~\ref{thm:disc-refine}(1)}{\lean{GreedyDiscrepancy.Circle.b2\_arc\_discrepancy}\newline
+  \lean{GreedyDiscrepancy.Circle.b2\_arc\_discrepancy\_empty}}
+\leanrow{Theorem~\ref{thm:disc-refine}(2)}{\lean{GreedyDiscrepancy.Circle.b2\_arc\_discrepancy\_repair}}
+\leanrow{Proposition~\ref{prop:sep}}{\lean{GreedyDiscrepancy.Circle.slopes\_at\_max}\newline
+  \lean{GreedyDiscrepancy.Circle.b2\_separation}}
+\nopagebreak\hrule
+\endgroup
+
+\smallskip
+The Haar declarations use the finite sum for $F_j$. In the paper I identify it with
+$\int_0^1(L_j')^2$ and identify the explicit sawtooth $K$ with the right derivative of $Q$.
+The Fourier expansion of $B_2$, the periodic rectangle-discrepancy identification for
+$K_2$, the geometric interpretation of the chordal kernel, and the smooth formulation
+of uniform convexity are also given in prose. The applications of Graham's Wasserstein
+formula and of the lower bounds of Schmidt and Proinov use the cited results.

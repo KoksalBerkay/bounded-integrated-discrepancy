@@ -1,0 +1,27 @@
+\begin{tikzpicture}[font=\small]
+\begin{scope}[x=.085\textwidth,y=1cm]
+\fill[black!10] (0,-.09) rectangle (1,.09);
+\fill[black!10] (7,-.09) rectangle (8,.09);
+\draw[thick] (0,0) -- (8,0);
+\foreach \i in {0,...,8} { \draw[thick] (\i,-0.11) -- (\i,0.11); }
+\fill[black!10] (1,1.41) rectangle (7,1.59);
+\draw[thick] (1,1.5) -- (7,1.5);
+\foreach \i in {1,3,5,7} {
+  \draw[thick] (\i,1.39) -- (\i,1.61);
+  \draw[black!35,densely dotted] (\i,.14) -- (\i,1.36);
+}
+\fill (0.5,0.45) circle[radius=1.5pt];
+\fill (2,1.95) circle[radius=1.5pt];
+\fill (4,1.95) circle[radius=1.5pt];
+\fill (6,1.95) circle[radius=1.5pt];
+\fill (7.5,0.45) circle[radius=1.5pt];
+\draw[->,semithick,shorten <=2pt,shorten >=2pt] (0.5,0.45) -- node[pos=.45,left=3pt] {$\le B$} (2,1.95);
+\draw[->,semithick,shorten <=2pt,shorten >=2pt] (2,1.95) -- node[above=1pt] {$\le B$} (4,1.95);
+\draw[->,semithick,shorten <=2pt,shorten >=2pt] (4,1.95) -- node[above=1pt] {$\le B$} (6,1.95);
+\draw[->,semithick,shorten <=2pt,shorten >=2pt] (6,1.95) -- node[pos=.55,right=3pt] {$\le B$} (7.5,0.45);
+\node[anchor=east] at (-.2,0) {length $s$};
+\node[anchor=east] at (.8,1.5) {length $2s$};
+\node[below=5pt] at (0,0) {$\alpha$};
+\node[below=5pt] at (8,0) {$\alpha+8s$};
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,249 @@
+\section{The refined energy bound on the torus}\label{app:torus}
+
+Under the hypotheses of Theorem~\ref{thm:torus}, write $U=m^2+1$.
+The energy satisfies
+\[
+E_n\le 3\cdot10^9 U n^{5/6}(\log(2n))^{1/6}.
+\]
+The proof of Theorem~\ref{thm:torus} bounds the smoothed energy at a
+single width. Here I start at a fixed width and halve it repeatedly.
+The estimate improves because each difference between widths can be
+tested using points in strips.
+
+\begin{enumerate}
+\item \emph{Bound the energy in strips.}
+Centering a strip kernel gives a squared-norm energy. Two of the
+centering terms cancel when averaged over strip centers and widths,
+leaving the chord comparison at the greedy point. At each width,
+coordinate separation bounds how many new points can contribute.
+
+\item \emph{Pass from one width to the next.}
+A change of tent width in one coordinate is a combination of second
+differences inside a strip. The strip energy controls these second
+differences by Cauchy--Schwarz. Pairing the resulting change in the
+smoothed density with $P_j-\min P_j$ costs only the mass
+$p_j=-\min P_j$ of that nonnegative function.
+
+\item \emph{Choose where to stop.}
+Summing the changes gives a term of order
+$\sqrt{n\log(2n)}\,h^{-2}$ at final width $h$, with a constant depending
+on the initial length. Just before an increasing step, $p_j$ is bounded.
+Balancing this term against the error $O_m(nh)$ from stopping at width
+$h$ yields the exponent $5/6$.
+\end{enumerate}
+
+\subsection{An energy concentrated near a strip}
+
+For a circular interval $I=[a,a+L]$ with $L<1$, use the clamped
+coordinate $u(x)=\min(L,\{x-a\})$. Set
+\[
+A_I(x)=u(x)(L-u(x)),\qquad
+G_I(x,y)=\min(u(x),u(y))-\frac{u(x)u(y)}L .
+\]
+Both quantities vanish at the endpoints and outside the interval
+in the $x$ variable. The identity
+\[
+G_I(x,y)=\int_0^L
+\bigl(\mathbf 1_{[0,u(x)]}(t)-u(x)/L\bigr)
+\bigl(\mathbf 1_{[0,u(y)]}(t)-u(y)/L\bigr)\,dt
+\]
+expresses $G_I$ as an inner product. Moreover, direct integration
+on either side of $u(y)$ gives $\int_\T 2G_I(x,y)\,dx=A_I(y)$,
+and $\int_\T A_I=L^3/6$. Thus the centered kernel
+\[
+C_I(x,y)=2G_I(x,y)-A_I(x)-A_I(y)+L^3/6
+\]
+is also an inner-product kernel: subtract the average of the
+feature in the integral for $G_I$ and multiply by $\sqrt{2}$.
+
+For the first coordinate, the strip kernel on $\T^2$ is
+$H_I(x,y)=C_I(x_1,y_1)b(x_2-y_2)$, with $b=1/3+B_2$ as in
+Section~\ref{sec:torus}. The second-coordinate kernel exchanges
+the coordinates. The positive Fourier coefficients of $b$ give
+an inner-product representation for $b$, so $H_I$ is the inner
+product of tensor products of the two features. Its sum over
+pairs of points is therefore nonnegative.
+
+The connection with a greedy step is through chords. On $I$, the
+function $2G_I(x,y)-A_I(x)$ has second derivative $2-2\delta_y$
+in the interior, with the point mass present only if $y$ is in
+the interior. It vanishes at both ends. This is exactly
+$b(x-y)$ minus its linear interpolant through the endpoints,
+by equality of the second derivatives and endpoint values.
+At a minimiser $z$ of $P_j$, compare $P_j(z)$ with the interpolated
+values at the ends of $I$ in the first coordinate, keeping the
+other coordinate fixed. The result, also valid when $z_1$ is
+outside $I$ since both terms then vanish, is
+\begin{equation}\label{eq:strip-step}
+\sum_{k\le j}\bigl(2G_I(z_1,x_{k,1})-A_I(z_1)\bigr)
+                 b(z_2-x_{k,2})\le0 .
+\end{equation}
+
+The terms $-A_I(y)$ and $L^3/6$ in $C_I$ are absent from
+\eqref{eq:strip-step}. I choose the averaging weights so that
+the normalized average of $A_I(y)$ is constant in $y$ and equals
+the average of $L^3/6$. The weights must also retain the finest
+strips near the target coordinate $q$, where the width comparison
+will take place.
+
+Fix $q$, put $L_s=2^{-s}/8$, and let $\rho_s$
+be the even probability density proportional to
+$(L_s^2/4-\operatorname{dist}(t,\mathbb Z)^2)_+$, with factor $6/L_s^3$.
+Let $W_s$ be the function of distance from $q$ equal to $1$ up to
+$3L_s$, linear down to $0$ at $7L_s/2$, and zero beyond.
+For a depth $d\ge0$, assign weights $w_s$ to centers at scale $s$.
+Start with $1$ at scale $0$ and with $\rho_{s-1}*W_s$ at each
+$1\le s\le d$, then subtract $\rho_{s+1}*W_{s+1}$ at each $s<d$.
+
+These weights lie in $[0,1]$. For $s\ge1$, the first convolution
+is one within distance $2L_s$ from $q$, because the support radius
+of $\rho_{s-1}$ is $L_s$. The subtracted convolution is zero from
+distance $2L_s$ onwards, since $7L_{s+1}/2+L_{s+1}/2=2L_s$.
+At scale $0$ the first term is the constant one. Also $w_s$ vanishes
+beyond $9L_s/2$ for $s\ge1$, and $w_d=1$ within distance $2L_d$.
+In the sum of $\rho_s*w_s$, the subtraction
+$-\rho_s*\rho_{s+1}*W_{s+1}$ at scale $s$ cancels the addition
+$\rho_{s+1}*\rho_s*W_{s+1}$ at scale $s+1$. Only the initial term
+$\rho_0*1=1$ remains, so $\sum_{s=0}^d\rho_s*w_s=1$.
+Integration then gives $\sum_s\int w_s=1$.
+
+Let $\mathcal L_{q,d}$ be the sum over $s$ of the strip kernels for
+intervals centered at $c$ of length $L_s$, integrated in $c$ against
+$6w_s(c)/L_s^3$. Use the same construction in each coordinate.
+The two identities for the weights show that replacing $C_I(x,y)$
+by $2G_I(x,y)-A_I(x)$ leaves the averaged kernel unchanged. Indeed
+the normalized average of $A_I(y)$ is $\sum_s(\rho_s*w_s)(y)=1$,
+and the average of $L_s^3/6$ is $\sum_s\int w_s=1$.
+The resulting kernel is still an inner-product kernel, and
+\eqref{eq:strip-step} shows that its interaction with earlier points
+at a greedy insertion is nonpositive.
+
+To bound the remaining diagonal cost, use
+$0\le G_I(x,y)\le G_I(x,x)=A_I(x)/L_s$ and $0<b\le1/2$.
+The absolute value of $(2G_I(x,y)-A_I(x))b$ is at most $A_I(x)/L_s$,
+so each pair costs at most $1/L_s$ at scale $s$ after averaging.
+For $s\ge1$ the cost is zero unless the selected coordinate of $x$
+lies within distance $5L_s$ of $q$. Among the $j-m$ inserted points,
+there are at most $1+30jL_s$ such coordinates. If the arc is shorter
+than one, count the gaps of size at least $9/(26j)$ given by
+Theorem~\ref{thm:torus}. For a full circle the bound follows from
+$j-m\le j$. At $s=0$ the same bound follows from $L_0=1/8$.
+The $m^2$ pairs in the initial list cost at most $m^2/L_s$.
+Summing these costs and the subsequent diagonal contributions gives
+\begin{equation}\label{eq:strip-energy}
+0\le \sum_{k,\ell\le j}\mathcal L_{q,d}(x_k,x_\ell)
+\le \frac{2U}{L_d}+30j(d+1).
+\end{equation}
+Here the first term uses $\sum_{s=0}^d L_s^{-1}\le 2L_d^{-1}$.
+
+\subsection{From strips to smoothed energy}
+
+Use the tent $T_h$ defined in the proof of Theorem~\ref{thm:torus}
+and set $h_s=L_s/8$. At width $h$, convolve $K_2$ with
+$T_h\otimes T_h$ and denote the resulting energy by $E_j^{(h)}$.
+As in the residual estimate for Theorem~\ref{thm:torus},
+$E_j-E_j^{(h)}\le(m^2+j-m)h$. Define the centered smoothed density
+\[
+F_h(w)=\sum_{k\le j}T_h(w_1-x_{k,1})T_h(w_2-x_{k,2})-j.
+\]
+If $p_j=-\min P_j$, then $P_j+p_j$ is nonnegative with integral $p_j$.
+Expanding both sums, and using $\int_\T T_h=1$ and $\int_{\T^2}P_j=0$,
+gives $E_j^{(h)}=\int_{\T^2}F_h(P_j+p_j)$.
+
+Here is the estimate for $F_{h/2}-F_h$ at $h=h_s$. First change
+the tent in one coordinate and keep the other at width
+$v\in[h/2,h]$. Set $q=w_1$, $u=w_2$ and let $I$ have length
+$L_s=8h$ and center within distance $h$ of $q$. The points
+$q,q\pm h,q\pm h/2$ are in $I$. For these points the second
+difference of $C_I(\cdot,y)$ is that of $b(\cdot-y)$, as their
+difference is affine there. The identity
+\[
+T_a(t)=1-\frac{b(t+a)+b(t-a)-2b(t)}{2a^2}
+\]
+follows by integrating $b''=2-2\delta_0$ against the tent of
+height $a$. Thus the difference of tent densities at widths $h/2$
+and $h$ is a combination of two second differences of $C_I$.
+
+To bound the corresponding point sum, define
+$Y_I(r)=\sum_{k\le j}C_I(r,x_{k,1})T_v(u-x_{k,2})$ and
+$E_I=\sum_{k,\ell\le j}H_I(x_k,x_\ell)$. The Fourier coefficient
+of $b$ is $1/3$ at zero and $1/(2\pi^2 k^2)$ at $k\ne0$.
+Consequently the squared norm of the test $T_v(u-\cdot)$ in
+the inner-product representation of $b$ is
+\[
+\sum_{k\in\mathbb Z}\frac{|\widehat{T_v}(k)|^2}{\widehat b(k)}
+=3+\tfrac12\int_0^1 |T_v'|^2=3+v^{-3}.
+\]
+The last equality uses slopes $\pm v^{-2}$ on two intervals
+of length $v$. By Cauchy--Schwarz in the tensor product,
+$|Y_I(r)|\le\sqrt{E_I}\sqrt{C_I(r,r)(3+v^{-3})}$.
+Since $C_I(r,r)\le L_s$ and $v\ge h/2$, this is at most
+$(32/h)\sqrt{E_I}$. Each second difference of $Y_I$ is at most
+four times that bound in absolute value. Including the factors
+$1/(2h^2)$ and $1/(2(h/2)^2)$ therefore bounds the change of
+the point sum in one coordinate by $(320/h^3)\sqrt{E_I}$.
+
+The point sum involves only the tents and the list of points, so
+it is the same for every enclosing strip. Square the last estimate
+and integrate over centers within distance $h$ of $q$ with weight
+$6/L_s^3$. That is precisely the weight of
+$\mathcal L_{q,s}$ at its finest scale on this interval of centers.
+Its mass is $12h/L_s^3=3/(128h^2)$. All other strip energies in
+the average are nonnegative. Dividing by this mass before taking the
+square root improves the factor $h^{-3}$ to $h^{-2}$. The original point
+sum is at most $(3200/h^2)$ times the square root of the energy in
+\eqref{eq:strip-energy}. Changing the two coordinates in
+succession doubles this bound. If both square roots are at most
+$M$ through depth $d$, we obtain
+\[
+\bigl|E_j^{(h_{s+1})}-E_j^{(h_s)}\bigr|
+\le \frac{6400}{h_s^2} M p_j\qquad(0\le s<d).
+\]
+
+At the fixed starting width $h_0=1/64$, use Fourier
+Cauchy--Schwarz on $F_{h_0}$ against the energy of $K_2$.
+At every frequency except $(0,0)$, the coefficient of $K_2$
+is the product of the coefficients of $b$. Therefore
+$\|F_{h_0}\|_\infty\le(3+h_0^{-3})\sqrt{E_j}$, by the same
+weighted Fourier sum in both coordinates. In particular
+$E_j^{(h_0)}\le16h_0^{-4}\sqrt{E_j}\,p_j$.
+Summing the changes and using
+$\sum_{s<d}h_s^{-2}\le h_d^{-2}$ gives
+\begin{equation}\label{eq:torus-refine-width}
+E_j\le (m^2+j-m)h_d+
+16h_0^{-4}\sqrt{E_j}\,p_j+
+6400h_d^{-2} M p_j .
+\end{equation}
+
+\subsection{Choice of the final width}
+
+Fix the horizon $n\ge\max(m,1)$ and put $\ell=\log(2n)$,
+$t=(\ell/n)^{1/6}$ and $V=nt$. Since $t\le1$, there is a
+dyadic width with $t/128<h_d\le t/64$.
+We have $t\ge 1/(2n)$ since $\ell\ge1/2$ and $n\ge1$.
+Also $d+1\le 2+\log(n/\ell)/(6\log 2)\le6\ell$,
+using $-\log\ell\le\log 2$ and $\log 2\ge2/3$.
+Thus $h_d>1/(256n)$ and the right side of
+\eqref{eq:strip-energy}, at any depth $s\le d$ and length $j\le n$,
+is at most $64Un+180n\ell\le(18U)^2 n\ell$.
+We can take $M=18U\sqrt{n\ell}$.
+
+As in Theorem~\ref{thm:torus}, use the estimate only before
+an increasing step. At such a prefix $p_j<5/72$. The crude
+linear bound gives $E_j\le Un$, and
+\[
+nh_d\le V,\qquad
+\sqrt n\le2V,\qquad
+\sqrt{n\ell}\,h_d^{-2}\le 16384 V .
+\]
+The last inequality uses $h_d>t/128$ and
+$\sqrt{n\ell}/t^2=n^{5/6}\ell^{1/6}=V$.
+Inserting these estimates into \eqref{eq:torus-refine-width} bounds
+the energy before the step by
+\[
+UV\left[1+\frac5{72}\bigl(32\cdot64^4+6400\cdot18\cdot16384\bigr)\right].
+\]
+The bracket is less than $2\cdot10^8$. The step adds at most $5/36$,
+and $UV\ge1/2$. The initial energy is at most $5m^2/36$.
+It follows that the energy at the horizon is at most
+$3\cdot10^9 U V$, as claimed.

@@ -1,12 +1,12 @@
-# Bounded integrated discrepancy of greedy L² sequences
+# Greedy discrepancy sequences
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24542921.svg)](https://doi.org/10.5281/zenodo.24542921)
 
 **Author:** Köksal Berkay Denktaş (B.Sc. student in Computer Engineering,
 Politecnico di Torino), ORCID [0009-0008-9261-1007](https://orcid.org/0009-0008-9261-1007)
 
-This repository contains a Lean 4 / Mathlib formalisation, experiments and two
-papers about **Kritzinger's greedy L² sequence** on `[0,1]`:
+The repository contains three papers on greedy discrepancy sequences, with
+Lean 4 formalizations and reproducibility materials.
 
 1. *Bounded integrated discrepancy of greedy L² sequences, with a Lean
    formalization* (`paper/`, doi:10.5281/zenodo.24542921): `−2/3 ≤ G_N ≤ 1/2`.
@@ -14,6 +14,11 @@ papers about **Kritzinger's greedy L² sequence** on `[0,1]`:
    formalization* (`paper2/`, doi:10.5281/zenodo.24556273): the star discrepancy is at most
    `⌈log₂ N⌉ + 3`, which proves the order-of-growth part of Kritzinger's
    conjecture.
+3. *Logarithmic growth of Bernoulli energy for greedy sequences on the circle*
+   ([article and supplement](paper3/README.md)). For the Bernoulli kernel,
+   the energy and arc discrepancy are logarithmic in order and the potential
+   is bounded. The results hold from any finite starting list and for every
+   choice among tied minimizers.
 
 ## The sequence
 
@@ -68,6 +73,16 @@ Also proved:
 - From any initial list of `m` points: star discrepancy `≤ ⌈log₂ N⌉ + 3 + 3m²`
   for `N ≥ 2m`, and eventually `−2/3 − ε ≤ G_N ≤ 1/2 + ε`.
 
+## Third paper
+
+The greedy rule on the circle minimizes the potential of the preceding
+points. For the second Bernoulli kernel the article proves `E_n = O(log n)`
+and bounded potential, answering the two Brown–Steinerberger questions for
+this kernel. The supplement gives the exact one-point energy formula,
+conditional estimates for the sharp arbitrary-start coefficient, and
+sublinear bounds on the two-dimensional torus. See the
+[Paper 3 build and verification instructions](paper3/README.md).
+
 ## Verify
 
 Lean 4.31 and Mathlib (rev `fabf563`) are pinned in `lean/`:
@@ -114,15 +129,9 @@ sharpness in the paper are proved in the text only.
   (floating point with exact tie resolution; empirical only);
   `paper2_numerics.py` for the second paper.
 - `data/`: the first 30000 terms and how to regenerate the larger datasets.
-- `RESEARCH_LOG.md`: how the results were found, including AI contributions.
-
-## AI assistance
-
-First paper: carried out with the help of Claude Opus 5.5 in Claude Code and
-GPT-6.2 Sol in Codex; the chord invariant and the constant 2/3 were found by
-GPT-6.2 Sol. Second paper: carried out with the help of Claude Opus 5.5 in
-Claude Code and reviewed by GPT-6.2 Sol in Codex. All theorems are checked by
-the Lean kernel.
+- `paper3/main.tex` and `paper3/supplement.tex`: the Bernoulli energy paper and supplement.
+- `notes/`: numerical reports and torus certificates for Paper 3.
+- `RESEARCH_LOG.md`: an index of the results and supporting materials.
 
 ## License
 

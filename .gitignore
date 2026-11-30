@@ -25,3 +25,13 @@ data/raw/
 .DS_Store
 .vscode/
 .idea/
+
+# Bernoulli energy article and local release files
+paper3/*.aux
+paper3/*.log
+paper3/*.out
+paper3/*.pdf
+paper3/*.synctex.gz
+paper3/reproducibility.tar.gz
+paper3/journal-submission.zip
+paper3/release/

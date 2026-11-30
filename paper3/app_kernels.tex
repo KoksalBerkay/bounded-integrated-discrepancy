@@ -1,0 +1,127 @@
+\section{Other kernels}\label{app:kernels}
+
+The chord estimate controls slopes of the potential for the kernel used by the
+greedy rule. To count points I need slopes of the Bernoulli potential, since
+\eqref{article:eq:arc} turns their changes into count errors. Uniform convexity lets me
+pass from one potential to the other.
+
+\begin{theorem}[uniformly convex kernels]\label{thm:uc}
+Let $f$ be a convex kernel with slopes at most $\sigma$ in the sense of
+\eqref{article:eq:K}, and suppose $f-\frac c2B_2$ is convex on $[0,1]$ for some $c>0$.
+Let $x_1,\dots,x_n$ be obtained from a list of $m$ points by greedy steps for
+$f$. If $n\le2^J$ for an integer $J\ge0$, then every arc
+$I=(\alpha,\alpha+\ell]$ with $0\le\ell<1$ satisfies
+\[
+\bigl|\#\{k\le n:x_k\in I\bmod1\}-n\ell\bigr|
+\le\frac{2\sigma}{c}\bigl((m+2)J+3m+6\bigr)+\frac12 .
+\]
+\end{theorem}
+
+For twice differentiable kernels the extra hypothesis is $f''\ge c$ on
+$(0,1)$. The chordal kernel in Section~\ref{article:sec:chord} has bounded
+potentials, and its curvature tends to zero at the endpoints.
+
+The slope comparison I use here also gives the sharper $B_2$ estimate
+in Appendix~\ref{app:refine}. It starts with a slope on a short interval
+and transports it to one side, doubling the length at each step.
+
+\begin{lemma}[dyadic propagation {\cite[Lemma~10]{Den2}}]\label{lem:dyadic}
+Let $c_0,e_0\ge0$ and let $G:[0,1]\to\mathbb R$ satisfy
+\[
+G(t+r)+G(t-r)-2G(t)\le c_0r+e_0
+\qquad (r\ge0,\quad 0\le t-r\le t+r\le1).
+\]
+Let $S\in\mathbb R$, let $J\ge0$ be an integer, and let $h>0$. If $s_0=2^Jh$,
+$s_0+h\le1$ and $G(s_0+h)-G(s_0)\ge hS$, then
+\[
+G(s_0)-G(0)\ge s_0\bigl(S-c_0-c_0J/2\bigr)-e_0(2^{J+1}-1).
+\]
+If $1-s_0=2^Jh$, $s_0\ge h$ and $G(s_0)-G(s_0-h)\le-hS$, then
+\[
+G(1)-G(s_0)\le(1-s_0)\bigl(-S+c_0+c_0J/2\bigr)+e_0(2^{J+1}-1).
+\]
+\end{lemma}
+
+A steep rise just to the right of $s_0$ forces a rise over $[0,s_0]$ when the upward
+second differences are bounded. I first transfer the slope to the interval just left of
+$s_0$, then double that interval to the left.
+
+\begin{proof}
+Set $A_j=G(s_0)-G(s_0-2^jh)$ for $0\le j\le J$. The second difference at $s_0$ gives
+$A_0\ge h(S-c_0)-e_0$. For $0\le j<J$, the second difference at $s_0-2^jh$ with radius $2^jh$
+gives $A_{j+1}\ge 2A_j-c_0\,2^jh-e_0$. Dividing by $2^{j+1}h$, the slope at each doubling
+loses at most $c_0/2+e_0/(2^{j+1}h)$. Summing gives the first bound, and applying it to
+$G(1-\cdot)$ gives the second.
+\end{proof}
+
+Suppose $G$ is defined on $\mathbb R$, has oscillation at most $\Omega$, and satisfies the
+same second-difference bound for $0\le r\le1/2$. For an integer $J\ge0$ and $h=2^{-J-1}$,
+the forward secant $D_hG(t)=(G(t+h)-G(t))/h$ satisfies
+\begin{equation}\label{eq:dyadic-secants}
+|D_hG(t)|\le
+2\Omega+c_0(1+J/2)+2e_0(2^{J+1}-1).
+\end{equation}
+For the upper bound, put $t$ at the midpoint of a translated unit interval and use the
+first inequality with $S=D_hG(t)$. The increment over the half interval is at most
+$\Omega$. For the lower bound put $t+h$ at the midpoint and take $S=-D_hG(t)$ in the second
+inequality.
+
+The proof uses the corner kernels of Lemma~\ref{article:lem:pq} and the approximation
+Lemma~\ref{article:lem:approx} from Section~\ref{article:sec:uc}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:uc}]
+Write $g=f-\frac c2B_2$. It satisfies \eqref{article:eq:K} with the same $\sigma$
+since $B_2(w)\le B_2(0)$ on $[0,1]$. Hence $-P_n^f=cQ-P_n^g$.
+Fix $h=2^{-J-1}$ and let $L=\inf D_h Q$, $M=\sup D_h Q$, which
+are finite by periodicity and continuity of $Q$. The constant $C_N$ in
+Lemma~\ref{article:lem:approx} cancels from difference quotients, so replacing
+$g$ by $g_N$ changes a slope of $-P_n^g$ by at most $6n\sigma/(Nh)$.
+Applying Lemma~\ref{article:lem:pq} to $g_N$ and letting $N$ tend to infinity gives
+\[
+ 2\sigma\bigl(D_h Q(t)-M\bigr)\le D_h(-P_n^g)(t)
+ \le2\sigma\bigl(D_h Q(t)-L\bigr).
+\]
+The chord estimate bounds the second difference of $-P_n^f$ at radius $r$ by
+$2\sigma(m+2)r$ for $0\le r\le1/2$. Its oscillation is at most
+$\sigma(1+m/2)$ by Theorem~\ref{article:thm:pot}. Thus \eqref{eq:dyadic-secants}
+gives $|D_h(-P_n^f)|\le\Lambda$, where
+\[
+\Lambda=2\sigma(m+2)(1+J/2)+2\sigma(1+m/2).
+\]
+At an extremal Bernoulli secant, comparison with the shifted terms leaves at least $c$
+times that secant in the estimate. For the upper bound,
+\[
+\Lambda\ge(c+2\sigma)D_h Q(t)-2\sigma M.
+\]
+Taking the supremum yields $cM\le\Lambda$. Similarly, adding $c\,D_hQ(t)$ to the upper
+comparison gives $-\Lambda\le D_h(-P_n^f)(t)\le(c+2\sigma)D_hQ(t)-2\sigma L$, and taking the
+infimum over $t$ gives $cL\ge-\Lambda$.
+
+The Bernoulli increment estimates \eqref{eq:b2-increments} give
+$K^+(t)\le D_h Q(t)+nh/2$ and
+$K^-(t)\ge D_h Q(t-h)-nh/2$. Since $nh\le1/2$ and $K^-\le K^+$,
+it follows that $|K^+|\le\Lambda/c+1/4$. Now $K^+=K$ in
+\eqref{article:eq:arc}, so the error in any arc is at most $2\Lambda/c+1/2$.
+Expanding $\Lambda$ yields the stated bound.
+\end{proof}
+
+\begin{proposition}\label{prop:tri}
+The triangular kernel $f(u)=\frac14-\operatorname{dist}(u,\mathbb Z)$
+satisfies \eqref{article:eq:K} with $\sigma=1$. Its greedy potentials from a
+single point have oscillation at most $1$, yet
+$0,\frac12,0,\frac12,\dots$ is a greedy sequence with absolute count
+error $k/2$ on $(\frac18,\frac38]$ after $2k$ points.
+\end{proposition}
+
+\begin{proof}
+On $[0,1]$ the kernel is $\max(\frac14-u,u-\frac34)$, so it has the
+required convexity and slope bounds. Apply Theorem~\ref{article:thm:pot} with
+the empty initial list, since the first point is arbitrary. An
+antipodal pair contributes zero to the potential everywhere. After a
+whole number of pairs I may therefore choose $0$ again, and the
+remaining potential is $f$, which has its minimum at $1/2$. The stated
+arc misses both points and has length $1/4$. Here all the interior
+curvature is at the corner $1/2$, so subtracting any positive multiple
+of $B_2$ leaves a function that is concave on each open affine piece
+of $f$.
+\end{proof}

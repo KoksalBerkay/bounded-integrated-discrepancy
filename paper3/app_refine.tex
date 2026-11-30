@@ -1,0 +1,821 @@
+\section{Refinements for \texorpdfstring{$B_2$}{B2}}\label{app:refine}
+
+\begin{theorem}\label{thm:sharp}
+Let $x_1,x_2,\dots$ be a greedy sequence for $B_2$ from an arbitrary list of $m$ points, with any
+choice among tied minimisers, and let $k=\lceil\log_2\max(1,m)\rceil$. Then for $n\ge2$,
+\[
+E_n\le3\log_2n+3+\frac m4+\frac34\Bigl(4+4m(k+2)+m^2\bigl(k+\tfrac43\bigr)\Bigr).
+\]
+For every sequence of points in $\T$, the average of $E_n$ over any window of $2^L$ consecutive
+prefix lengths is at least $L/48$, where $L$ is a nonnegative integer. Moreover
+\[
+\limsup_{n\to\infty}\frac{E_n}{\log_2 n}\ge\frac{283}{13440}=0.02105\ldots>\frac1{48}.
+\]
+\end{theorem}
+
+Write $Q=-P_n^{B_2}/2$ as before, and let $\Gamma_Q(a,t,b)$ be the signed gap below its chord.
+The proof of the chord estimate treated each new term as concave on any
+interval that missed its kink. For $B_2$ I can keep track of the curvature
+on those intervals. The longer the greedy continuation runs, the more
+this curvature can offset the contribution of the initial list.
+
+\begin{theorem}[decaying chord estimate]\label{thm:repair}
+Let $x_1,\dots,x_n$ be obtained from a list of $m$ points by $d=n-m$ greedy
+steps for $B_2$. For $a\le t\le b\le a+1$ with $a<b$, set
+$p=(t-a)(b-t)$. There is a $q\in[0,p]$ such that
+\[
+\Gamma_Q(a,t,b)\le\sqrt p+\frac m2\sqrt q-\frac d2q.
+\]
+In particular, if $d>0$, then for $0\le h\le1/2$,
+\[
+Q(t+h)+Q(t-h)-2Q(t)\le2h+\frac{m^2}{4d}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $\varphi_x=-\frac12B_2(\cdot-x)$ for the contribution of one point
+to $Q$. When $[a,b]$ has no lift of $x$ in its interior, the term is a
+quadratic of curvature $-1$, with chord gap $-p/2$. If there is a lift in
+$(a,b)$, call it $x$. Then
+$\Gamma_{\varphi_x}(a,x,b)\le(x-a)(b-x)/(b-a)$ by \eqref{article:eq:kink}.
+For $t\le x$, splitting the gap at $x$ bounds it by
+$(t-a)(b-x)/(b-a)\le p/(b-a)$, because the term is concave on $[a,x]$.
+For $t\ge x$, the corresponding bound is
+$(x-a)(b-t)/(b-a)\le p/(b-a)$. Thus each initial point contributes
+at most $p/(b-a)\le\sqrt p/2$, so $q=p$ works for the initial list.
+
+Suppose that $x$ maximises $Q$ and let $Q_{\rm new}=Q+\varphi_x$. If no lift
+lies in $(a,b)$, the gap falls by $p/2$, so the same $q\le p$ works with
+$d+1$. Otherwise take the lift $x\in(a,b)$. The old chord gap at $x$
+is nonpositive by maximality. For $t\le x$, write $u=t-a$, $v=x-t$,
+$w=b-x$ and $L=b-a$. On $[a,x]$ the new term lowers the gap by $uv/2$.
+Using the witness $q'\le uv$ there and splitting at $x$ gives
+\[
+\begin{aligned}
+\Gamma_{Q_{\rm new}}(a,t,b)
+&\le \sqrt{uv}+\frac m2\sqrt{q'}-\frac d2q'-\frac{uv}{2}
+   +\frac{uw}{L}\\
+&\le \sqrt{u(v+w)}+\frac m2\sqrt{q'}-\frac{d+1}{2}q'.
+\end{aligned}
+\]
+The last step uses the square-root inequality from the proof of
+Theorem~\ref{article:thm:chord} and $q'\le uv$. Since $q'\le uv\le p$, it works
+on the larger interval. The case $t\ge x$ follows on reversing the
+interval. This includes the endpoint cases by the chord-gap formula,
+which gives zero at the ends of a chord.
+
+For $d>0$, completing the square bounds
+$\frac m2\sqrt q-\frac d2q$ by $m^2/(8d)$. For the symmetric chord
+$[t-h,t+h]$ with $h>0$, the second difference is twice the chord gap
+and $\sqrt p=h$. At $h=0$ the second difference vanishes.
+\end{proof}
+
+\begin{corollary}[decay of the initial contribution]\label{cor:decay}
+Under the hypotheses of Theorem~\ref{thm:repair}, if $n>m$, then
+\[
+\max P_n-\min P_n\le1+\frac{m^2}{4(n-m)} .
+\]
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:repair} to the chord over a full turn $[a,a+1]$.
+The chord is constant, so $P_n(t)-P_n(a)=2\Gamma_Q(a,t,a+1)$.
+Now $\sqrt p\le1/2$, and the completed-square bound gives the result.
+\end{proof}
+
+For the discrepancy estimate I compare $K$ with short secants of $Q$.
+Write $K^+=K$ for the right slope of $Q$ and
+$K^-(t)=\sum_{k\le n}(\{x_k-t\}-\tfrac12)$ for its left slope.
+Since $\{v\}+\{-v\}$ is $1$ for $v\notin\mathbb Z$ and $0$ otherwise,
+$K^+(t)-K^-(t)$ equals the multiplicity of $t$ among the points on
+the circle. For $0\le h\le1$ the increment estimates are
+\begin{equation}\label{eq:b2-increments}
+Q(t+h)-Q(t)\ge hK^+(t)-\frac{nh^2}{2},
+\qquad
+Q(t)-Q(t-h)\le hK^-(t)+\frac{nh^2}{2}.
+\end{equation}
+For the first inequality, let $r=\{t-x_k\}$. The contribution of $x_k$
+to the increment is $h(\frac12-r)-h^2/2$ plus
+$(r+h-1)_+$. The extra term comes from crossing the kink instead of
+continuing the same quadratic. Summing gives the first inequality.
+The second follows by reflection, since $B_2$ is even.
+
+\begin{theorem}[sharper discrepancy bounds]\label{thm:disc-refine}
+Under the hypotheses of Theorem~\ref{thm:repair}, fix a half-open arc
+$I=(\alpha,\alpha+\ell]$ with $0\le\ell<1$ and an integer $J\ge0$.
+Write $\delta=\#\{k\le n:x_k\in I\bmod1\}-n\ell$ for the signed count error.
+\begin{enumerate}
+\item If $n\le2^J$, then $|\delta|\le(m+2)(J+2)+m+3$. From an empty
+initial list, or from a single arbitrary point, this gives $2J+7$.
+\item If $m\ge1$, $n\ge2m$ and $n\le m2^J\le2n$, then
+$|\delta|\le2J+6+\frac{19}{2}m$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Take $h=2^{-J-1}$. If all secant slopes $D_hQ$ lie between $-A$
+and $A$, then \eqref{eq:b2-increments} gives
+$K^+\le A+nh/2$ and $K^-\ge-A-nh/2$. Since $K^-\le K^+$,
+\eqref{article:eq:arc} gives $|\delta|\le2A+nh$.
+
+For part (1), Theorem~\ref{article:thm:chord} gives the second-difference bound
+$(m+2)r$ at radius $r\le1/2$, and the oscillation of $Q$ is at most
+$\frac12(1+m/2)$ by Theorem~\ref{article:thm:pot}. In \eqref{eq:dyadic-secants}
+take $c_0=m+2$ and $e_0=0$. This gives
+$A=1+m/2+(m+2)(1+J/2)$. As $nh\le1/2\le1$, this proves the first bound. A
+single first point is itself a greedy step from the empty initial
+list, so for that start I can take $m=0$.
+
+For part (2), keep the same oscillation bound and use
+Theorem~\ref{thm:repair} with $c_0=2$ and $e_0=m^2/(4d)$ in
+\eqref{eq:dyadic-secants}. This gives
+\[
+|K^+|\le A+\frac{nh}{2}
+\le J+3+\frac m2+\frac{m^2\,2^J}{d}+\frac n{2^{J+2}} .
+\]
+The hypotheses give $d\ge n/2$ and $2^J\le2n/m$, so $m^2\,2^J/d\le4m$.
+The other scale inequality, $n\le m2^J$, gives $n/2^{J+2}\le m/4$.
+Thus $|K^+|\le J+3+19m/4$, and \eqref{article:eq:arc} doubles this bound.
+\end{proof}
+
+For $m\ge1$ and $n\ge2m$, take $J=\lceil\log_2(n/m)\rceil$ in part (2).
+Then $n\le m2^J\le2n$ and $J\le\log_2(n/m)+1$, so
+\[
+|\delta|\le2\log_2(n/m)+\frac{19}{2}m+8
+\le2\log_2n+10m+9.
+\]
+For $m=0$ and $n\ge1$, part (1) with $J=\lceil\log_2n\rceil$ gives
+$|\delta|\le2J+7\le2\log_2n+9$. This gives a bound with leading coefficient $2$ for every initial list.
+
+\begin{proposition}[separation]\label{prop:sep}
+Let $x$ be a greedy step for $B_2$ from any list of $n\ge1$ points.
+Then every point $y$ of the list satisfies
+\[
+\{x-y\}\ge\frac1{2n},\qquad \{y-x\}\ge\frac1{2n}.
+\]
+In particular the distance from $x$ to $y$ on the circle is at least
+$1/(2n)$.
+\end{proposition}
+
+\begin{proof}
+At a maximum $x$ of $Q$, \eqref{eq:b2-increments} for arbitrarily small
+$h>0$ gives $K^+(x)\le0\le K^-(x)$. Since $K^+-K^-$ is the
+multiplicity at $x$, both slopes vanish and $x$ is distinct from every
+old point on the circle.
+
+Set $h=1/n$ and let $r=\{y-x\}>0$ be the forward distance to $y$.
+If $r>h$, the desired bound already holds. If $r\le h$, the kink
+from $y$ contributes the gain $h-r$ in the forward increment, and
+the other gains are nonnegative. Maximality now gives
+\[
+0\ge Q(x+h)-Q(x)\ge-\frac{nh^2}{2}+h-r .
+\]
+Thus $r\ge h-nh^2/2=1/(2n)$. Reflecting the list and $x$ preserves
+maximality because $B_2$ is even, and gives the bound in the other
+direction.
+\end{proof}
+
+\subsection{The logarithmic energy bound}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:sharp}]
+Assume $n\ge2m$ and $n\ge2$, put $d=n-m$, $J=\lceil\log_2 n\rceil$, and let
+$h_j=2^{-j-1}$. Then $d>0$. If $2\le n<2m$, the bound $E_n\le n^2/6$ follows from
+$B_2\le1/6$ and gives $E_n\le2m^2/3$, already covered by the stated additive constant.
+
+The square-root chord bound suffices when the two arms are comparable. For a long grid gap
+I need to compare a single cell with the whole gap, so I use a chord profile that grows
+logarithmically in the longer arm. For $u,v\ge0$, put $z=\min(u,v)$ and define
+\[
+W(u,v)=z\Bigl(1+\log\frac{u+v}{2z}\Bigr)\quad(z>0),\qquad W(u,v)=0\quad(z=0).
+\]
+Here $\log$ is natural. For $u>0$, the derivative in $v$ is $u/(u+v)$ when $v\ge u$.
+For $0<v\le u$ it exceeds $u/(u+v)$ by $\log((u+v)/(2v))$. Integrating and using continuity
+at $v=0$ gives
+\[
+W(u,v+w)-W(u,v)\ge\frac{uw}{u+v+w}
+\qquad(u,v,w\ge0,\ u+v+w>0).
+\]
+This pays for the increase $uw/(u+v+w)$ when the chord is split at the new point.
+
+For the initial list, a single Bernoulli term has chord gap at most $uv/(u+v)$ for arms
+$u=t-a$, $v=b-t$, as in Theorem~\ref{thm:repair}. This is at most $W(u,v)/2$ by
+$\log r\ge1-1/r$ with $r=(u+v)/(2\min(u,v))$ for positive arms. It is also at most
+$\sqrt{uv}/2$. The first initial bound and the increment inequality for $W$ give
+$\Gamma_Q\le(1+m/2)W(u,v)$ by chord splitting. A second induction, using the
+curvature term from Theorem~\ref{thm:repair} and the initial witness $q=uv$, gives
+\[
+\Gamma_Q(a,t,b)\le W(u,v)+\frac m2\sqrt q-\frac d2q
+\quad\text{for some }q\in[0,uv].
+\]
+Indeed, on an interval of length at most one that misses the new kink, the chord gap falls by
+$uv/2$. When the chord splits at the new kink, the smaller chord supplies the witness, and
+the increment inequality absorbs the kink term as the chord widens. Completing the square
+gives an excess over $W$ of at most $m^2/(8d)$. For both arms at least $h>0$, one has $W\ge h$.
+Together the two bounds give $\Gamma_Q\le(b_h/2)W$, where
+\[
+b_h=2+\min\Bigl(m,\frac{m^2}{4dh}\Bigr).
+\]
+Thus the excess $b_h-2$ is at most $m^2/(4dh)$.
+
+Take a grid of mesh $h=1/N$, $N\ge2$, with any origin. For $M\ge2$ consecutive cells,
+compare the slope of the whole gap with its first and last cell slopes. For each comparison
+the chord has shorter arm $h$, so $W=h(1+\log(M/2))$. The two slope differences are each
+at most $(b_h/2)(1+\log(M/2))$, by dividing the respective chord gap by $h$. The increase
+from first to last is therefore at most $b_h(1+\log(M/2))$. This bound also holds for $M=1$,
+when the increase is zero.
+
+Let $z_x=-t_{N,x}/b_h$, where $t_{N,x}$ is the adjacent cell-slope increase at index $x$ for
+this grid. Then $z_x\ge-1$ by the case $M=2$, and the $z_x$ have mean zero. Set
+$S(s)=N^{-1}\sum_{x=0}^{N-1}(z_x-s)_+$. For the indices with $z_x>s$,
+regroup as in Lemma~\ref{article:lem:tail}. Each cyclic gap of $M$ cells contributes at most
+$1+\log(M/2)-s\le Me^{-s}/2$ to the sum of the excesses. The gap lengths in cells sum to
+$N$, so $S(s)\le e^{-s}/2$ for $s\ge0$, including the case of no marked indices.
+Also $S(-1)=1$. By convexity the integral of $S$ from $-1$ to $0$ is at most $3/4$, and
+the exponential bound gives $\int_0^\infty S\le1/2$. Since
+\[
+2\int_{-1}^\infty S(s)\,ds=\frac1N\sum_x(1+z_x)^2=1+\frac1N\sum_x z_x^2,
+\]
+the mean square of the normalized cell-slope changes is at most $3/2$.
+
+Recall that $L_j$ interpolates $Q$ on the dyadic grid and $F_j$ is the squared $L^2$ norm of
+its cell slopes. For each origin $r2^{-J}$ with $0\le r<2^J$, use the Haar identity
+\eqref{article:eq:FJ} on that translated grid. At level $j<J$, shifting the origin by one cell
+of mesh $h_j$ exchanges odd and even indices, since $h_j$ is a whole number of finest
+cells. This shift permutes the origins, so the averaged level sum uses half the full-grid
+sum of the squared changes. With the factor two in $E_n=2\int K^2$, the contribution is
+therefore at most $(3/4)b_{h_j}^2$ per level.
+
+On every finest grid, each half-open cell of length $2^{-J}\le1/n$ contains at most two
+points added after the initial list. Indeed, three such points would have span at least
+$1/(n-1)$ by Proposition~\ref{prop:sep}. If a cell also contains $r$ initial points, the
+range of $K$ in its interior has width at most $r+2$. The arc identity bounds the rise
+by $r+2$ and the drop by $n2^{-J}\le1$. The integrated squared deviation from the cell mean
+is at most $(r+2)^2/4$ times the cell length, since the cell mean minimises squared
+deviation and the midpoint of the range gives this bound. The cell mean is the slope of
+$L_J$. Summing deviations with the energy factor two, using $\sum r=m$ and
+$\sum r^2\le m^2$, gives a remainder of at most
+\[
+2+\frac{4m+m^2}{2\cdot2^J}\le3+\frac m4,
+\]
+where $2^J\ge2m$. The squared norm splits exactly into the squared norm of cell means and
+that of the deviations, so $E_n\le(3/4)\sum_{j<J}b_{h_j}^2+3+m/4$.
+
+Finally, $2^J\le 2n\le4d$. For $s=J-1-j$ this gives
+$b_{h_j}\le2+a_s$ with $a_s=\min(m,m^2 2^{-s})$. Expand $(2+a_s)^2=4+4a_s+a_s^2$ and split the
+sums at $k=\lceil\log_2\max(1,m)\rceil$. Before $k$, use $a_s\le m$. From $k$ onward,
+$a_s\le m2^{-(s-k)}$, so the linear tail has sum at most $2m$ and the quadratic tail at
+most $4m^2/3$. It follows that
+\[
+\sum_{j<J}b_{h_j}^2\le4J+4m(k+2)+m^2(k+4/3).
+\]
+Now $4J\le4\log_2 n+4$, which gives the stated constant.
+\end{proof}
+
+\subsection{Universal lower bounds over windows of prefix lengths}
+
+The lower bound in Theorem~\ref{thm:sharp} holds for every sequence.
+The spatial estimate concerns a sum of sawtooths
+$F(t)=\sum_i w_i(\frac12-\{t-z_i\})$ with nonnegative weights and
+$W=\sum_i w_i>0$. Between sites $F'=-W$, so $(F^3)'=-3WF^2$ there.
+Sum the integrals over the gaps around the circle. The endpoint terms
+pair up to give the cubic change at each jump:
+\[
+3W\|F\|_2^2=\sum_i\bigl[(u_i+w_i)^3-u_i^3\bigr]
+=\sum_i\Bigl[3w_i\bigl(u_i+\tfrac{w_i}2\bigr)^2+\tfrac{w_i^3}4\Bigr]\ge\frac14\sum_iw_i^3 ,
+\]
+where $u_i$ is the left limit at the jump. If sites coincide, first combine
+their weights. The cube of the combined weight is at least the sum of their
+cubes, so the inequality uses the original weights as well. Prefix differences
+have this form because the common points cancel and each remaining point
+contributes its sawtooth with a positive weight.
+
+\begin{proof}[Proof of the $L/48$ window bound in Theorem~\ref{thm:sharp}]
+Take two adjacent blocks of $M$ prefix lengths starting at $q$ and $q+M$.
+Write $A$ and $B$ for the sums of $K_n$ in the
+first and second blocks. In $B-A$, the point $x_{q+i}$ receives weight
+$\min(i,2M-i)$ for $1\le i<2M$. This counts the pairs of corresponding
+prefixes for which the later prefix contains that point and the earlier
+one omits it. The weights are $1,\ldots,M-1,M,M-1,\ldots,1$. They sum
+to $M^2$, and their cubes sum to
+$M^3+2((M-1)M/2)^2=M^2(M^2+1)/2$.
+The spatial estimate gives $\|B-A\|_2^2\ge (M^2+1)/24$.
+
+For a block $I$ of length $2^L$, the mean energy is at least
+$2\|\overline K_I\|_2^2+L/48$, where $\overline K_I$ is the mean of the
+$K_n$ on $I$. At $L=0$ this is \eqref{article:eq:EK}. When two blocks of length
+$M=2^L$ combine, the average of their two squared-mean terms is
+\[
+\frac{\|A\|_2^2+\|B\|_2^2}{M^2}
+=2\Bigl\|\frac{A+B}{2M}\Bigr\|_2^2
+ +\frac{\|A-B\|_2^2}{2M^2}.
+\]
+The last term adds at least $1/48$ at the doubling. Induction gives the
+bound, and the squared norm of the new mean can be dropped.
+\end{proof}
+
+\begin{proof}[Proof of the stronger limit superior in Theorem~\ref{thm:sharp}]
+For each block length $M$ use the double average
+\[
+D_M(q)=\frac1{M^2}\sum_{i,j=0}^{M-1}K_{q+i+j},
+\qquad V_M(q)=2\|D_M(q)\|_2^2 .
+\]
+Splitting both index ranges into halves gives
+$D_{2M}(q)=(A+2B+C)/4$, where $A=D_M(q)$,
+$B=D_M(q+M)$ and $C=D_M(q+2M)$. The weighted variance identity gives
+\[
+\begin{aligned}
+\frac{V_M(q)+2V_M(q+M)+V_M(q+2M)}4-V_{2M}(q)
+&=\frac{\|B-A\|_2^2+\|C-B\|_2^2}{4}\\
+&\quad+\frac{\|C-A\|_2^2}{8}.
+\end{aligned}
+\]
+The two short differences have squared norm at least $1/35$ each,
+and the long difference has squared norm at least $13/240$.
+Here is the weight calculation giving these bounds.
+
+In $M^2(B-A)$ the weight of $x_{q+k}$ is the number of pairs $(i,j)$
+with $0\le i,j<M$ and $k-M\le i+j<k$. For $1\le t\le M$ define
+\[
+u_t=\frac{t(t+1)}2,\qquad
+v_t=\frac{M(M+1)}2+Mt-t(t+1),\qquad
+w_t=\frac{(M-t)(M-t-1)}2 .
+\]
+At $k=t$, the pairs with $i+j<t$ form a triangle of size $u_t$.
+At $k=M+t$, start with all $M^2$ pairs and discard two triangles,
+of sizes $t(t+1)/2$ and $(M-t-1)(M-t)/2$. This leaves $v_t$.
+At $k=2M+t$, only the upper triangle of size $w_t$ remains.
+The difference $M^2(C-A)$ adds a copy of these weights shifted by $M$.
+In the table, each tuple lists the weights at $k=t,M+t,2M+t,3M+t$.
+\[
+\begin{array}{c|c|c}
+\text{difference} & \text{weights} & \text{sum of all cubes}\\ \hline
+M^2(B-A) & (u_t,v_t,w_t,0) &
+\frac{12}{35}M^7+\frac3{10}M^5+\frac3{10}M^3+\frac2{35}M\\[2pt]
+M^2(C-A) & (u_t,v_t+u_t,w_t+v_t,w_t) &
+\frac{13}{10}M^7+\frac12M^5+\frac15M^3
+\end{array}
+\]
+For the sums in the last column, one can expand each row in the
+variable $y=t-(M-1)/2$. The resulting polynomials involve only
+$1,y^2,y^4,y^6$. For these four powers, respectively, the polynomials
+\[
+z,\quad \frac{z^3}3-\frac z{12},\quad
+\frac{z^5}5-\frac{z^3}6+\frac{7z}{240},\quad
+\frac{z^7}7-\frac{z^5}4+\frac{7z^3}{48}-\frac{31z}{1344}
+\]
+have centred differences $P(y+1/2)-P(y-1/2)$ equal to the powers
+in question. The differences telescope between $1-M/2$ and $1+M/2$.
+The total weights before division by $M^2$ are $M^3$ and $2M^3$,
+since each of the $M^2$ prefix differences adds $M$ or $2M$ points.
+Using the leading terms of the cube sums in the spatial estimate gives
+\[
+\|B-A\|_2^2\ge \frac{(12/35)M^7}{12M^4M^3}=\frac1{35},
+\qquad
+\|C-A\|_2^2\ge \frac{(13/10)M^7}{12M^4(2M^3)}=\frac{13}{240}.
+\]
+The bound for $C-B$ is the bound for $B-A$ shifted by $M$.
+Thus the variance adds at least
+$c_*=\frac1{70}+\frac{13}{1920}=\frac{283}{13440}$.
+
+To use this gain inside a fixed window, let $T=2^L$ and
+$S_M=\sum_{r=0}^{T-2M-1}V_M(q+r)$ for dyadic $M$ with $2M\le T$.
+When $4M\le T$, sum the variance bound over $0\le r<T-4M$.
+The three translated sums of $V_M$ are over subsets of the range in
+$S_M$ and $V_M$ is nonnegative. The weights of the three sums add to one.
+Consequently $S_{2M}+c_*(T-4M)\le S_M$.
+Since $V_1(q+r)=E_{q+r}$, summing for $M=1,2,\dots,2^{L-2}$ in
+powers of two gives, for $L\ge2$,
+\[
+\sum_{r=0}^{T-1}E_{q+r}\ge
+c_*\left((L-1)T-4(2^{L-1}-1)\right)
+\ge c_*T(L-3).
+\]
+For $L<2$ the last lower bound follows from nonnegativity.
+In the window $2^L<n\le 2^{L+1}$, some $E_n$ is at least $c_*(L-3)$.
+As $\log_2 n\le L+1$ in that window, taking $L\to\infty$ gives the
+claimed limit superior.
+\end{proof}
+
+\subsection{A smaller leading coefficient}
+
+\begin{corollary}[gap-age refinement]\label{cor:energy-decay}
+For a sequence greedy for $B_2$ from a list of $m$ points, with any choice among tied
+minimisers, $E_n\le(1219/500)\log_2 n+C(m)$ for $n\ge\max(m,1)$, where
+\[
+\begin{aligned}
+C(m)={}&\frac{1219}{500}+72(m^2+1)
+       +(2+2m)\frac34(2+m)^2\\
+     &+2+\frac{4m+m^2}{4}+\frac{8m^2}{3}.
+\end{aligned}
+\]
+\end{corollary}
+
+\begin{proof}
+The preceding proof bounded the recovery of the slope in each gap
+independently. Here an insertion can restart that recovery in only one
+gap at a time. The order of these insertions improves the second moment.
+
+\emph{Dependence on the last insertion inside a gap.}
+Fix a translated grid of $N\ge2$ cells of width $1/N$ and assume
+$m+N<n$. Put
+\[
+\xi=\frac{m^2N}{4(n-m-N)},\qquad
+g(M)=
+\begin{cases}
+0 & M=1,\\
+1+\log(M/2) & M\ge2.
+\end{cases}
+\]
+For each cyclic gap between marked grid points, let its age be the
+number of insertions since the last insertion in its open interior,
+capped at $N$. If there was no such insertion among the last $N$,
+start instead with the prefix of length $n-N$. At that starting time,
+the log-profile estimate of the preceding proof bounds the slope
+recovery across $M$ cells by $(2+\xi)g(M)$, since the prefix then
+contains at least $n-m-N$ greedy insertions. Every later insertion
+adds a quadratic of curvature $-1$ throughout the gap. Its
+contribution to the last cell slope minus the first is $-(M-1)/N$,
+the negative of the distance between the cell midpoints.
+For instance, on a gap of three cells the midpoint of the last cell
+is $2/N$ to the right of the first, so each later exterior insertion
+reduces the slope difference by $2/N$.
+
+The open gaps are disjoint, so ages below $N$ are distinct. List
+the nontrivial gaps by increasing age, followed by the one-cell
+gaps. The gap at index $i$, starting at zero, has age at least $i$
+when its length exceeds one. For a one-cell gap the age term is
+zero. Write $z_x=-t_{N,x}$ and let $S$ be a set of $k$ marked points.
+Regrouping as in Lemma~\ref{article:lem:tail} thus gives
+\begin{equation}\label{eq:ranked-gaps}
+\frac1N\sum_{x\in S}z_x
+\le \frac1N\sum_{i=0}^{k-1}
+\left(2g(M_i)-\frac{i(M_i-1)}N\right)+\xi.
+\end{equation}
+Here $\sum_i M_i=N$ and $g(M_i)\le M_i-1$, so the discarded
+$\xi$-terms cost at most $\xi$ after division by $N$.
+
+\emph{Bounds for a subset of the slope changes.}
+Put $p=k/N$ and $\ell(p)=\log(1/(2p))$. For $0<p<1$ the right side
+of \eqref{eq:ranked-gaps} has two useful bounds.
+First let $\gamma=(e^{1/2}-1)^{-1}$ and $\delta=1+2\log(\gamma/2)$.
+Use $\log y\le y-1$ at $y=(\gamma p+i/N)M_i/2$ to get
+\[
+2g(M_i)-\frac{i(M_i-1)}N
+\le -2\log p-2\log(\gamma+i/k)+\gamma pM_i+\frac iN .
+\]
+The inequality also holds at $M_i=1$ by $g(1)\le1+\log(1/2)$.
+The left-endpoint sum of $\log(\gamma+u)$ on $[0,1]$ falls short of
+its integral by at most $1/(2k)$, since the function is increasing
+and its total rise is $1/2$. The integral equals
+$\log\gamma+(\gamma+1)/2-1$ by the antiderivative
+$(\gamma+u)(\log(\gamma+u)-1)$.
+Using $\sum_i M_i=N$ and $\sum_i i=k(k-1)/2$ therefore gives
+\[
+\frac1N\sum_{x\in S}z_x
+\le 2p(1+\ell(p))-\delta p+\tfrac12p^2+\xi+\frac1N .
+\]
+
+For the second bound let $b$ be the number of nontrivial gaps,
+$c=b/N$, $d=\min(p,1-p)$, and $v=1+(1-p)/d\ge2$.
+Then $0\le c\le d$ because $b\le k$ and the nontrivial gaps use
+$N-k$ extra cells. Their total length in cells is $b+N-k$.
+The tangent bound
+$1+\log(M/2)\le\log(v/2)+M/v$ bounds the average of the $2g(M_i)$
+by $2c\log(v/2)+2(c+1-p)/v$. The rank penalty is at least
+$b(b-1)/(2N^2)=c^2/2-c/(2N)$. As a function of $c\in[0,d]$,
+the difference of the first expression and $c^2/2$ increases,
+since $\log(v/2)+1/v\ge1/2$ for $v\ge2$ and $c\le1/2$.
+At $c=d$ it equals $2d(1+\log(v/2))-d^2/2$. Consequently
+\[
+\frac1N\sum_{x\in S} z_x\le \xi+\frac1{2N}+
+\begin{cases}
+2p(1+\ell(p))-\tfrac12 p^2 & p\le1/2,\\
+2(1-p)-\tfrac12(1-p)^2 & p\ge1/2 .
+\end{cases}
+\]
+
+\emph{From subset sums to a second moment.}
+Let $a=479/1000$ and $\eta=\xi+1/N$. The first bound applies for
+$p\le a$ with $\delta$ replaced by $a$. Indeed
+$2(e^{1/2}-1)<1.297444<e^{521/2000}$, so
+$\delta=1-2\log(2(e^{1/2}-1))>a$. For these numerical comparisons,
+the exponential series through degree eight at $1/2$, with the
+tail bounded by $20/(19\cdot 2^9 9!)$, gives $e^{1/2}<1.648722$.
+The sum through degree four at $521/2000$ exceeds $1.297444$.
+Use the second bound for $p>a$. Together the right sides are
+$\int_0^p\phi(u)\,du+\eta$, where
+\[
+\phi(u)=
+\begin{cases}
+2\ell(u)+u-a & 0<u\le a,\\
+2\ell(u)-u   & a<u\le1/2,\\
+-1-u         & 1/2<u\le1 .
+\end{cases}
+\]
+Integrating each piece up to $p$ recovers the respective bound,
+and the primitives agree at $a$ and $1/2$. In particular
+$\int_0^1\phi=0$, and the subset estimate also holds at $p=0,1$
+by the zero sum of the $z_x$.
+
+Apply the subset estimate to the points with $z_x>t$. Subtract
+$pt$ and bound $\int_0^p(\phi-t)$ by $\int_0^1(\phi-t)_+$.
+This gives, for every real $t$,
+\[
+S_z(t):=\frac1N\sum_x(z_x-t)_+\le\int_0^1(\phi(u)-t)_+\,du+\eta.
+\]
+For the upper tail use the original gap bound before dropping the
+$\xi$-terms in \eqref{eq:ranked-gaps}. If $\xi\le1$, the cost of a
+gap in the sum over $\{z_x>t\}$ is at most
+$3(1+\log(M/2))-t\le (3M/2)e^{-t/3}$. The last inequality is
+$1+\log y\le y$ at $y=(M/2)e^{-t/3}$. Summing gives
+$S_z(t)\le(3/2)e^{-t/3}$.
+The two-cell gap bound also gives $z_x\ge-3$.
+
+Integrate the estimate using $\phi$ from $-3$ to $R\ge0$, and
+the exponential bound above $R$. Both $\phi$ and $z_x$ are at
+least $-3$ and have mean zero. Integration of $(z-t)_+$ from
+$-3$ to infinity gives $(z+3)^2/2$, so the constant $9/2$
+cancels in the comparison. We obtain
+\begin{equation}\label{eq:age-level}
+\frac1{2N}\sum_x z_x^2\le
+\tfrac12\int_0^1\phi^2+(R+3)\eta+\tfrac92 e^{-R/3}.
+\end{equation}
+To evaluate the integral, use $\phi_0=2\ell-u$ all the way to
+$0$, and $\phi_0=-1-u$ on $(1/2,1]$. The integral of $\phi_0^2$
+on the first half is $4-1/4+1/24$, from the three terms
+$4\ell^2-4u\ell+u^2$, and the second half contributes $37/24$.
+On $(0,a]$ the change in the square is $(2u-a)(4\ell(u)-a)$.
+Its integral is $-2a^2$, since $\int_0^a(2u-a)=0$ and
+$\int_0^a(2u-a)\ell(u)\,du=-a^2/2$. Therefore
+$\frac12\int_0^1\phi^2=8/3-a^2<1219/500$.
+
+\emph{Sum over the scales.}
+Suppose $n\ge\max(4m,2)$ and set $J=\lceil\log_2n\rceil$.
+In the translated Haar sum of the preceding proof, level $j$
+uses the average of $(2N)^{-1}\sum_x z_x^2$ for $N=2^{j+1}$.
+Put $d=J-1-j$ and $s=\min(j,d)$. Skip the $2+2m$ finest levels,
+or all levels if there are fewer. Each skipped level is at most
+$\frac34(2+m)^2$ by the uniform log-profile bound.
+For the remaining levels, $N\le2n2^{-d}\le n/2$, so
+$n-m-N\ge n/4$ and $\xi\le2m^2 2^{-d}\le1$.
+Here $d\ge2+2m$ and $m\le2^m$. Also
+$\eta\le(2m^2+1)2^{-s}$. With $R=3(s+1)$ in
+\eqref{eq:age-level}, the two error terms sum to at most
+$6(m^2+1)(s+2)2^{-s}$, since $e^{-(s+1)}\le2^{-(s+1)}$.
+Each $s$ occurs at most twice and
+$\sum_{s\ge0}(s+2)2^{-s}=6$, so the total error is at most
+$72(m^2+1)$. The finest-cell variance is at most
+$2+(4m+m^2)/4$, by the same count of at most two inserted points
+per cell used in Theorem~\ref{thm:sharp} and $2^J\ge2$.
+Using $J\le1+\log_2 n$ gives the desired bound.
+If $n<4m$, use $E_n\le n^2/6\le8m^2/3$. For $n=1$, use
+$E_1=1/6$. Both are covered by $C(m)$.
+\end{proof}
+
+\subsection{Two further routes to the circle constant}\label{app:routes}
+
+Coupling to a binary sequence would give the binary limit superior and
+limit inferior for the coupled path. A separate criterion based on
+record times would give the upper bound alone.
+
+\paragraph{Coupling to a binary path.}
+Compare two greedy paths at equal lengths, one from the given list and one from
+a single point. Let $m$ be a fixed common starting length. At length $i\ge m$,
+write $x_{i+1}$ and $y_{i+1}$ for the next insertions and set
+$r_i=\{x_{i+1}-y_{i+1}\}$, the fractional part of their difference.
+The condition is that some binary path satisfies
+\begin{equation}\label{eq:binary-coupling}
+\sum_{i=m}^{n-1}2r_i(1-r_i)=o(\log_2 n).
+\end{equation}
+
+Let $K_i^x$ and $K_i^y$ be the discrepancy functions of the two paths
+as in Section~\ref{article:sec:Q}. Write $P_i^x$ and $P_i^y$ for their potentials and
+$D_i=2\int_0^1(K_i^x-K_i^y)^2$ for their squared discrepancy distance in
+energy units. In the next display write $a=x_{i+1}$ and $b=y_{i+1}$.
+Expanding the square after both insertions gives
+\[
+\begin{aligned}
+D_{i+1}-D_i
+ &=2r_i(1-r_i)\\
+ &\quad-2\bigl(P_i^x(b)-P_i^x(a)+P_i^y(a)-P_i^y(b)\bigr).
+\end{aligned}
+\]
+Indeed, the difference of the two single-point discrepancy functions
+takes the value $r_i-1$ on an arc of length $r_i$ and $r_i$ elsewhere.
+Its squared integral is $r_i(1-r_i)^2+(1-r_i)r_i^2=r_i(1-r_i)$.
+For the mixed term, apply \eqref{article:eq:EK} to the first path before and
+after adding $a$. Adding $a$ raises the energy by $1/6+2P_i^x(a)$, of
+which $1/6$ is the single-point energy. The remaining term is four times
+the integral of $K_i^x$ times the single-point discrepancy at $a$.
+Thus that integral equals $P_i^x(a)/2$. The same calculation applies at $b$
+and to the second path.
+Each potential difference in the display is nonnegative by greedy minimality.
+Summing therefore gives $D_n\le D_m+\sum_{i=m}^{n-1}2r_i(1-r_i)$.
+
+By \eqref{article:eq:EK} and the reverse triangle inequality,
+\[
+\bigl|\sqrt{E_n}-\sqrt{e(n)}\bigr|\le\sqrt{D_n}.
+\]
+Under \eqref{eq:binary-coupling}, divide by $\sqrt{\log_2 n}$.
+The two normalized square roots differ by $o(1)$, and both
+are bounded by Theorem~\ref{thm:one} and this inequality.
+Squaring gives
+$E_n/\log_2 n-e(n)/\log_2 n\to0$. Thus the limit superior is
+$1/18$ and the limit inferior is zero. Binary-aligned seeds
+admit the same continuation by Proposition~\ref{prop:binary-alignment}.
+For a nonaligned seed, finding such a coupling would disprove
+the conjectured strict inequality in Section~\ref{sec:circle-question}.
+
+\paragraph{A signed sum at record times.}
+Let $B_k$ be the largest binary energy through length $2^k$, for an integer $k\ge0$.
+The exact value is
+\begin{equation}\label{eq:binary-record}
+B_k=\max_{0\le r\le2^k}e(r)
+   =\frac{k}{18}+\frac7{54}+\frac{(-1/2)^k}{27}.
+\end{equation}
+To see this, regard one step of the binary recurrence as inserting
+$c=(a+b)/2+1/12$ between adjacent values $a,b$. The maximum after
+any fixed number of refinements is symmetric in the initial endpoints
+and increasing in each endpoint, since every new value is increasing
+in both its parents. Both children contain $c$, so the maximum is
+on the side containing the larger old endpoint. If the old gap is
+$g\le1/6$, the new value is above the larger endpoint by $1/12-g/2$.
+If the initial gap is $g$, the successive gaps are
+$g_j=1/18+(-1/2)^j(g-1/18)$, since $g_{j+1}=1/12-g_j/2$.
+Each $g_j$ for $j\ge1$ is also the increase of the maximum along
+the chosen refinements. Summing gives the peak above the original
+larger endpoint after $k$ refinements:
+\begin{equation}\label{eq:refined-peak}
+\frac{k}{18}+\frac{1-(-1/2)^k}{3}(1/18-g).
+\end{equation}
+Starting with $0,1/6$ gives \eqref{eq:binary-record}.
+
+\emph{Two finite comparisons.}
+The seed $(0,7/17)$ admits the successive insertions
+\[
+\tfrac{12}{17},\quad\tfrac7{34},\quad\tfrac{113}{136},\quad
+\tfrac{361}{680},\quad\tfrac{233}{2040},\quad\tfrac{1253}{2040}.
+\]
+The exact energies at lengths $2$ through $8$ are
+\[
+\left(\tfrac{158}{867},\,\tfrac{107}{578},\,\tfrac{343}{1734},\,
+ \tfrac{1681}{6936},\,\tfrac{1273}{5780},\,\tfrac{7789}{34680},\,
+ \tfrac{413}{1445}\right).
+\]
+Their record increases by $763/8670$ between cutoffs $4$ and $8$.
+The binary increase at the same cutoffs is $1/24$ by
+\eqref{eq:binary-record}.
+
+The comparison persists at arbitrarily late cutoffs with growing
+seed size. To lift a path, replace each point $y$ by
+$y/2,(y+1)/2$, in pair order. The duplication identity
+\eqref{eq:dup} preserves the potential up to a factor $1/2$ and
+doubling the argument. Hence the lifted pair is greedy, the energy
+at the end of the pair is the original energy, and between pair
+ends it obeys the interpolation rule of Theorem~\ref{thm:one}.
+After $k$ lifts, put $H=2^k$. The maximum from $2H$ to $4H$
+comes from refining the interval between $E_3$ and $E_4$,
+since $E_2\le E_3\le E_4$ and refinements preserve order in
+both endpoint values. The refined interval between $E_7$ and
+$E_8$ lies between $7H$ and $8H$. Its peak exceeds the old
+record by at least
+\[
+\frac{6104}{69360}
+-\frac{1-(-1/2)^k}{3}\frac{3366}{69360}
+\ \ge\ \frac{4421}{69360}
+\]
+by \eqref{eq:refined-peak} and $1-(-1/2)^k\le3/2$.
+The binary increase $B_{k+3}-B_{k+2}=(1-(-1/2)^{k+2})/18$
+is at most $1/16<4421/69360$.
+
+A single averaged Haar level can also exceed $1/18$.
+Take the following prefix, with all entries divided by $5040$:
+\[
+(0,2240,3640,1120,3010,4522,1582,502,3967,2567,803,3323,1853).
+\]
+Its first two points are the seed $(0,4/9)$. To check the insertions
+in either example, use the stationary congruence from the proof of
+Proposition~\ref{prop:binary-alignment} at each length $n$. Evaluate
+$\sum_{i\le n}(r_i^2-r_i+1/6)$ with
+$r_i=\{t-x_i\}$ at the $n$ candidates
+$t=(\sum_{i\le n}x_i+n/2+k)/n\bmod1$, $0\le k<n$.
+Every minimum lies among these candidates by Proposition~\ref{prop:sep}.
+The following values are the minima in increasing order of $n$,
+each attained at the specified next point:
+\[
+\begin{array}{c|l}
+\text{seed} & \text{successive potential minima}\\ \hline
+(0,7/17) &
+-\tfrac{71}{867},\ -\tfrac{89}{1156},\ -\tfrac{847}{13872},\
+-\tfrac{6547}{69360},\ -\tfrac{5629}{69360},\ -\tfrac{1219}{23120}\\[2pt]
+(0,4/9) &
+\tfrac{-1}{90720}(6160,8680,4270,7294,9058,6466,7429,9085,5773,5989,6007)
+\end{array}
+\]
+For the second prefix, the averaged level of mesh $1/4$ is
+$\frac12\int_0^1(T_{1/4}-13/4)^2$ by Section~\ref{sec:detail}.
+For this integral take the ordered breakpoints $b_i/5040$ of the
+tents, including $0$ and $1$. The $b_i$ come from shifting the
+listed numerators by $0$ or $\pm1260$ modulo $5040$.
+Write $v_i=1260(T_{1/4}(b_i/5040)-13/4)$.
+The profile is linear between breakpoints, so the integral with
+its factor $1/2$ is
+\[
+\frac{\sum_i (b_{i+1}-b_i)(v_i^2+v_iv_{i+1}+v_{i+1}^2)}
+     {6\cdot5040\cdot1260^2}
+=\frac{2754787410}{48009024000}
+=\frac{30608749}{533433600}>\frac1{18}.
+\]
+
+\medskip
+\emph{A condition on the ancestors of a record.}
+I use the dyadic ancestors of a record time. Write $F(n)=E_n$ and define
+the binary refinement $RF$ by
+\[
+(RF)(2r)=F(r),\qquad
+(RF)(2r+1)=\frac{F(r)+F(r+1)}2+\frac1{12}.
+\]
+For real numbers $a,b$, define the score
+\[
+S(a,b)=\max\left(\frac{2a+b}3,\frac{a+2b}3,a-\frac1{18},b-\frac1{18}\right).
+\]
+At index $n$ let $A_n=(F(n),F(n+1))$ be the actual pair,
+$I_n=((RF)(n),(RF)(n+1))$ the refined pair, and $\sigma(n)=S(A_n)$ the
+actual score. Here $S$ applied to a pair means $S$ applied to its two entries.
+Let $\ell_n$ be the first affine function in the displayed maximum that
+attains $S(A_n)$.
+
+Both possible refined pairs have score at most the parent score plus
+$1/18$. To see this, let $a,b$ be the parent values, $u=|a-b|$, and
+$m_* = \max(a,b)$. The score formula reads
+$S(a,b)=m_*-\min(u,1/6)/3$. Both child pairs contain the new value
+$c=(a+b)/2+1/12=m_*+1/12-u/2$. Since $S$ is symmetric and increasing
+in each entry, the larger child score is $S(m_*,c)$.
+If $u\le1/6$, then $0\le c-m_*\le1/12$, so
+\[
+S(m_*,c)=m_*+\tfrac23(c-m_*)=m_*-u/3+1/18.
+\]
+If $u>1/6$, then $c<m_*$, so $S(m_*,c)\le m_*=S(a,b)+1/18$.
+
+At index $n$ the parent is at $\lfloor n/2\rfloor$. Define the unused
+allowance $L_n\ge0$ and the signed defect $D(n)$ by
+\[
+\begin{aligned}
+L_n&=\sigma(\lfloor n/2\rfloor)+1/18-S(I_n),\\
+D(n)&=\ell_n(A_n)-\ell_n(I_n)-L_n .
+\end{aligned}
+\]
+Because $\ell_n(A_n)=\sigma(n)$ and $\ell_n(I_n)\le S(I_n)$, these
+definitions give
+\[
+\sigma(n)\le\sigma(\lfloor n/2\rfloor)+\frac1{18}+D(n).
+\]
+For each $k$ choose a time $r_k$ that maximises $F$ on $1\le n\le2^k$.
+The open condition is whether the times can be chosen so that
+\begin{equation}\label{eq:record-ancestry}
+\limsup_{k\to\infty}\frac1k
+\sum_{0\le j<\lfloor\log_2 r_k\rfloor}D\bigl(\lfloor r_k/2^j\rfloor\bigr)\le0.
+\end{equation}
+After $\lfloor\log_2 r_k\rfloor$ halvings the index is $1$. Iterating the
+score inequality and using $F(r_k)\le\sigma(r_k)+1/18$ bounds $F(r_k)$
+by $\sigma(1)+(k+1)/18$ plus the sum in \eqref{eq:record-ancestry}.
+For any $n\ge1$, the cutoff with $k=\lfloor\log_2 n\rfloor+1$
+contains $n$ and $F(n)\le F(r_k)$. Since $k/\log_2n\to1$, the
+condition gives the sharp upper coefficient.
+
+If the sums are bounded above by $C$ at all dyadic cutoffs,
+take $k=\lfloor\log_2 N\rfloor+1$ for $N\ge1$. Then the maximum
+through $N$ is at most $\sigma(1)+(k+1)/18+C$.
+Formula \eqref{eq:binary-record} gives
+$B_{k-1}\ge(k-1)/18+5/54$, so $(k+1)/18\le B_{k-1}+1/54$. Thus
+\[
+\max_{1\le n\le N}F(n)\le B_{\lfloor\log_2 N\rfloor}+\sigma(1)+1/54+C .
+\]
+
+Expanding the definitions gives the following expression for one summand.
+\[
+D(n)=\sigma(n)-\sigma(\lfloor n/2\rfloor)-\frac1{18}
+      +\bigl(S(I_n)-\ell_n(I_n)\bigr).
+\]
+The score differences telescope. The sum therefore equals the difference
+of the endpoint scores minus $1/18$ per level, plus the nonnegative
+losses $S(I_n)-\ell_n(I_n)$.
+
+The minimum potentials give scalar relations. Write
+$v_n=F(n+1)-F(n)$ and let $p_n$ be the minimum of the potential $P_n$. Then
+$v_n=1/6+2p_n$, $p_n\le0$, and $p_{n+1}\ge p_n-1/12$.
+The last inequality follows pointwise from $P_{n+1}=P_n+B_2(\cdot-x_{n+1})$
+and $B_2\ge-1/12$.
+To see the limit of these relations, take the abstract array
+$F(n)=\tfrac19\log_2(n+1)$. Its increments are between $0$ and $1/9$,
+so the values $p_n=(v_n-1/6)/2$ lie in $[-1/12,0]$ and satisfy all
+three relations. The array increases, so $r_k=2^k$.
+At each even index on that ancestry, both the actual pair and the
+refined pair increase by at most $1/6$. For the refined pair, the
+increase is half the parent increment plus $1/12$, at most $5/36$.
+Thus the affine function $(a+2b)/3$ attains both scores and every loss
+is zero. Since $\sigma(2^k)\ge F(2^k)-1/18\ge k/9-1/18$, the sum is
+at least $k/18-\sigma(1)-1/18$. Thus the scalar relations allow linear
+growth of the sum in \eqref{eq:record-ancestry}.
+The conditional bounds and this example are formalised in
+Appendix~\ref{app:lean}.

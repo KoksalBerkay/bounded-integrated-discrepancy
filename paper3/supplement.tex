@@ -1,0 +1,1074 @@
+\documentclass[11pt]{amsart}
+\usepackage{xr-hyper}
+\input{preamble}
+\externaldocument[article:]{main}[main.pdf]
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\title[Bernoulli energy on the circle (supplement)]{Supplement to Logarithmic growth of Bernoulli energy for greedy sequences on the circle}
+\author{K\"oksal Berkay Denkta\c{s}}
+\address{Politecnico di Torino, Italy}
+\urladdr{https://orcid.org/0009-0008-9261-1007}
+\date{}
+\subjclass[2020]{11K38 (primary); 31C20, 11K06}
+\keywords{discrepancy, greedy energy minimisation, Bernoulli polynomial, van der Corput sequence}
+
+\begin{document}
+\maketitle
+
+The article proves logarithmic energy growth for the Bernoulli kernel
+from any initial list. Section~\ref{sec:one} gives the exact coefficient
+$1/18$ in base two for a one-point start. The same upper bound for
+arbitrary starts is open. Sections~\ref{sec:detail} and~\ref{sec:matched}
+give conditions on the energy at individual scales that would prove it.
+Sections~\ref{sec:torus} and~\ref{app:torus} give the two-dimensional
+bounds and explain how the one-dimensional chord comparison enters
+their proofs. The numerical evidence is in
+Section~\ref{sec:circle-question}. References with an S prefix point
+to statements in this supplement.
+
+\section{Binary starts and the circle constant}\label{sec:one}
+
+From one starting point the following recurrence gives the energy for
+every choice of minimisers.
+
+\begin{theorem}\label{thm:one}
+Let $x_1,x_2,\dots$ be a greedy sequence for $B_2$ started from a single arbitrary point, with any
+choice among tied minimisers. Then $E_n=e(n)$, where $e(0)=0$, $e(1)=\frac16$ and
+\[
+e(2r)=e(r),\qquad e(2r+1)=\frac{e(r)+e(r+1)}2+\frac1{12}\qquad(r\ge1).
+\]
+In particular $E_{2^j}=\frac16$ for all $j$, $E_n\le\frac1{18}\log_2n+\frac29$ for $n\ge1$, and
+\[
+\limsup_{n\to\infty}\frac{E_n}{\log n}=\frac1{18\log2},\qquad\liminf_{n\to\infty}\frac{E_n}{\log n}=0 .
+\]
+\end{theorem}
+
+For the classical van der Corput sequence, Chaix and Faure
+\cite[Theorems~4.2 and 4.13]{CF} gave an exact formula for the squared
+diaphony $F^2=2\pi^2 E_n$ and found
+$\limsup F^2/\log n=\pi^2/(9\log 2)$. The recurrence above gives the same
+energy at every prefix length for all greedy tie rules. For arbitrary
+initial lists, the exact limit superior is open.
+
+Write $e(n)$ for the common $B_2$-energy of all one-start prefixes of length $n$.
+Pausinger \cite{Pau} described the binary structure of these sequences in terms of the
+van der Corput sequence. To compute $e(n)$ I use the duplication formula
+\begin{equation}\label{eq:dup}
+B_2(t)+B_2\bigl(t+\tfrac12\bigr)=\tfrac12B_2(2t),
+\end{equation}
+In the Fourier series, the half shift cancels the odd modes and
+doubles the even ones. At an even mode $k=2\ell$, the resulting
+coefficient is $2/(2\pi^2(2\ell)^2)=1/(4\pi^2\ell^2)$, the
+coefficient on the right.
+
+\begin{proof}[Proof of the formula $E_n=e(n)$ in Theorem~\ref{thm:one}]
+An arbitrary first point is a greedy step from the empty list. I show that after $2r$ steps the
+points form $r$ antipodal pairs $\{y_i,y_i+\frac12\}$ and that their doubled points $z_i=2y_i$,
+in the order of the pairs, form a greedy prefix of length $r$. For $r=0$ both lists are empty.
+For the induction step write $\widetilde P_r$ for the potential of
+$z_1,\dots,z_r$. By \eqref{eq:dup},
+\[
+P_{2r}(t)=\sum_{i\le r}\Bigl(B_2(t-y_i)+B_2\bigl(t-y_i-\tfrac12\bigr)\Bigr)=\tfrac12\widetilde P_r(2t).
+\]
+Thus if $a=x_{2r+1}$ minimises $P_{2r}$, then $z_{r+1}=2a$ minimises $\widetilde P_r$.
+This makes the doubled point a greedy step for the doubled list. After this step
+the potential is $P_{2r}(t)+B_2(t-a)$. The first term is invariant under $t\mapsto t+\frac12$, so
+it is minimal at $a+\frac12$ as well as at $a$. The second term is minimal only at $t=a+\frac12$,
+because $B_2$ attains its minimum $-\frac1{12}$ only at $\frac12$. So $x_{2r+2}=a+\frac12$, and the
+claim holds after $2r+2$ steps.
+
+Both members of the $i$-th pair have potential $\frac12\widetilde P_r(z_i)$.
+Summing over both members of each pair gives $E_{2r}=\widetilde E_r$, the energy of the doubled
+points. Adding a point $x$ increases the energy by
+$\frac16+2P(x)$, where $P$ is the potential before the step. So
+\[
+E_{2r+1}=\widetilde E_r+\tfrac16+\widetilde P_r(z_{r+1}),\qquad
+\widetilde E_{r+1}=\widetilde E_r+\tfrac16+2\widetilde P_r(z_{r+1}),
+\]
+and eliminating $\widetilde P_r(z_{r+1})$ gives
+$E_{2r+1}=\frac12(\widetilde E_r+\widetilde E_{r+1})+\frac1{12}$. Since the doubled sequence is
+again a greedy sequence from one point, induction on $n$ gives $E_n=e(n)$.
+\end{proof}
+
+\begin{proof}[Proof of the asymptotic statements]
+The value at powers of two follows from $e(2r)=e(r)$ and $e(1)=\frac16$. For the growth, let
+$\delta(n)=e(n+1)-e(n)$. The recursion, which also holds at $n=0$ by the two initial values, gives
+\[
+\delta(2n)=\tfrac12\delta(n)+\tfrac1{12},\qquad\delta(2n+1)=\tfrac12\delta(n)-\tfrac1{12},
+\]
+so by induction $|\delta(n)|\le\frac16$, and $\delta(2n)\ge0\ge\delta(2n+1)$. Think of $n$ and $n+1$ as the endpoints of a unit interval and of $2n,2n+1,2n+2$ as the
+endpoints of its two halves. I use the interval score
+\[
+s(n)=\frac{e(n)+e(n+1)}2+\frac{|\delta(n)|}6.
+\]
+The absolute increment term makes the score increase by at most $1/18$ under either binary
+refinement. Indeed, the signs of the two new increments give
+\[
+s(2n)=e(n)+\frac{\delta(n)}3+\frac1{18},\qquad
+s(2n+1)=e(n)+\frac{2\delta(n)}3+\frac1{18}.
+\]
+Subtracting $s(n)$ shows that the even step gains exactly $1/18$ when $\delta(n)\le0$, and the
+odd step gains exactly $1/18$ when $\delta(n)\ge0$. Since $s(0)=\frac19$ and
+$e(n)\le s(n)+\frac1{18}$, the binary expansion gives
+$e(n)\le\frac1{18}(\lfloor\log_2n\rfloor+1)+\frac16$.
+
+For $n_J=\lfloor2^J/3\rfloor$, the binary digits alternate, starting with $1$ for $J\ge2$,
+since $1/3=0.010101\ldots$ in base two.
+The first odd step is an equality because $\delta(0)=1/6$. An odd step leaves a nonpositive
+increment, so the next even step is an equality. An even step leaves a nonnegative increment,
+so the next odd step is an equality. There are $J-1$ steps, so
+$e(n_J)\ge s(n_J)-1/9=(J-1)/18$. This gives the lower bound on the limit superior.
+Powers of two give the limit inferior.
+\end{proof}
+
+\subsection{Energy by scales}\label{sec:scales}
+
+The constant $1/18$ has a direct explanation: the energy splits into contributions
+of the dyadic scales, and for one starting point each contribution is at most $1/18$.
+For a list $x_1,\dots,x_n$ write $S_k=\sum_i e^{2\pi ikx_i}$ and, for $s>0$,
+\[
+h_n(s)=\sum_{k\ge1}s^2\operatorname{sinc}^4(\pi ks)\,|S_k|^2,\qquad
+\operatorname{sinc}u=\frac{\sin u}{u}.
+\]
+There is an equivalent formula in physical space. Let $T_s$ be the sum of
+the periodized tents $(1-|t-x_i|/s)_+$ of half-width $s$ centred at the points.
+On the real line, the tent at zero is $s^{-1}$ times the convolution of two
+indicators of $[-s/2,s/2]$. Each indicator has Fourier integral
+$s\operatorname{sinc}(\pi ks)$ at frequency $k$. The periodized tent therefore
+has Fourier coefficient $s\operatorname{sinc}^2(\pi ks)$.
+Thus $T_s$ has mean $ns$, and Parseval's identity gives
+$h_n(s)=\frac12\int_0^1(T_s-ns)^2$.
+
+\begin{proposition}\label{prop:scales}
+For every finite list,
+\[
+E_n=\sum_{j\ge0}h_n\bigl(2^{-j-1}\bigr).
+\]
+Adding a point $x$ changes each scale energy by
+$\sum_{k\ge1}s^2\operatorname{sinc}^4(\pi ks)\bigl(1+2\sum_i\cos 2\pi k(x-x_i)\bigr)$.
+\end{proposition}
+
+\begin{proof}
+The Fourier series $B_2(t)=\sum_{k\ne0}e^{2\pi ikt}/(2\pi^2k^2)$ gives
+$E_n=\sum_{k\ge1}|S_k|^2/(\pi^2k^2)$. It remains to show
+$\sum_{j\ge0}s_j^2\operatorname{sinc}^4(\pi ks_j)=1/(\pi^2k^2)$ for $s_j=2^{-j-1}$.
+The double-angle formula gives $4\sin^4y=4\sin^2y-\sin^2(2y)$.
+With $x=\pi k$, its rescaled form telescopes:
+\[
+\sum_{i=1}^{L}4^i\sin^4\bigl(x2^{-i}\bigr)=4^L\sin^2\bigl(x2^{-L}\bigr)-\sin^2x .
+\]
+The last term vanishes and the right side tends to $\pi^2k^2$. Dividing by
+$\pi^4k^4$ gives the desired sum, since the $i$-th term on the left becomes
+$(2^{-i})^2\operatorname{sinc}^4(\pi k2^{-i})$. The sum over $k$ and scales
+can be interchanged by nonnegativity. For the increment, the cross term
+in $|S_k+e^{2\pi ikx}|^2$ is $2\operatorname{Re}(e^{2\pi ikx}\overline S_k)$,
+the stated cosine sum.
+\end{proof}
+
+For one starting point the scale energies are explicit. Write $\|t\|$ for the distance
+from $t$ to the nearest integer and put $g(t)=t/3-t^2/2$, so that $g\le g(1/3)=1/18$.
+
+\begin{proposition}\label{prop:one-scales}
+For a greedy sequence started from one point, with any choice among tied minimisers,
+\[
+h_n\bigl(2^{-j-1}\bigr)=g\bigl(\|n2^{-j-1}\|\bigr)\quad\text{for every }j\ge0,\qquad
+e(n)=\sum_{j\ge0}g\bigl(\|n2^{-j-1}\|\bigr).
+\]
+In particular every scale contributes at most $1/18$, and $e(n)\le j/18+1/3$ whenever $n\le2^j$.
+\end{proposition}
+
+\begin{proof}
+Fix $M=2^{j+1}$ and $s=1/M$. Each block of $M$ points starting
+after a multiple of $M$ forms a translate of the grid of spacing $s$.
+Indeed, the antipodal pairing in the proof of Theorem~\ref{thm:one}
+maps this block to a block of $M/2$ in the doubled sequence. Induct
+starting from a single point. The first half of the full block is
+itself a block of $M/2$, so it occupies every other site of the grid.
+
+The tents centred on a whole grid add to $1$: between two neighboring
+sites their linear weights are complementary. Accordingly every
+completed block contributes zero to $T_s-ns$. Write $r$ for the
+remainder of $n$ modulo $M$. If $r\le M/2$, the $r$ sites in the
+unfinished block are separated by at least $2s$. If $r>M/2$,
+the $M-r$ missing sites are separated by at least $2s$. The centred
+profile of the unfinished block is then the negative of that of the
+missing sites.
+
+In either case there are $d=\min(r,M-r)$ tents with disjoint interiors.
+Their total mass is $ds$ and their squared integral is $2ds/3$,
+since $\int_{-s}^s(1-|u|/s)^2\,du=2s/3$. Subtracting the mean and
+dividing by two gives
+\[
+h_n(s)=\tfrac12(2ds/3-(ds)^2)=g(ds)=g(\|ns\|).
+\]
+Proposition~\ref{prop:scales} gives the series for $e(n)$. For the
+last bound, each of the first $j$ terms is at most $1/18$.
+For $i\ge j$ use $g(\|n2^{-i-1}\|)\le n2^{-i-1}/3$. Their sum is
+at most $n2^{-j}/3\le1/3$.
+\end{proof}
+
+\subsection{Detail energies}\label{sec:detail}
+
+The scale energy $h_n(s)$ integrates over all tent centers. At a dyadic
+width it equals the fixed-grid contribution in \eqref{article:eq:FJ}, in energy
+units, averaged over grid origins. I now measure how much the scale
+energy changes when the tent width is doubled.
+Fix a list of $n$ points and a half-width $s>0$.
+Let $T_s$ be the sum of the periodized tents of half-width $s$ centred at the
+$n$ points. Each tent has integral $s$ over the circle, so the centred profile is
+$F_s=T_s-ns$. A tent of half-width $2s$ is a sum of three tents of half-width $s$.
+The central tent has weight $1$ and the tents displaced by $\pm s$ have weight
+$\tfrac12$ each. For a periodic function $u$, define the average
+\[
+(\mathcal A_s u)(t)=\tfrac14u(t-s)+\tfrac12u(t)+\tfrac14u(t+s).
+\]
+The tent identity gives $T_{2s}=2\mathcal A_s T_s$. Since the weights in
+$\mathcal A_s$ sum to $1$, subtracting $2ns$ gives $F_{2s}=2\mathcal A_s F_s$.
+By Parseval's formula for $h_n$ in Section~\ref{sec:scales}, the averaged
+profile contributes $\frac12\int_0^1(\mathcal A_s F_s)^2=\frac14h_n(2s)$.
+I call the difference the \emph{detail energy} and write it as
+\[
+\Delta_n(s)=h_n(s)-\tfrac14h_n(2s)
+=\tfrac12\int_0^1\bigl(F_s^2-(\mathcal A_s F_s)^2\bigr).
+\]
+
+\begin{proposition}\label{prop:detail}
+For every finite list the following identities and inequalities hold.
+\begin{enumerate}
+\item $\Delta_n(s)\ge0$ for every $s>0$.
+\item $E_n=\frac43\Bigl(h_n(\tfrac12)+\sum_{j\ge0}\Delta_n\bigl(2^{-j-2}\bigr)\Bigr)$.
+\end{enumerate}
+For a greedy sequence from one starting point, let $p=\|n2^{-j-2}\|$ for $j\ge0$,
+where $\|\cdot\|$ denotes distance to the nearest integer. Then
+\[
+\Delta_n\bigl(2^{-j-2}\bigr)=
+\begin{cases}
+p/6 & \text{if } 0\le p\le\frac14,\\
+1/24 & \text{if } \frac14\le p\le\frac12 .
+\end{cases}
+\]
+In particular, $\Delta_n(2^{-j-2})\le\frac1{24}$.
+\end{proposition}
+
+\begin{proof}
+Convexity of the square gives $(\mathcal A_s F_s)^2\le\mathcal A_s(F_s^2)$
+pointwise. Translation preserves the integral over the circle, so
+$\int_0^1\mathcal A_s(F_s^2)=\int_0^1F_s^2$. This proves (1).
+
+For (2), write $s_j=2^{-j-1}$ and $h_j=h_n(s_j)$ for $j\ge0$. Then
+$\Delta_n(s_{j+1})=h_{j+1}-\frac14h_j$. By (1), each detail term lies between
+$0$ and $h_{j+1}$. Proposition~\ref{prop:scales} gives $\sum_{j\ge0}h_j=E_n$,
+so the detail series converges. Summing the difference gives
+\[
+\sum_{j\ge0}\Delta_n(s_{j+1})
+=(E_n-h_0)-\tfrac14 E_n=\tfrac34 E_n-h_0.
+\]
+Solving for $E_n$ gives (2).
+
+For one starting point, Proposition~\ref{prop:one-scales} gives
+$h_{j+1}=g(p)$ and $h_j=g(q)$, where $g(t)=t/3-t^2/2$ and $q=\|n2^{-j-1}\|$.
+Doubling the finer phase gives $q=\min(2p,1-2p)$. If $p\le\tfrac14$, then
+\[
+g(p)-\tfrac14g(2p)
+=\tfrac p3-\tfrac{p^2}2-\tfrac p6+\tfrac{p^2}2=\tfrac p6.
+\]
+If $p\ge\tfrac14$, then
+\[
+\begin{aligned}
+g(p)-\tfrac14g(1-2p)
+ &=\tfrac p3-\tfrac{p^2}2-\tfrac{1-2p}{12}+\tfrac{(1-2p)^2}{8}\\
+ &=\bigl(\tfrac13+\tfrac16-\tfrac12\bigr)p
+   +\bigl(-\tfrac12+\tfrac12\bigr)p^2-\tfrac1{12}+\tfrac18
+ =\tfrac1{24}.
+\end{aligned}
+\]
+\end{proof}
+
+The summation identity explains the coefficient $1/18$ from a second angle.
+There are about $\log_2 n$ dyadic scales down to $1/n$. With one starting point,
+each contributes at most $1/24$ in detail energy, which the identity multiplies
+by $4/3$ to give $1/18$. For an arbitrary initial list, the proved upper
+bound on $\limsup E_n/\log_2 n$ is $2.438$
+(Corollary~\ref{cor:energy-decay}). Proving the conjectured bound $1/18$
+would require additional control of the scale energies. The next
+theorem shows that a $1/24$ bound on the detail energy would suffice
+even if it held only between two cutoffs.
+
+\begin{theorem}\label{thm:detail-criterion}
+Let $x_1,x_2,\dots$ be a greedy sequence for $B_2$ from a finite list, with any choice among
+tied minimisers. For $n\ge2$ set $L_n=\lfloor\log_2n\rfloor$ and
+$d_n=\lfloor\sqrt{L_n}\rfloor$. Suppose that for every $\varepsilon>0$ and all
+sufficiently large $n$,
+\begin{equation}\label{eq:detail-bound}
+\Delta_n\bigl(2^{-j-2}\bigr)\le\frac1{24}+\varepsilon
+\qquad\text{for every integer } \lfloor d_n/2\rfloor\le j\le L_n-d_n .
+\end{equation}
+Then $\limsup_{n\to\infty}E_n/\log_2n\le1/18$.
+\end{theorem}
+
+\begin{proof}
+Fix $\varepsilon>0$ and take $n$ large enough for \eqref{eq:detail-bound}.
+Write $h_j=h_n(2^{-j-1})$ and $a=\lfloor d_n/2\rfloor$.
+Starting at $h_a$, apply $h_{j+1}=\tfrac14 h_j+\Delta_n(2^{-j-2})$
+for $k$ steps, where $1\le k\le L_n-d_n-a+1$. This gives
+\[
+\begin{aligned}
+h_{a+k}
+ &=4^{-k}h_a+\sum_{i=0}^{k-1}4^{-i}\Delta_n\bigl(2^{-(a+k-i+1)}\bigr)\\
+ &\le 4^{-k}h_a+\tfrac43\bigl(\tfrac1{24}+\varepsilon\bigr).
+\end{aligned}
+\]
+All the indices in the sum satisfy \eqref{eq:detail-bound}, and the geometric
+weights sum to at most $4/3$. Theorem~\ref{thm:sharp} gives
+$h_a\le E_n=O(\log_2 n)$. For $d_n\le j\le L_n-d_n$, take $k=j-a\ge d_n/2$.
+Since $4^{-d_n/2}\log_2n\to0$, the bound
+$h_j\le\frac1{18}+\frac43\varepsilon+o(1)$ holds uniformly on this range.
+
+Two bounds control the scales outside this range. At $s=2^{-j-1}$,
+the second-difference calculation from Lemma~\ref{article:lem:count} gives
+\[
+T_s(t)-ns=\frac{Q(t+s)+Q(t-s)-2Q(t)}s.
+\]
+This is the change of cell slope at $t$ on a grid of mesh $s$.
+Corollary~\ref{article:cor:l2} holds for every origin. Integrating its sum over
+origins in $[0,s)$ gives $\int_0^1(T_s-ns)^2\le55B^2$. Hence
+$h_j=O(1)$ uniformly. For $ns\le1$, Lemma~\ref{article:lem:count} bounds the
+number of points in the support of the tent about $t$ by $2(2m+6)$,
+by splitting the support into two half-open arcs of length $s$.
+So $\int_0^1 T_s^2\le(4m+12)\int_0^1 T_s=(4m+12)ns$, giving
+$h_j=O(ns)$ on these fine scales.
+
+Outside the displayed range, there are at most $2d_n$ indices through $L_n$,
+which contribute $O(d_n)$. For $j>L_n$ the fine-scale bound gives a geometric
+tail of size $O(n2^{-L_n-1})=O(1)$. Thus the discarded terms contribute
+$o(\log_2 n)$. Summing the remaining at most $\log_2 n$ terms, dividing by
+$\log_2 n$, and letting $\varepsilon$ decrease to zero proves the bound.
+\end{proof}
+
+The same argument can group detail energies. Fix an integer $k\ge1$
+and suppose that for every $\varepsilon>0$ and all sufficiently
+large $n$,
+\[
+h_n(2^{-k}s)\le4^{-k}h_n(s)+\tfrac1{18}(1-4^{-k})+\varepsilon
+\]
+whenever $s=2^{-j-1}$ and the $k$ detail indices $j,\dots,j+k-1$
+lie in the range of \eqref{eq:detail-bound}. Iterating separately
+for the $k$ residue classes of $j$ makes the initial term vanish
+uniformly between $d_n$ and $L_n-d_n$. The accumulated error is at most
+$\varepsilon/(1-4^{-k})$ in each class. Summing as in the theorem
+and letting $\varepsilon$ tend to zero gives the same coefficient.
+
+\subsection{Scales covered by a recent binary block}\label{sec:matched}
+
+The upper bound in Theorem~\ref{thm:detail-criterion} can also be
+tested just on scales where the recent insertions lack a binary match.
+For a power of two $H$, take the most recent $r=n\bmod H$ insertions
+and the block of $H$ insertions immediately before them. Both blocks
+must lie after the initial list. Call this a match if each block
+agrees, point by point in insertion order, with a one-start greedy
+prefix to within circular distance $\delta/H$ for some
+$0\le\delta<1/4$. The two reference prefixes may start at different
+points. Use the largest matching $H$, if one exists.
+
+\begin{proposition}[Criteria with a recent binary match]\label{prop:match-criterion}
+Use $d_n,L_n$ as in Theorem~\ref{thm:detail-criterion}.
+Pair the scale indices from $d_n$ up to, but excluding, $L_n-d_n$,
+starting with $(d_n,d_n+1)$. Discard any unpaired index at the end.
+A pair is \emph{covered} if its finer width is at least $1/H$.
+In the absence of a match there are no covered pairs. Writing
+$h_j=h_n(2^{-j-1})$, either of the following suffices for
+$\limsup E_n/\log_2 n\le1/18$.
+
+\begin{enumerate}
+\item For some fixed integer $R\ge0$, for every $\varepsilon>0$
+and all sufficiently large $n$,
+the sum $h_j+h_{j+1}$ is at most $1/9+\varepsilon$ on every
+uncovered pair after the first $R$ uncovered pairs.
+\item For some fixed integer $R\ge0$, for every $\varepsilon>0$
+and all sufficiently large $n$,
+$h_{j+1}-h_j/4\le1/24+\varepsilon$ for detail indices $j$
+starting at the first uncovered scale index plus $R$ and ending
+at $L_n-d_n$. If every pair is covered,
+there is no condition.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The covered pairs may be numerous, so a uniform $O(1)$ bound per pair
+is insufficient. The following comparison bounds their total.
+For a list potential $P$ and a width $h>0$, define
+\[
+\mathcal B(P,h)=\frac12\int_0^1
+\left(\frac{P(t+h)-P(t)}h\right)^2 dt .
+\]
+Write $D_h(t)=(P(t+h)-P(t))/h$. The quotient for width $2h$ is
+$(D_h(t)+D_h(t+h))/2$. The squared-mean identity and periodicity give
+\[
+\mathcal B(P,h)-\mathcal B(P,2h)
+=\tfrac18\int_0^1(D_h(t+h)-D_h(t))^2\,dt .
+\]
+For $P=P_n$, the difference in the integrand is
+$-2(T_h(t+h)-nh)$, by the second-difference calculation in
+Theorem~\ref{thm:detail-criterion}. Here $T_h$ is the sum of the
+unit-height tents from Section~\ref{sec:scales}. Thus the right side
+is $h_n(h)$ for dyadic $h\le1/2$.
+Since $\mathcal B(P_n,1)=0$,
+\begin{equation}\label{eq:box-scale}
+\mathcal B(P_n,2^{-b})=\sum_{j=0}^{b-1}h_j .
+\end{equation}
+
+For example, take $n=2^{16}+3$ and suppose the largest matching block
+has length $H=256$. There are three insertions after this block.
+Here $L_n=16$ and $d_n=4$, so the pairs and their finer widths are
+\[
+\begin{array}{c|cccc}
+\text{scale indices}&(4,5)&(6,7)&(8,9)&(10,11)\\
+\text{finer width}&2^{-6}&2^{-8}&2^{-10}&2^{-12}.
+\end{array}
+\]
+Only the first two pairs are covered. Their total is
+$\mathcal B(P_n,2^{-8})-\mathcal B(P_n,2^{-4})$ by \eqref{eq:box-scale}.
+The reference block is a full grid of spacing $2^{-8}$. Its potential
+has period $2^{-8}$, so its difference quotient vanishes at both widths
+in this comparison. The argument below bounds the errors from the
+earlier points and from replacing the two recent lists by their
+reference prefixes.
+
+At every dyadic width $h=2^{-b}\ge1/H$, a match gives
+\begin{equation}\label{eq:match-bound}
+\sqrt{\mathcal B(P_n,h)}\le\sqrt{b/18}+C_m
+\end{equation}
+with a constant $C_m$ depending only on the initial length.
+To prove this, write the list as the old prefix $A$, the matched
+block $G$ of length $H$, and the final fragment $T$. Let $G_0,T_0$
+be their respective reference prefixes. Each reference list lies
+on a translate of the grid of spacing $1/H$ by
+Proposition~\ref{prop:one-scales}. Moving its points by at most
+$\delta/H$ changes the sum of their sawtooth slopes at a fixed
+location by at most $\delta+1$. The linear changes sum in magnitude
+to at most $\delta$, and at most one point can cross the location
+because the reference sites are separated by $1/H$. By averaging
+the slope difference over $[t,t+h]$, the square root of the
+corresponding difference energy $\mathcal B$ is at most
+$\sqrt2(\delta+1)$ for each of the two blocks. The potential of
+$G_0$ has period $1/H$, so its quotient is zero. By
+\eqref{eq:box-scale} and Proposition~\ref{prop:one-scales},
+the quotient energy of $T_0$ is at most $b/18$.
+
+It remains to bound the quotient for $P_A$. The points of $G$
+have successive gaps of size at most $(1+2\delta)/H<3/(2H)$.
+At one of these points $u$, let $B$ consist of the points of $G$
+that were present just before $u$ was inserted. The ideal reference
+insertion has slope zero for its preceding reference points. Moving
+both the insertion and those points changes each difference by at
+most $2\delta/H$ without crossing a kink, since distinct reference
+sites are at least $1/H$ apart. Hence $|K_B(u)|\le2\delta<1/2$.
+For $v$ between $u$ and either neighboring site of $G$, no point
+of $B$ is strictly between $u$ and $v$. The increment of $P_B$
+is $-2K_B(u)(v-u)+|B|(v-u)^2$, at most
+$|v-u|+H|v-u|^2\le(5/2)|v-u|$. The greedy choice at $u$ gives
+$P_A(v)\ge P_A(u)-(5/2)|v-u|$.
+
+Interpolate $P_A$ linearly on the sites of $G$. Its interpolant has
+slopes bounded by $5/2$, by the last inequality applied from
+both endpoints of each gap. The same inequalities bound $P_A$
+from below by its interpolant minus $(5/2)$ times the gap length.
+Theorem~\ref{article:thm:chord}, applied to $-P_A$, bounds $P_A$ from above
+by its interpolant plus $(1+m/2)$ times the gap length.
+Thus $P_A$ differs uniformly from its interpolant by at most
+$C'_m/H$. At every $h\ge1/H$ the secant slope differs from that of
+the interpolant by at most $2C'_m$, so $\mathcal B(P_A,h)$ is
+uniformly bounded. The triangle inequality for the quotient norm
+now proves \eqref{eq:match-bound}.
+
+If there are $u>0$ covered pairs, apply \eqref{eq:match-bound} at
+$b=d_n+2u$. By \eqref{eq:box-scale} their total is bounded above
+by $(d_n+2u)/18+O_m(\sqrt{\log_2 n}+1)$, which is
+$u/9+o(\log n)$. For the first hypothesis, sum the bounds on the
+uncovered pairs and use the uniform bound for the fixed exceptions.
+For the second, iterate $h_{j+1}=h_j/4+\Delta_n(2^{-j-2})$
+from the first index beyond the offset. The starting $h_j$ is
+uniformly bounded, so after a further fixed number of indices
+depending on $\varepsilon$ its contribution is at most $\varepsilon$.
+All later uncovered pairs then have sum at most $1/9+O(\varepsilon)$.
+In either case the endpoint ranges discarded by the pairing
+contribute $o(\log n)$ by the proof of
+Theorem~\ref{thm:detail-criterion}. There are at most $L_n/2$
+pairs, so division by $\log_2 n$ gives the result.
+\end{proof}
+
+For one starting point the detail formula has a plateau at $\frac1{24}$ on
+half of the continuous phase cycle. There is also an exact repetition in space.
+By the antipodal pairing in the proof of Theorem~\ref{thm:one}, a prefix of
+length $2^ir$ consists of $2^i$ translated copies of a one-start prefix of
+length $r$, compressed by the factor $2^i$. The next identity gives the scale
+energy of such a repeated list.
+
+\begin{proposition}\label{prop:periodize}
+For a list $Y$ and an integer $M\ge1$, let $Y^{(M)}$ be the list of the $M|Y|$ points
+$(y+r)/M$ with $y\in Y$ and $r=0,\dots,M-1$, counting multiplicities.
+Write $h_Y$ and $E(Y)$ for the scale energy and the Bernoulli energy of the list $Y$.
+Then
+\[
+h_{Y^{(M)}}(s)=h_Y(Ms)\quad\text{for every }s>0,
+\qquad E\bigl(Y^{(M)}\bigr)=E(Y).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $S_k(Y)=\sum_{y\in Y}e^{2\pi iky}$ be the exponential sum of $Y$.
+At frequency $k$, the sum for the repeated list factors as
+\[
+S_k\bigl(Y^{(M)}\bigr)
+ =\biggl(\sum_{y\in Y}e^{2\pi iky/M}\biggr)
+  \biggl(\sum_{r=0}^{M-1}e^{2\pi ikr/M}\biggr).
+\]
+The second factor is a geometric sum. It equals $M$ if $M$ divides $k$
+and $0$ otherwise. Thus only frequencies $k=M\ell$ survive, with
+$S_{M\ell}(Y^{(M)})=M S_\ell(Y)$. For these frequencies the scale weight
+times $M^2$ is
+\[
+M^2s^2\operatorname{sinc}^4(\pi M\ell s)
+=(Ms)^2\operatorname{sinc}^4(\pi\ell Ms).
+\]
+This is the weight at frequency $\ell$ and scale $Ms$, so summing gives the
+scale identity. For the total energy, use the Fourier formula in the proof of
+Proposition~\ref{prop:scales}. The weight at frequency $M\ell$ times $M^2$
+is $M^2/(\pi^2(M\ell)^2)=1/(\pi^2\ell^2)$, which gives the energy identity.
+\end{proof}
+
+\subsection{The asymptotic constant}\label{sec:constant}
+
+The universal $1/18$ upper bound remains open. The next proposition
+characterizes binary-aligned starts by the full grids they can reach
+and shows that they retain the exact one-point energy at every prefix length.
+Call an initial list \emph{binary-aligned} if its points can be reordered on $\T$ to form a
+greedy prefix from one starting point. I include the empty prefix.
+
+\begin{proposition}[Binary alignment and its instability]\label{prop:binary-alignment}
+Fix $J\ge0$ with $2^J\ge m$. A greedy continuation from a list of $m$ points can reach a
+translate of the full grid of spacing $2^{-J}$ if and only if the list is binary-aligned.
+In that case every tie rule reaches such a grid at length $2^J$, and $E_n=e(n)$
+for every $n\ge m$.
+
+For $0<\epsilon\le1/2$, take the perturbed pair $(-\epsilon/2,\,1/2+\epsilon/2)$.
+Say that a prefix shadows the binary pair $(0,1/2)$ if replacing just the initial pair
+makes the same subsequent insertions a greedy prefix. For every tie rule, shadowing
+holds through all lengths $n\le1/(3\sqrt\epsilon)$ and fails by the first dyadic length
+$H>2/\epsilon$, which satisfies $H\le4/\epsilon$. If $0<\epsilon\le1/16$, some tie rule
+departs by length $2/\sqrt\epsilon+2$. Thus the earliest possible departure has order
+$\epsilon^{-1/2}$.
+\end{proposition}
+
+\begin{proof}
+\emph{Completion to a full grid.}
+Reorder a binary-aligned seed as a one-start prefix and append the
+actual insertions. The potential is unchanged by the reordering.
+Theorem~\ref{thm:one} gives its energy, and the block argument in
+Proposition~\ref{prop:one-scales} gives the full grid at length $2^J$.
+
+For the converse, consider consecutive greedy insertions $a=x_s$
+and $b=x_{s+1}$. At an insertion the right slope $K$ vanishes, as in
+Proposition~\ref{prop:sep}. Expanding the fractional parts in $K$ gives
+\[
+(s-1)a\equiv \frac{s-1}{2}+\sum_{i<s}x_i,\qquad
+sb\equiv \frac{s}{2}+\sum_{i<s}x_i+a\pmod1 .
+\]
+Subtracting gives $s(b-a)\equiv1/2\pmod1$.
+On a full grid of size $H=2^J$ the reverse congruence is
+$(H-s)(a-b)\equiv1/2\pmod1$, since $H(b-a)$ is an integer.
+
+In fact, any list of distinct points $y_1,\dots,y_\ell$ on this
+grid satisfying $j(y_{j+1}-y_j)\equiv1/2$ for $1\le j<\ell$ can be
+completed on the grid as a one-start greedy ordering. Prove this by
+induction on $J$, starting with the one-point grid. An odd $j$ is
+invertible modulo $H$, and $y_{j+1}-y_j=1/2$ is the unique solution
+on the grid. Thus consecutive pairs are antipodal. In the list of
+doubled representatives $z_i=2y_{2i-1}$, including any unpaired last
+point, the even-index congruence gives
+$i(z_{i+1}-z_i)\equiv1/2$. The representatives are distinct because
+the original list is distinct and each completed pair uses both
+lifts. Apply induction on the grid of size $H/2$ and lift the resulting
+ordering using the antipodal pairing rule from Theorem~\ref{thm:one}.
+At the start of each pair either lift of the doubled minimiser is
+allowed, so the lifting preserves the prescribed points.
+
+If the original continuation reaches the grid, read its post-seed
+suffix in reverse. It begins at index $1$ of the reverse list, so the
+reverse congruence extends it to a one-start greedy ordering on the
+grid. Reverse this full ordering once more. It still satisfies the
+congruences and is therefore greedy from empty. Its first $m$ points
+reorder the original seed. If the suffix is empty, the seed itself is
+the grid, which admits a one-start ordering by the pairing rule.
+
+\smallskip
+\emph{Shadowing of the perturbed pair.}
+Along a common history, the two potentials differ by the fixed function
+\[
+D(t)=B_2(t+\epsilon/2)+B_2(t-1/2-\epsilon/2)
+      -B_2(t)-B_2(t-1/2).
+\]
+The quadratic terms cancel. On $[0,1/2]$ the function is constant,
+on $(1/2,1/2+\epsilon/2)$ it has slope $2$, and on
+$[1/2+\epsilon/2,1-\epsilon/2]$ it is again constant. It falls at slope
+$-2$ from $1-\epsilon/2$ to $1$, so its oscillation is $\epsilon$.
+These slopes follow by adding the derivative jumps of the four terms.
+
+At prefix length $n$, the stationary congruence for a next point is
+$nt\equiv n/2+\sum_{i\le n}x_i\pmod1$. The two seeds have the same sum
+modulo one, so both minimisers lie on the same lattice of spacing $1/n$.
+Complete the binary prefix through a minimiser $y$ to a grid of size
+$H$, the least power of two with $H\ge n+1$. Each earlier point has
+forward distance $u_i$ from $y$ in $H^{-1}\mathbb Z$. At forward distance
+$r\in[0,1)$ from $y$, the binary potential has increased by
+$nr^2-2\sum_i(r-u_i)_+$. This follows by integrating the initial slope
+$0$, curvature $2n$, and slope jumps $-2$ at the points crossed.
+If the candidate is on the stationary lattice, $r\in n^{-1}\mathbb Z$,
+so this increase is an integer multiple of $1/(nH)$. A nonminimal
+candidate therefore costs at least $1/(nH)$. For $n\le1/(3\sqrt\epsilon)$,
+we have $nH\le2n(n+1)\le4n^2<1/\epsilon$. The perturbation can change
+the comparison by at most $\epsilon$, so any perturbed minimiser
+is also binary. This proves shadowing by induction through the
+stated range.
+
+For early departure, take the least dyadic $H\ge\epsilon^{-1/2}$.
+If the histories agree through length $H$, the shared configuration
+after replacing the seed is the grid containing $0$. The binary
+potential is $H^{-1}B_2(Ht)$ by the Fourier series of $B_2$. Its midpoint
+$a=1/(2H)$ also minimises $D$, so $a$ is an admissible common insertion.
+The next binary choice is uniquely $b=a+1/2$. Put $r=1/(H+1)$.
+The comparison point $b-r$ is on the lower plateau of $D$, and $b$
+is on the upper plateau since $\epsilon\le1/H$. Between them the only
+old kink is at $1/2$, at distance $1/(2H)$ to the left of $b$.
+Using curvature $2(H+1)$ and the jump $-2$, the binary cost of moving
+back from $b$ to $b-r$ is
+\[
+(H+1)r^2-2\bigl(r-\tfrac1{2H}\bigr)=\frac1{H(H+1)}<\epsilon.
+\]
+The decrease in $D$ is $\epsilon$, so $b$ cannot be the perturbed
+choice. The departure occurs by $H+2\le2/\sqrt\epsilon+2$.
+
+Finally, shadowing through a dyadic $H>2/\epsilon$ would require a
+shared insertion at $1/2+1/H$, a site of the binary grid distinct
+from the two initial points. This site lies in the ramp of $D$,
+where its derivative is $2$. The two derivatives at a shared
+insertion must both vanish, a contradiction.
+Appendix~\ref{app:lean} lists the alignment and perturbation results.
+\end{proof}
+
+For two starting points the alignment condition is precisely that they are antipodal.
+Exact binary shadowing can therefore last for a long time even when exact completion
+to a grid is impossible. I next use a spatial comparison that applies to every seed.
+
+\pagebreak[3]
+\begin{proposition}[Energy on fixed arcs]\label{prop:arc-energy}
+Partition $\T$ into half-open arcs $I_i=[a_i,a_i+L_i)$ of positive lengths.
+Let $Y_{i,n}$ be the list of points of the prefix in $I_i$, rescaled by $x\mapsto(x-a_i)/L_i$.
+Write $E(Y)$ for the Bernoulli energy of a list $Y$.
+Write $Q_n=-P_n/2$, $K_n=(Q_n)'_+$, $d_i=|Y_{i,n}|-nL_i$, and set
+\[
+X_i=Q_n(a_i+L_i)-Q_n(a_i),\qquad
+M_i=\frac{Q_n(a_i)+Q_n(a_i+L_i)}2-\int_0^1 Q_n(a_i+L_it)\,dt .
+\]
+For any configuration, the contribution of $I_i$ satisfies
+\begin{equation}\label{eq:arc-energy}
+2\int_{I_i}K_n^2=L_i E(Y_{i,n})+\frac{2X_i^2}{L_i}+4d_iM_i-\frac{L_i d_i^2}{6}.
+\end{equation}
+For a greedy continuation from a list of $m$ points this gives
+\begin{equation}\label{eq:arc-partition}
+E_n\le \sum_i L_i E(Y_{i,n})+26\Bigl(\frac{1+m/2}{2}\Bigr)^2\sum_i L_i^{-1}.
+\end{equation}
+For a binary-aligned seed, the absolute count error is at most one on every
+arc $(a,a+2^{-j}]$ with $j\ge1$, at every prefix length $n\ge m$.
+With the same endpoint convention, an arc of length $p\,2^{-j}<1$ has count error
+at most $p$ for integer $p\ge0$.
+\end{proposition}
+
+\begin{proof}
+On a single arc write $a,L,X,M,d$ for the corresponding quantities and $Y$ for its
+rescaled list. The global slope $G(t)=K_n(a+Lt)$ and the local slope $K_Y(t)$
+have the same jumps for $0<t<1$. Between jumps their difference has slope $d$.
+Its mean is $X/L$ because $K_Y$ has mean zero. Thus
+$G(t)=K_Y(t)+X/L+d(t-1/2)$ for $0\le t<1$.
+Integration by parts gives $\int_0^1(t-1/2)G(t)\,dt=M/L$:
+the boundary term is the mean of the two endpoint potentials divided by $L$,
+and the integral term is the negative mean of the potential on the arc
+divided by $L$. For $D=G-K_Y=X/L+d(t-1/2)$ this yields
+\[
+\int_0^1 DG=\frac{X^2}{L^2}+\frac{dM}{L},
+\qquad
+\int_0^1 D^2=\frac{X^2}{L^2}+\frac{d^2}{12}.
+\]
+Substituting in $G^2-K_Y^2=2DG-D^2$ and multiplying by $2L$
+gives \eqref{eq:arc-energy}.
+
+Completing the square gives $4dM-Ld^2/6\le24M^2/L$. Both $|X|$ and $|M|$ are bounded
+by the oscillation of $Q_n$, which is at most $(1+m/2)/2$ by
+Theorem~\ref{article:thm:pot}. Summing over the arcs proves \eqref{eq:arc-partition}.
+The error here is bounded in $n$ for any fixed partition, even if the count errors grow.
+
+Reorder an aligned seed as in Proposition~\ref{prop:binary-alignment}.
+For a binary prefix of length divisible by $2^j$, the antipodal quotient can be
+applied $j$ times. Its discrepancy is periodic with period $2^{-j}$, so
+\eqref{article:eq:arc} gives exactly $n2^{-j}$ points in each arc of that length.
+For intermediate lengths the count is between those at the two surrounding
+multiples of $2^j$. This gives the bound of one. Adding $p$ adjacent arcs
+gives the bound of $p$. Appendix~\ref{app:lean} lists the arc identities and bounds.
+\end{proof}
+
+The arc comparison uses the actual configurations produced by the global rule.
+Indeed, integrating $G-K_Y$ shows that when an insertion lands in $I_i$,
+its rescaled coordinate maximises
+\[
+Q_{Y_{i,n}}(t)+\frac{X_i}{L_i}t+\frac{d_i}{2}(t^2-t),\qquad 0\le t\le1 .
+\]
+The coefficient $X_i/L_i$ is bounded for a fixed arc. The coefficient $d_i$ changes
+by $1-L_i$ on an insertion into the arc and by $-L_i$ on an insertion outside it.
+A sharp logarithmic bound for these local sequences would give the same bound
+globally by \eqref{eq:arc-partition}.
+
+\section{Two dimensions}\label{sec:torus}
+
+On $\T^2$ write $x_k=(x_{k,1},x_{k,2})$ and put $b(t)=\frac13+B_2(t)$. The product kernel is
+\[
+K_2(z)=b(z_1)b(z_2)-\tfrac19 .
+\]
+In this section write $P_n=P_n^{K_2}$ for its potential and $E_n$ for its
+energy. To identify the discrepancy, average the square of the rectangle
+count minus its expected value over uniform origins and lengths in
+both coordinates. For two sites separated by $d\in[0,1]$ in one coordinate,
+the measure of origins of arcs of length $\ell$ containing both sites is
+$(\ell-d)_++(\ell-(1-d))_+$. Integrating over $\ell$ gives
+$((1-d)^2+d^2)/2=b(d)$. The analogous quantity for both coordinates
+is the product of the two $b$ factors. In centring the count, the constant
+subtracted per pair is the mean squared area, $(\int_0^1\ell^2\,d\ell)^2=1/9$.
+This gives $K_2$ and identifies $E_n$ with squared unnormalised periodic
+$L^2$ discrepancy for rectangles. Its greedy rule is the
+periodic-$L^2$ variant considered by Kritzinger
+\cite[Algorithm~1 and Theorem~1]{Kri}, who obtained the general bound
+$E_n=O(n)$.
+
+The energy also has a squared-norm representation. Write $r(t)=\frac12-\{t\}$ and
+$r_i^z=r(\cdot-z_i)$. In $L^2(\T)\oplus L^2(\T)\oplus L^2(\T^2)$ set
+\[
+\Phi(z)=\bigl(\sqrt{2/3}\,r_1^z,\ \sqrt{2/3}\,r_2^z,\ 2r_1^z\otimes r_2^z\bigr).
+\]
+The pair identity in Section~\ref{article:sec:Q} gives $K_2(z-w)=\langle\Phi(z),\Phi(w)\rangle$, so
+$E_n=\|\sum_{k\le n}\Phi(x_k)\|^2$.
+
+The kernel has mean zero. Thus $E_{n+1}-E_n=K_2(0)+2\min P_n=\frac5{36}+2\min P_n$ gives
+$E_n=O(n)$. To improve this bound, I separate the energy of a smoothed
+kernel from the error made by smoothing. The minimum property makes the
+error cost at most $h$ per insertion at width $h$. A convolution identity
+expresses the smoothed energy as a quadratic form of the potential.
+Just before a step that increases the energy, the minimum is shallow and
+this quadratic form is bounded by a constant times $h^{-6}$. Balancing
+the two estimates gives the first sublinear bound. The coordinate
+separation statement uses the slope jumps of the potential in one
+coordinate. Section~\ref{app:torus} uses that separation to improve the
+estimate for the smoothed energy.
+
+\begin{theorem}\label{thm:torus}
+Let $x_1,x_2,\dots$ be a greedy sequence for $K_2$ on $\T^2$ from an arbitrary list of $m$ points,
+with any choice among tied minimisers, and put $N=m^2+n-m$. Then for all $n\ge\max(m,1)$,
+\[
+E_n\le\max\Bigl(\frac5{36}m^2,\ \frac{281}{162}N^{6/7}+\frac5{36}\Bigr).
+\]
+Moreover each new point $x_{n+1}$ satisfies $\{x_{n+1,i}-x_{k,i}\}\ge\frac9{26n}$ and
+$\{x_{k,i}-x_{n+1,i}\}\ge\frac9{26n}$ for $i=1,2$ and all $k\le n$. In each coordinate the
+circular distance to every earlier coordinate is at least $\frac9{26n}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Energy bound.}
+Fix $0<h\le\frac12$. I split the energy using a local average $A_h$ that convolves with
+$\rho_h=\beta_h\otimes\beta_h$, where the convolutions are periodic and
+\[
+T_h(t)=\frac{(h-\operatorname{dist}(t,\mathbb Z))_+}{h^2},\qquad
+\beta_h=T_h*T_h .
+\]
+Each tent has mass one and mean circular displacement $h/3$. The factor $b$ is
+$1$-Lipschitz and takes values in $[1/4,1/2]$. Thus the change of the product under a translation
+is at most half the sum of the two circular displacements. Each coordinate of $\rho_h$ is a
+sum of two tent displacements, so
+$\|K_2-A_hK_2\|_\infty\le2h/3\le h$.
+
+For a kernel $H$ write $E_j[H]=\sum_{k,\ell\le j}H(x_k-x_\ell)$. At the greedy point
+$z=x_{j+1}$, the residual potential $P_j(z)-A_hP_j(z)$ is nonpositive. The increment of
+$E_j[K_2-A_hK_2]$ is therefore at most $(K_2-A_hK_2)(0)\le h$. The $m^2$ ordered pairs in
+the initial list contribute at most $m^2h$, so
+$E_j[K_2-A_hK_2]\le(m^2+j-m)h$.
+
+To bound the smoothed energy, set $L_h=\lambda_h\otimes\lambda_h$, where
+\[
+\lambda_h(t)=3-\tfrac12\beta_h''(t)
+=3-\frac{T_h(t+h)+T_h(t-h)-2T_h(t)}{2h^2}.
+\]
+The second equality follows by convolving the distributional second derivative of the tent
+with the tent itself. It gives $|\lambda_h|\le3+h^{-3}\le2h^{-3}$.
+To see why $\lambda_h$ recovers the smoothing kernel, move the two
+derivatives onto $b$ in the convolution. Then
+$\beta_h''*b=\beta_h*b''=2-2\beta_h$, since $b''=2-2\delta_0$
+and $\beta_h$ has mass one. The constant $3$ in $\lambda_h$ contributes
+$3\int b=1$, giving $\lambda_h*b=\beta_h$.
+Consequently $L_h*K_2=\rho_h-1$, $\int L_h=9$ and $\|L_h\|_\infty\le4h^{-6}$.
+
+Put $p_j=-\min P_j$ and $U=P_j+p_j$. This function is nonnegative and has integral $p_j$.
+The identity $L_h*K_2=\rho_h-1$ gives the smoothed energy by pairing against the potential:
+\[
+E_j[A_hK_2]=\int_{\T^2} P_j(L_h*P_j)
+           =\int_{\T^2}U(L_h*U)-9p_j^2\le4h^{-6}p_j^2.
+\]
+Here the first equality follows by expanding $P_j$ as a sum of translates of the even kernel
+$K_2$. The constant term $-1$ in $L_h*K_2$ vanishes against $K_2$, which has mean zero.
+In the double integral with $U$ in both factors, replace $L_h$ by
+$\|L_h\|_\infty$ and use $U\ge0$. Each factor integrates to $p_j$.
+
+Fix the horizon $n$ and take $h=\frac12N^{-1/7}$ for $N=m^2+n-m\ge1$. The initial energy is
+at most $5m^2/36$ since $K_2\le5/36$. A nonincreasing step inherits the bound for its
+predecessor. For an increasing step $j\to j+1$ with $j<n$, the pre-insertion prefix has
+$p_j<5/72$. The residual and smoothed bounds give
+\[
+E_j\le Nh+4h^{-6}(5/72)^2
+    =\bigl(\tfrac12+4\cdot2^6(5/72)^2\bigr)N^{6/7}
+    =\tfrac{281}{162}N^{6/7}.
+\]
+The step costs at most $5/36$. This proves the energy bound at the fixed horizon.
+
+\emph{Coordinate separation.}
+Vary coordinate $i$ and fix the other coordinate at that of the minimiser
+$z=x_{n+1}$. There the potential as a function of coordinate $i$ is a weighted Bernoulli
+potential plus a constant. Write $v_k=b(z_i-x_{k,i})$ and let $w_k$ be the corresponding
+factor in the fixed coordinate. Set $V=\sum_k v_k$, $W=\sum_k w_k$, and $A=\sum_kv_kw_k$.
+Averaging over both coordinates gives $A\le n/9$. Averaging over the other coordinate with
+coordinate $i$ fixed gives $A\le V/3$. Also
+$(v_k-1/4)(w_k-1/4)\ge0$, so $A\ge(V+W)/4-n/16$. Combining this
+with each of the upper bounds for $A$ gives
+$W\le\min(25n/36-V,n/4+V/3)$. The decreasing and increasing
+expressions agree at $V=n/3$, where their value is $13n/36$.
+Their minimum is therefore at most $13n/36$ for all $V$.
+
+For the weighted version of Proposition~\ref{prop:sep}, the negative half-potential has
+curvature $-W$ between kinks and a positive slope jump of weight $w_k$ at each old coordinate.
+Both slopes vanish at its maximum by the same one-sided argument. For the forward distance
+$r$ to coordinate $k$, the increment over the length $s=w_k/W$ is at least
+$-Ws^2/2+w_k(s-r)_+$. The increment is nonpositive, so $r\ge s/2=w_k/(2W)$. Reflection gives
+the reverse distance, and $w_k\ge1/4$ gives the bound $9/(26n)$.
+\end{proof}
+
+The coordinate separation can also be used in the energy estimate.
+Appendix~\ref{app:torus} uses dyadic chord comparisons to control the
+smoothed energy by a term of order $\sqrt{n\log(2n)}\,h^{-2}$.
+Balancing this with the residual $O_m(nh)$ gives
+\[
+E_n\le 3\cdot10^9(m^2+1)n^{5/6}(\log(2n))^{1/6}\qquad(n\ge\max(m,1)).
+\]
+The conjectured order is $(\log n)^2$.
+
+The shift by $\frac13$ in each factor of $K_2$ matters. The Fourier coefficients of the plain
+product $B_2(z_1)B_2(z_2)$ vanish on the coordinate axes, and its greedy sequences can stay
+on a line.
+
+\begin{proposition}\label{prop:line}
+For the kernel $B_2(z_1)B_2(z_2)$ and every $n\ge1$, there is a greedy prefix of length $n$
+from $(0,0)$ whose points all lie on the line with first coordinate zero.
+\end{proposition}
+
+\begin{proof}
+Take $x_{k+1}=(0,y(k))$, where binary digit reversal is defined by $y(0)=0$,
+$y(2r)=y(r)/2$ and $y(2r+1)=(1+y(r))/2$. Put $S_n(t)=\sum_{k<n}B_2(t-y(k))$.
+The even and odd indices pair under a half turn, so by \eqref{eq:dup}
+\[
+S_{2r}(t)=\tfrac12 S_r(2t),\qquad
+S_{2r+1}(t)=\tfrac12 S_r(2t)+B_2(t-y(r)/2).
+\]
+Starting from $W_0=0$, put $W_{2r}=W_r/2$ and $W_{2r+1}=1+W_r/2$.
+The recursions give $-W_n/12\le S_n\le W_n/6$ by induction using
+$-1/12\le B_2\le1/6$. The lower bound is attained at $y(n)$. For even $n$ this
+follows by doubling the argument. For odd $n$, the doubled argument is $y(r)+1$
+and the extra Bernoulli term takes its minimum at the half turn.
+The potential $B_2(z_1)S_n(z_2)$ is therefore at least $-W_n/72$, with equality at
+$(0,y(n))$.
+\end{proof}
+
+\clearpage
+\input{app_torus}
+
+\section{Evidence and open problems}\label{sec:circle-question}
+
+\subsection{The circle constant}
+For any initial list, Theorem~\ref{thm:sharp} and Corollary~\ref{cor:energy-decay}
+put the limit superior of $E_n/\log_2 n$ between $283/13440$ and $2.438$.
+The universal upper bound $1/18$ is open. Proposition~\ref{prop:binary-alignment}
+and Theorem~\ref{thm:one} give equality for binary-aligned starts. The conjecture
+that these are the only starts attaining equality is also open.
+The limit inferior for general starts is open.
+
+\paragraph{Numerical evidence.}
+At each step I minimised the quadratic on each gap in double precision.
+For a gap of length $g$ with endpoint potentials $A,B$, the polynomial
+at distance $u$ from the left endpoint is
+$(1-u/g)A+(u/g)B-nu(g-u)$. Its minimum on the gap is at
+$u=g/2-(B-A)/(2ng)$, clipped to $[0,g]$.
+The octave scans kept the first candidate in cyclic order unless a later
+candidate improved the potential by more than $10^{-15}$.
+
+For each octave $2^{k-1}<n\le2^k$ I computed the maximum and mean of $E_n$.
+The binary record formula \eqref{eq:binary-record} gives a limiting
+increment $1/18$ for the maxima. For the mean, each of the first $k-1$
+scales completes an integral number of phase cycles over the octave.
+The mean on a cycle tends to
+$2\int_0^{1/2}g(p)\,dp=1/24$ with summable error as the period doubles,
+by the Lipschitz bound on $g$. The finer scales contribute $O(1)$
+by Proposition~\ref{prop:one-scales}, giving an octave mean of
+$k/24+O(1)$.
+
+I scanned 212 two-point seeds $(0,\theta)$ and 100 sampled three-point
+seeds through $2^{16}$. The pair scan used rational $\theta=p/q<1/2$
+with $q<30$ and $\theta=i/200$ in the same range. The fits of the octave
+maxima over $k=10,\ldots,16$ mostly lay between $0.036$ and $0.047$.
+The octave means varied little across seeds. Two runs through $2^{20}$,
+from a pair and a five-point seed, gave a slope near $0.0363$ for the
+means over $k=16,\ldots,20$. The fit ranges and comparison runs are
+recorded in \path{notes/const_regimes.md} in the accompanying repository.
+
+In a separate scan I sampled one uniform seed on the $2^{-44}$ grid for
+each $m=2,\dots,20$. On $2^{16}<n\le2^{17}$ the observed values of
+$E_n/\log_2 n$ were between $0.036$ and $0.053$. The maximum arc count
+error divided by $\log n$ ranged from $0.38$ to $0.56$ across those
+prefixes. The scanner, tie convention, and short exact-arithmetic checks
+are documented in \path{notes/const_report.md}.
+
+\paragraph{What is missing.}
+Proposition~\ref{prop:match-criterion} reduces the upper bound to
+controlling uncovered pairs of scales beyond a fixed transition band.
+Proving the upper bound would still leave the equality classification.
+The estimate concerns the accumulated effect of many insertions.
+The following experiments track this accumulation at a fixed scale.
+
+\paragraph{Detail energy over a round.}
+At a dyadic scale $s$, a \emph{round} is $1/s$ consecutive insertions.
+The binary phase formula in Proposition~\ref{prop:detail} gives peak
+detail $1/24$ and round mean $1/32$ for $s\le1/4$. Indeed the phase
+samples over one round traverse the uniform grid of step $s$ and
+the breakpoints of the piecewise-linear detail function lie on this
+grid. Thus the sample mean equals the trapezoidal integral, which is
+$2(\int_0^{1/4}p/6\,dp+\int_{1/4}^{1/2}1/24\,dp)=1/32$.
+
+The round-mean scan in \path{experiments/q1b_m2/lya3_report.md}
+contains 82 nonreference paths, including sampled, lattice, rational,
+and nearly binary starts. The runs reached $2^{17}$.
+At widths from $2^{-6}$ to $2^{-10}$ and lengths with $ns\ge32$,
+the mean of the sampled round means for the random starts was about
+$0.027$. At widths $s\le2^{-7}$ the largest sampled round mean
+across the 82 paths was about $1/24-0.0055$. The separate
+pair scan in \path{experiments/q1b_m2/lya5_report.md} used 11
+nearly binary and lattice starts, 128 sampled times per octave
+plus selected times, and widths with $ns\ge64$. The largest
+observed pair excess over $1/9$ was about $-0.0046$ after a
+transition band of four pairs. Before discarding that band it
+was about $0.033$.
+
+The cell-state regressions in \path{experiments/q1b_m2/lya6_report.md}
+used seven nonaligned paths, from $n=8192$ to $65536$, with four
+spatial shifts and four staggered schedules for the starting times.
+For $s=1/128$ and $s=1/256$, regressing the change of $F_s$ over
+a round on its starting value $c$ gave slopes near $-1$.
+At a given cell center, if the newly inserted points supply total
+tent weight $W$, the change is $W-1$. The fitted relation is
+therefore consistent with receiving weight $1-c$ on average.
+The residual correlations between cell-center states four cells
+apart were about $-0.024$.
+
+For the energy, the relevant variables are the cell means of
+$F_s^2/2$. The separate test in
+\path{experiments/q1b_m2/spatial_mixing_checks.py} estimates these
+means on a grid. For the tested nonaligned pair and triple,
+correlations of these cell means at separations of two or more
+cells had magnitude at most $0.02$ at $s=1/128,1/256$.
+In the test in \path{experiments/q1b_m2/cross_scale_sync_checks.py},
+the time standard deviation of $h_n(s)$
+decreased from $0.0061$ to $0.0015$ over the five widths
+$s=2^{-5},\ldots,2^{-9}$. The corresponding binary value stayed
+near $0.015$. For $1/s$ independent cell means of common variance,
+the standard deviation of their average is $\sqrt{s}$ times
+that of one cell mean. The observed decay is consistent with
+this comparison.
+
+These observations suggest estimating how closely a round cancels
+the starting deviation, and controlling the size and spatial
+correlations of the deviation it leaves. Round averages alone
+leave open the simultaneous scale bounds at individual lengths
+required by Proposition~\ref{prop:match-criterion}.
+
+\paragraph{Other routes.}
+Appendix~\ref{app:routes} gives two further sufficient conditions. One
+couples the sequence to a binary path. The other uses the energies at
+successive dyadic ancestors of a record time.
+
+\subsection{Higher dimensions}
+Is $E_n=O((\log n)^2)$ for the kernel of Section~\ref{sec:torus} from every initial list?
+One possible route is to study mixed differences of the potential $P_n=P_n^{K_2}$.
+Let $A_{i,h}$ average the shifts by $\pm h$ in coordinate $i$. At widths $h,k$ the
+normalized mixed difference is $(I-A_{1,h})(I-A_{2,k})P_n/(hk)$. Does the sum of its
+squared $L^2$ norms over dyadic pairs $h,k\in\{2^{-1},\ldots,2^{-J}\}$ grow at most
+like $J^2$ for $J=\lceil\log_2 n\rceil$? The cyclic-gap estimate in
+Section~\ref{article:sec:rare} of the article is one-dimensional, so the mixed difference requires
+a separate argument. It also vanishes on Fourier modes supported on either
+coordinate axis. A proof along these lines would separately need to bound
+the two marginal energies in the norm representation of $K_2$.
+
+On $\T^2$ the singleton-start sequence leaves rational coordinates
+after the first eight points. The exact cell calculation in
+\path{notes/hd5_proofs.md} gives the ninth point for every tie choice.
+One representative, relative to the first point, is
+$(\frac1{16}+a,\frac3{16}-a)$, where $a$ is the root of
+$512a^3+142a-1=0$ in $(1/256,1/128)$.
+The other choices differ by symmetries and rational translations.
+The rational root theorem would require a rational root in this
+interval to be the reciprocal of a power of two, and there is none.
+Every prefix of length at least nine therefore contains two points
+whose difference is not a torsion point. Such a prefix cannot be
+a translate of a finite subgroup.
+
+The $n^{6/7}$ energy estimate uses the energy increment and the
+comparison of the potential with local averages at its minimum.
+Both have analogues for positive densities. Coordinate separation
+and the improved estimate in Appendix~\ref{app:torus} also use
+the kinks of the potential at the sites. The atomic structure may
+matter for the conjectured bound.
+
+The computation in \path{notes/hd6_report.md} certified the
+minimizers through length $4096$ for a singleton and two fixed
+five-point starts, one clustered and one dispersed. It then
+evaluated the energy using fixed-point coordinates with absolute
+error at most $4n^2/2^{50}$. Averaging $E_n/(\log n)^2$ over
+$2048\le n<4096$ gives $0.04526$, $0.05014$ and $0.04960$,
+respectively. The mean in each run increased over the preceding
+block.
+
+
+\input{app_kernels}
+
+\input{app_refine}
+\input{app_lean}
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{CF} H.~Chaix, H.~Faure, \emph{Discr\'epance et diaphonie en dimension un}, Acta Arith.
+63 (1993), 103--141. \href{https://doi.org/10.4064/aa-63-2-103-141}{doi:10.4064/aa-63-2-103-141}.
+\bibitem{Den2} K.~B.~Denkta\c{s}, \emph{Greedy $L^2$ sequences have logarithmic
+star discrepancy, with a Lean formalization} (2026), Zenodo,
+\href{https://doi.org/10.5281/zenodo.24556274}{doi:10.5281/zenodo.24556274}.
+\bibitem{Kri} R.~Kritzinger, \emph{Uniformly distributed sequences generated by
+a greedy minimization of the $L_2$ discrepancy}, Moscow J. Combin. Number
+Theory 11 (2022), 215--236.
+\href{https://doi.org/10.2140/moscow.2022.11.215}{doi:10.2140/moscow.2022.11.215}.
+\bibitem{Pau} F.~Pausinger, \emph{Greedy energy minimization can count in binary:
+point charges and the van der Corput sequence}, Ann. Mat. Pura Appl. 200 (2021),
+165--186. \href{https://doi.org/10.1007/s10231-020-00990-7}{doi:10.1007/s10231-020-00990-7}.
+\end{thebibliography}
+\end{document}
