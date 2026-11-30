@@ -52,17 +52,18 @@ For this kernel write $P_n=P_n^{B_2}$ and $E_n=E_n(B_2)$.
 
 \begin{theorem}[Bernoulli kernel]\label{thm:bernoulli}
 Let $x_1,x_2,\dots$ be greedy for $B_2$ from any finite initial list of $m$
-points, with any choice among tied minimisers. If $n\ge\max(m,2)$ and
-$J=\lceil\log_2 n\rceil$, then
+points, with any choice among tied minimisers. Then for all $n\ge2$,
+\begin{gather*}
+E_n=O\bigl((m+1)^2\log n\bigr),\qquad
+\|P_n\|_\infty\le 1+\frac m2,\\
+\sup_I\,\bigl|\#\{k\le n:x_k\in I\}-n|I|\bigr|=O\bigl((m+1)\log n\bigr),
+\end{gather*}
+where $I$ runs over the arcs of $\T$, $|I|$ is the length of $I$, and the implied constants are
+absolute. More precisely, let $n\ge\max(m,2)$ and $J=\lceil\log_2 n\rceil$. Then
 \begin{equation}\label{eq:mainB2}
-E_n\le110J\Bigl(3+\frac{9m}8\Bigr)^2+4(2m+7)^2.
+E_n\le110J\Bigl(3+\frac{9m}8\Bigr)^2+4(2m+7)^2,
 \end{equation}
-For all $n\ge m$,
-\[
-\|P_n\|_\infty\le 1+\frac m2 .
-\]
-For $n\ge\max(m,2)$ and every half-open arc
-$I=(\alpha,\alpha+\ell]\bmod1$ with $0\le\ell<1$,
+and every half-open arc $I=(\alpha,\alpha+\ell]\bmod1$ with $0\le\ell<1$ satisfies
 \[
 \bigl|\#\{k\le n:x_k\in I\}-n\ell\bigr|
  \le (18+7m)J+4m+14 .
@@ -168,9 +169,9 @@ $\sigma$ and $p$ is an even function with $\sum_{k\ge1}k^3|\widehat p(k)|<\infty
 trigonometric polynomial. Then for every greedy sequence for $f$ from an
 arbitrary list of $m$ points, with any choice among tied minimisers,
 \[
-E_n(f)\le A+B\log_2n\qquad\text{and}\qquad\|P_n^f\|_\infty\le\sqrt{f(0)\,(A+B\log_2n)}
+E_n(f)\le A_0+A_1\log_2n\qquad\text{and}\qquad\|P_n^f\|_\infty\le\sqrt{f(0)\,(A_0+A_1\log_2n)}
 \]
-for $n\ge2$, where $A$ and $B$ depend only on $a,b,\sigma,m$ and $p$.
+for $n\ge2$, where $A_0$ and $A_1$ depend only on $a,b,\sigma,m$ and $p$.
 \end{theorem}
 
 For example, $f=B_2+2\lambda\cos(2\pi x)$ with $\lambda\ge0$ has this form with $F=B_2$. For
@@ -189,7 +190,7 @@ starting point. The next corollary allows an arbitrary initial list.
 \begin{corollary}\label{cor:chordal}
 Let $f(x)=\frac4\pi-|2\sin\pi x|$, the chordal kernel normalised to mean zero. Then
 $f(x)=\sum_{k\ge1}\frac{8}{\pi(4k^2-1)}\cos(2\pi kx)$, and every greedy sequence for $f$ from an
-arbitrary list of $m$ points satisfies $E_n(f)\le A+B\log_2n$ with $A,B$ depending only on $m$.
+arbitrary list of $m$ points satisfies $E_n(f)\le A_0+A_1\log_2n$ with $A_0,A_1$ depending only on $m$.
 \end{corollary}
 
 \begin{proof}
@@ -387,7 +388,7 @@ The bound follows from $\sqrt{(t-s)(s+1-t)}\le\frac12$. If $f$ has mean zero, th
 mean zero, so its absolute value is at most its oscillation.
 \end{proof}
 
-\begin{example}
+\begin{example}\label{ex:chordal}
 For $f(x)=-|2\sin\pi x|$ the greedy rule maximises the sum of Euclidean distances
 $\sum_k|z-z_k|$ from the points $z_k=e^{2\pi ix_k}$ on the unit circle, a problem studied in
 \cite{LGM1,BKMS}. Theorem~\ref{thm:pot} says that, whatever the $m$ initial points, this sum varies
@@ -481,14 +482,14 @@ $-\lambda$.
 \end{lemma}
 
 \begin{proof}
-Let $s_1<s_2<\dots<s_k$ be the grid indices in $[0,N)$ with $t_{N,x}<-\lambda$, assume $k\ge1$, and put
-$s_{k+1}=s_1+N$. The gaps $M_i=s_{i+1}-s_i$ add up to $N$. In the sum of the drops, the left
-slope at $s_{i+1}/N$ is paired with the right slope at $s_i/N$,
+Let $q_1<q_2<\dots<q_k$ be the grid indices in $[0,N)$ with $t_{N,x}<-\lambda$, assume $k\ge1$, and put
+$q_{k+1}=q_1+N$. The gaps $M_i=q_{i+1}-q_i$ add up to $N$. In the sum of the drops, the left
+slope at $q_{i+1}/N$ is paired with the right slope at $q_i/N$,
 \[
-\lambda k<\sum_{i=1}^k(-t_{N,s_i})=\sum_{i=1}^k\bigl(\Sl^-_{N,s_{i+1}}-\Sl^+_{N,s_i}\bigr).
+\lambda k<\sum_{i=1}^k(-t_{N,q_i})=\sum_{i=1}^k\bigl(\Sl^-_{N,q_{i+1}}-\Sl^+_{N,q_i}\bigr).
 \]
-(This uses $\Sl^-_{N,s_{k+1}}=\Sl^-_{N,s_1}$.) The $i$-th term compares the first and last of $M_i$ cells, from the cell just right of
-$s_i/N$ to the cell just left of $s_{i+1}/N$. Lemma~\ref{lem:chain} bounds it by
+(This uses $\Sl^-_{N,q_{k+1}}=\Sl^-_{N,q_1}$.) The $i$-th term compares the first and last of $M_i$ cells, from the cell just right of
+$q_i/N$ to the cell just left of $q_{i+1}/N$. Lemma~\ref{lem:chain} bounds it by
 $3B\log_2M_i$. By concavity of the logarithm,
 $\sum_i\log_2M_i\le k\log_2(N/k)$. Hence $\lambda<3B\log_2(N/k)$, that is,
 $k<N2^{-\lambda/(3B)}$.
@@ -550,12 +551,12 @@ the points $x_1,\dots,x_n$.
 \end{lemma}
 
 \begin{proof}
-Let $c$ be the midpoint of the arc and consider the second difference $Q(c+w)+Q(c-w)-2Q(c)$. It
-equals $\Gamma_R(c-w,c,c+w)$, so by Theorem~\ref{thm:chord} it is at most $(m+2)w$.
-The second difference integrates the second derivative against the tent $(w-|s-c|)_+$.
+Let $y$ be the midpoint of the arc and consider the second difference $Q(y+w)+Q(y-w)-2Q(y)$. It
+equals $\Gamma_R(y-w,y,y+w)$, so by Theorem~\ref{thm:chord} it is at most $(m+2)w$.
+The second difference integrates the second derivative against the tent $(w-|s-y|)_+$.
 A single summand has curvature $-1$ and a unit slope jump at each lift of $x_k$.
-This contributes $-w^2+(w-\delta_k)_+$, where $\delta_k$ is the circular distance from $c$
-to $x_k$. Every point of the arc is within $w/2$ of $c$ and so
+This contributes $-w^2+(w-\delta_k)_+$, where $\delta_k$ is the circular distance from $y$
+to $x_k$. Every point of the arc is within $w/2$ of $y$ and so
 contributes at least $w/2-w^2$, and every other point at least $-w^2$. So
 $\frac w2\cdot\#\{\text{points in the arc}\}\le(m+2)w+nw^2$, and the claim follows from $nw\le1$.
 \end{proof}
@@ -587,6 +588,15 @@ $2(3BJ+2m+7)\le(18+7m)J+4m+14$.
 By Schmidt's theorem \cite{Sch}, the order $\log n$ is optimal along
 infinitely many prefix lengths.
 
+\begin{proof}[Proof of Theorem~\ref{thm:bernoulli}]
+The energy bound \eqref{eq:mainB2} was proved in Section~\ref{sec:main}, and the arc bound
+above. The potential bound for $n\ge m$ is Theorem~\ref{thm:pot} with $\sigma=1$. For the
+orders of growth, note that $J\le2\log_2n$ for $n\ge2$, $3+\frac{9m}8\le3(m+1)$ and
+$2m+7\le7(m+1)$. If $n<m$, the $n$ points belong to the initial list, so $E_n\le n^2/6$,
+$\|P_n\|_\infty\le n/6$, and every count error is at most $n$. These are smaller than the
+stated bounds.
+\end{proof}
+
 \section{Uniformly convex kernels}\label{sec:uc}
 
 Let $x_1,\dots,x_n$ be chosen greedily for a uniformly convex kernel $f$ as in
@@ -616,7 +626,7 @@ E_n\le110\,J\,B'^2+4(2B'+3)^2 .
 \begin{proof}
 Sections~\ref{sec:rare} and~\ref{sec:main} use the greedy rule only through Lemma~\ref{lem:B}, and
 through the chord estimate in Lemma~\ref{lem:count}. In the latter, the second difference
-$Q(c+w)+Q(c-w)-2Q(c)=w\,\Delta(c-w,c,c+w)$ is now at most $B'w$, so the same argument bounds the
+$Q(y+w)+Q(y-w)-2Q(y)=w\,\Delta(y-w,y,y+w)$ is now at most $B'w$, so the same argument bounds the
 number of points in an arc of length $w$ by $2B'+2$, and $K$ varies by at most $2B'+3$ on each
 cell. The rest of the proof is unchanged.
 \end{proof}
@@ -734,133 +744,162 @@ $E_n(f)$. Section~\ref{sec:main} gives the Bernoulli case directly.
 
 \section{Kernels that are convex up to a smooth perturbation}\label{sec:nc}
 
-Write $f=F+p$ and apply the chord argument to $R=-P_n^F$.
-If $H$ bounds the curvature of the perturbing potential, each secant
-increase acquires an error proportional to $H$ times the chord length.
-On a regular grid, these increases are second differences. Their squared
-norm bounds the energy in a Fourier band of frequencies $K\le k<2K$
-by a constant plus $O(H^2/K)$. Summing over bands above a fixed cutoff
-makes the coefficient of $H^2$ small.
+Throughout this section $f=F+p$ is as in Theorem~\ref{thm:nc}, and $R=-P_n^F$ is the
+negative potential of the convex part. I write $S_n(k)=\sum_{j\le n}e^{2\pi ikx_j}$, so that
+$E_n(f)=\sum_{k\ge1}2c_k|S_n(k)|^2$. The proof has three steps.
+\begin{enumerate}
+\item The greedy point maximises $-P_n^f=R-P_n^p$ rather than $R$. If the perturbing
+potential $P_n^p$ has curvature at most $H$, the chord estimate for $R$ survives with an
+error $\frac H2(t-a)(b-t)$ (Section~\ref{sec:nc-chord}).
+\item The counting argument of Section~\ref{sec:rare} then bounds the mean square of the
+second differences of $R$ at mesh $1/N$ by a constant plus $O(H^2/N)$. On the Fourier side
+this bounds the energy in each band of frequencies $\Omega\le k<2\Omega$ by a constant plus
+$O(H^2/\Omega)$ (Sections~\ref{sec:nc-moment} and~\ref{sec:nc-band}).
+\item The curvature is controlled by the energy, $H^2\lesssim\max_{j\le n}E_j(f)$. Summing
+the bands above a large cutoff makes the coefficient of $H^2$ small. Below the cutoff I use
+that the minimum of $P_n^f$ is shallow just before a step that increases the energy, which
+bounds the low Fourier coefficients. The curvature error can then be absorbed into the
+largest energy so far (Section~\ref{sec:nc-record}).
+\end{enumerate}
 
-To control the frequencies below that cutoff, I look just before steps
-that increase the energy. At such a step the minimum of $P_n^f$ is
-shallow, which bounds its low Fourier coefficients. The curvature bound
-$H^2$ is itself at most a constant times the largest energy so far.
-Choosing the cutoff high enough lets the summed curvature error be
-absorbed into the bound on that maximum. I write
-$S_n(k)=\sum_{j\le n}e^{2\pi ikx_j}$, so that
-$E_n(f)=\sum_{k\ge1}2c_k|S_n(k)|^2$.
-
-\subsection{The chord estimate with a perturbation}
+\subsection{The chord estimate with a perturbation}\label{sec:nc-chord}
 The greedy point $x$ maximises $R-P_n^p$. Its chord gap for $R-P_n^p$
 is nonpositive, so by linearity $\Gamma_R(a,x,b)\le\Gamma_{P_n^p}(a,x,b)$.
 If $(P_n^p)''\le H$, then $P_n^p-\frac H2t^2$ is concave.
 Its chord gap is nonpositive, and the gap of $\frac H2t^2$ is
 $\frac H2(x-a)(b-x)$.
 
-These errors add up exactly in the induction. With $u=t-a$, $v=x-t$ and $w=b-x$ as before, the
-inductive error on $[a,x]$ is $\frac H2uv$. The error at $x$ is $\frac H2(u+v)w$, and the splitting
-formula passes it to $t$ with the weight $\frac u{u+v}$, giving $\frac H2uw$. The total is
-$\frac H2u(v+w)=\frac H2(t-a)(b-t)$. Hence, if the curvature bound $H$ holds for
-$P_j^p$ at every step $j<n$,
+These errors add up exactly in the induction of Theorem~\ref{thm:chord}. With $u=t-a$, $v=x-t$
+and $w=b-x$ as there, the inductive error on $[a,x]$ is $\frac H2uv$. The error at $x$ is
+$\frac H2(u+v)w$, and the splitting formula passes it to $t$ with the weight $\frac u{u+v}$,
+giving $\frac H2uw$. The total is $\frac H2u(v+w)=\frac H2(t-a)(b-t)$. Hence, if the curvature
+bound $H$ holds for $P_j^p$ at every step $j<n$,
 \[
 \Gamma_R(a,t,b)\le\frac{\sigma m}2(b-a)+2\sigma\sqrt{(t-a)(b-t)}+\frac H2(t-a)(b-t).
 \]
-Dividing by $\frac{uv}{u+v}$ as in Lemma~\ref{lem:B}, the secant increases of $R$ satisfy
+Multiplying by $\frac1{t-a}+\frac1{b-t}$ as in Lemma~\ref{lem:B}, the three terms contribute at
+most $\frac94\sigma m$, $2\sigma\cdot\frac3{\sqrt2}<5\sigma$ and $\frac H2(b-a)$ when the two
+arms are comparable. So the secant increases of $R$ satisfy
 \begin{equation}\label{eq:nc-secant}
-\Delta_R(a,t,b)\le B+D\,(b-a),\qquad B=\tfrac94\sigma m+5\sigma,\quad D=\tfrac H2,
+\Delta_R(a,t,b)\le B_F+\eta\,(b-a),\qquad B_F=\tfrac94\sigma m+5\sigma,\quad \eta=\tfrac H2,
 \end{equation}
-whenever the two arms are comparable.
+whenever $\frac12\le\frac{t-a}{b-t}\le2$ and $b-a\le1$.
 
-\subsection{Slope changes with a curvature error}
-Put $\beta=B+1>0$ and consider any translated grid of $N\ge2$ cells.
-Use $t_{N,x}$ for the changes of cell slope of $R$ on this grid.
-Subtracting $Dt^2$ removes the linear term from \eqref{eq:nc-secant}, because
-the secant increase of $Dt^2$ is $D(b-a)$. Apply Lemma~\ref{lem:chain}
-to $R-Dt^2$. Restoring $Dt^2$ adds $2D(M-1)/N$ to the difference of the
-last and first cell slopes on a stretch of $M$ cells. Summing over the
-cyclic gaps between $k$ marked grid points, as in Lemma~\ref{lem:tail},
-therefore gives
-\[
-\sum_{x\ {\rm marked}}(-t_{N,x})\le 3\beta k\log_2(N/k)+2D .
-\]
-Indeed, the gap lengths add to $N$, so the added curvature terms sum to
-at most $2D$. Marking a single point bounds every drop by
-$X=3\beta\log_2 N+2D$.
+\subsection{Slope changes with a curvature error}\label{sec:nc-moment}
+Put $\beta=B_F+1$. Consider a grid of $N\ge2$ equal cells with an arbitrary origin, and let
+$t_{N,x}$ be the change of cell slope of $R$ at its $x$-th grid point, as in
+Section~\ref{sec:rare}. These changes still sum to zero over a period, but each now carries a
+curvature error. I bound their sum of squares in three steps.
 
-If $k$ drops exceed $\lambda>0$, their sum exceeds $k\lambda$. Either
-$k\lambda\le4D$ or $k\lambda/2<3\beta k\log_2(N/k)$. Thus the number of
-such drops is at most $4D/\lambda+N2^{-\lambda/(6\beta)}$.
-Integrating the count against $2\lambda\,d\lambda$ from $0$ to $X$ bounds
-the sum of squared negative parts by
+\emph{Sums of drops.} Subtracting $\eta t^2$ removes the linear term from
+\eqref{eq:nc-secant}, because the secant increase of $\eta t^2$ is exactly $\eta(b-a)$. So
+Lemma~\ref{lem:chain} applies to $R-\eta t^2$ on every stretch of cells, with $B_F\le\beta$ in
+place of $B$. Restoring $\eta t^2$ changes the difference between the last and first cell
+slopes of a stretch of $M$ cells by $2\eta(M-1)/N$. Mark $k\ge1$ grid points in one period and
+sum over the $k$ cyclic stretches between consecutive marked points, as in the proof of
+Lemma~\ref{lem:tail}. The stretch lengths add up to $N$, so the curvature terms add up to at
+most $2\eta$, and
+\begin{equation}\label{eq:nc-drops}
+\sum_{x\ \mathrm{marked}}(-t_{N,x})\le3\beta k\log_2\frac Nk+2\eta .
+\end{equation}
+
+\emph{Counting large drops.} Fix $\lambda>0$ and mark the $k$ grid points with
+$t_{N,x}<-\lambda$. If $k\ge1$, the left side of \eqref{eq:nc-drops} exceeds $k\lambda$. Either
+$2\eta\ge k\lambda/2$, so that $k\le4\eta/\lambda$, or $k\lambda/2<3\beta k\log_2(N/k)$, so that
+$k<N2^{-\lambda/(6\beta)}$. Hence
 \[
-\frac{72N\beta^2}{(\log 2)^2}+8DX
-\le 198N\beta^2+52D^2 .
+\#\{x:t_{N,x}<-\lambda\}\le\frac{4\eta}\lambda+N2^{-\lambda/(6\beta)} .
 \]
-For the last inequality use $\log 2\ge2/3$ and
-$\log N=2\log\sqrt N\le2(\sqrt N-1)$, so $\log_2N\le3\sqrt N$ and
-$24D\beta\log_2N\le36(D^2+N\beta^2)$.
-The positive parts are at most $\beta+2D/N$ by \eqref{eq:nc-secant}.
-Their squares sum to at most $2N\beta^2+8D^2/N$, so
+Marking a single point in \eqref{eq:nc-drops} shows that no drop exceeds
+$X=3\beta\log_2N+2\eta$.
+
+\emph{Sum of squares.} Writing $y^2=\int_0^y2\lambda\,d\lambda$ for each negative part
+$y=(t_{N,x})_-$ and using the count,
+\[
+\sum_x(t_{N,x})_-^2=\int_0^X2\lambda\,\#\{x:t_{N,x}<-\lambda\}\,d\lambda
+\le8\eta X+2N\int_0^\infty\lambda\,2^{-\lambda/(6\beta)}\,d\lambda
+=8\eta X+\frac{72N\beta^2}{(\log2)^2}.
+\]
+To simplify, use $\log2\ge\frac23$, so that $72/(\log2)^2\le162$, and $\log_2N\le3\sqrt N$, which
+follows from $\log N=2\log\sqrt N\le2(\sqrt N-1)$. Then
+$8\eta X=24\eta\beta\log_2N+16\eta^2\le72\eta\beta\sqrt N+16\eta^2\le36N\beta^2+52\eta^2$, and
+\[
+\sum_x(t_{N,x})_-^2\le198N\beta^2+52\eta^2 .
+\]
+The positive parts are at most $\beta+2\eta/N$ by \eqref{eq:nc-secant} with arms $1/N$, so their
+squares sum to at most $2N\beta^2+8\eta^2/N\le2N\beta^2+4\eta^2$. Altogether
 \begin{equation}\label{eq:nc-moment}
-\sum_x t_{N,x}^2\le 200N\beta^2+56D^2 .
+\sum_x t_{N,x}^2\le200N\beta^2+56\eta^2 .
 \end{equation}
 
-\subsection{Energy in a dyadic band}
-The slope change at a grid point $t$ is the second difference
-$D_NR(t)=N(R(t+1/N)+R(t-1/N)-2R(t))$.
-Integrate \eqref{eq:nc-moment} over origins in $[0,1/N)$.
-As each grid point sweeps out one cell, this gives
-$\int_0^1(D_NR)^2\le200\beta^2+56D^2/N$.
-
-The multiplier of $D_N$ is $-4N\sin^2(\pi k/N)$. Its magnitude is at
-least $16k^2/N$ for $|k|\le N/2$, by the chord bound for sine on
-$[0,\pi/2]$. Since $k^2|\widehat p(k)|\to0$, choose $K_0$ so that
-$\widehat F(k)=c_k-\widehat p(k)\ge a/(2k^2)$ for $k\ge K_0$.
-For $N=8K$ and $K_0\le K\le k<2K$ this yields
-$|\widehat{D_NR}(k)|\ge(a/K)|S_n(k)|$. Using both signs of $k$ in
-Bessel's inequality and $c_k\le b/K^2$ gives
+\subsection{Energy in a dyadic band}\label{sec:nc-band}
+The change of cell slope at a grid point $t$ is the second difference
+$D_NR(t)=N\bigl(R(t+\tfrac1N)+R(t-\tfrac1N)-2R(t)\bigr)$. Averaging \eqref{eq:nc-moment} over the
+origin of the grid in $[0,1/N)$, each grid point sweeps out one cell, so
+\[
+\int_0^1(D_NR)^2\le200\beta^2+\frac{56\eta^2}N .
+\]
+On the Fourier side, $D_N$ multiplies the $k$-th coefficient by $-4N\sin^2(\pi k/N)$. Its
+absolute value is at least $16k^2/N$ for $|k|\le N/2$, because $\sin y\ge2y/\pi$ on $[0,\pi/2]$.
+The $k$-th coefficient of $R$ has absolute value $|\widehat F(k)|\,|S_n(k)|$. Since
+$k^2|\widehat p(k)|\to0$, there is $\Omega_0$ with $\widehat F(k)=c_k-\widehat p(k)\ge a/(2k^2)$
+for $k\ge\Omega_0$. Take $N=8\Omega$ with $\Omega\ge\Omega_0$. For $\Omega\le k<2\Omega$,
+\[
+|\widehat{D_NR}(k)|\ge\frac{16k^2}N\cdot\frac a{2k^2}\,|S_n(k)|=\frac a\Omega\,|S_n(k)| .
+\]
+In this band $c_k\le b/\Omega^2$, so $2c_k|S_n(k)|^2\le\frac{2b}{a^2}|\widehat{D_NR}(k)|^2$.
+Parseval's identity over both signs of $k$ gives
 \begin{equation}\label{eq:nc-band}
-e_K:=\sum_{K\le k<2K}2c_k|S_n(k)|^2
-\le\frac b{a^2}\int_0^1(D_NR)^2\le U+\frac{V H^2}K ,
+e_\Omega:=\sum_{\Omega\le k<2\Omega}2c_k|S_n(k)|^2
+\le\frac b{a^2}\int_0^1(D_NR)^2\le U+\frac{VH^2}\Omega ,
 \end{equation}
-where $U=200b\beta^2/a^2$ and $V=56b/(32a^2)$, using $D=H/2$.
+where $U=200b\beta^2/a^2$ and $V=7b/(4a^2)$, using $\eta=H/2$.
 
-\subsection{The record argument}
-The chord estimate needs a common curvature bound for the earlier potentials.
-Write $M_n=\max_{0\le j\le n}E_j(f)$. For each $j\le n$,
+\subsection{The record argument}\label{sec:nc-record}
+\emph{Curvature from energy.} The estimates above need one curvature bound $H$ for all
+the potentials $P_j^p$ with $j<n$. Write $M_n=\max_{0\le j\le n}E_j(f)$. Since
+$E_j(f)\ge2c_k|S_j(k)|^2\ge(2a/k^2)|S_j(k)|^2$, we have $|S_j(k)|\le k\sqrt{M_n/(2a)}$ for
+$j\le n$. Differentiating the Fourier series of $P_j^p$ twice gives
 \[
 \bigl\|(P_j^p)''\bigr\|_\infty
-\le\sum_{k\ge1}2(2\pi k)^2|\widehat p(k)|\,|S_j(k)|,\qquad
-|S_j(k)|\le k\sqrt{M_n/(2a)} .
+\le\sum_{k\ge1}2(2\pi k)^2|\widehat p(k)|\,|S_j(k)|\le\Lambda\sqrt{M_n},\qquad
+\Lambda=\frac{8\pi^2}{\sqrt{2a}}\sum_{k\ge1}k^3|\widehat p(k)| .
 \]
-Thus one can use $H=\Lambda\sqrt{M_n}$, where
-$\Lambda=(8\pi^2/\sqrt{2a})\sum_{k\ge1}k^3|\widehat p(k)|$.
+So I take $H=\Lambda\sqrt{M_n}$.
 
-Consider a step $n\to n+1$ at which the energy increases. Since
-$E_{n+1}(f)-E_n(f)=f(0)+2\min P_n^f$, the minimum is shallow: $\min P_n^f>-\frac12f(0)$. Every Fourier
-coefficient of $P_n^f$ is bounded by the depth of its minimum, because $P_n^f-\min P_n^f\ge0$ has
-integral $-\min P_n^f$. So $c_k|S_n(k)|\le\frac12f(0)$, and the frequencies below a fixed $K_1$
-contribute at most $\frac{f(0)^2}{2a}\sum_{1\le k<K_1}k^2$.
-The dyadic bands from $K_1$ up to $n^2$ contribute at most
-$U$ each by \eqref{eq:nc-band}, plus $VH^2\sum_K\frac1K\le\frac{2V\Lambda^2M_n}{K_1}$ in total. The
-frequencies above $n^2$ contribute at most $2b$, because $|S_n(k)|\le n$ and
-$\sum_{k>n^2}c_k\le b/n^2$. There are at most $1+2\log_2 n$ bands with
-starting frequency at most $n^2$. Choose the integer $K_1\ge K_0$ so that
-$2V\Lambda^2/K_1\le\frac12$. This gives
-\[
+\emph{The energy before a growing step.} Let $n\ge\max(m,1)$ and suppose that
+$E_{n+1}(f)>E_n(f)$. Since $E_{n+1}(f)-E_n(f)=f(0)+2\min P_n^f$, the minimum is shallow:
+$\min P_n^f>-\frac12f(0)$. The function $P_n^f-\min P_n^f$ is nonnegative with integral
+$-\min P_n^f$, so every Fourier coefficient of $P_n^f$ has absolute value less than
+$\frac12f(0)$, that is, $c_k|S_n(k)|<\frac12f(0)$. Fix an integer $\Omega_1\ge\Omega_0$ and
+split the frequencies into three ranges.
+\begin{itemize}
+\item Frequencies $k<\Omega_1$ contribute at most
+$\sum_{k<\Omega_1}\frac{f(0)^2}{2c_k}\le\frac{f(0)^2}{2a}\sum_{k<\Omega_1}k^2$.
+\item The dyadic bands starting at $\Omega=2^i\Omega_1\le n^2$ cover the frequencies from
+$\Omega_1$ to $n^2$. There are at most $1+2\log_2n$ of them, and by \eqref{eq:nc-band} they
+contribute at most $U(1+2\log_2n)+VH^2\sum_\Omega\frac1\Omega\le U(1+2\log_2n)+\frac{2V\Lambda^2M_n}{\Omega_1}$.
+\item Frequencies $k>n^2$ contribute at most $2n^2\sum_{k>n^2}c_k\le2b$, since $|S_n(k)|\le n$.
+\end{itemize}
+Choose $\Omega_1$ so large that $2V\Lambda^2/\Omega_1\le\frac12$, and let $C_1$ be the sum of
+$\frac{f(0)^2}{2a}\sum_{k<\Omega_1}k^2$, $U$ and $2b$. Then
+\begin{equation}\label{eq:nc-record}
 E_n(f)\le C_1+2U\log_2n+\tfrac12M_n
-\]
-at every step where the energy increases, with $C_1$ independent of $n$.
-Take $C_1\ge\max(1,m^2)f(0)$ to cover every prefix of the initial list
-and the one-point prefix. Otherwise let $j+1\le n$ be the first
-occurrence of $M_n$, so $j\ge1$ and $j\ge m$. The step from $j$ to $j+1$
-adds at most $f(0)$, and $M_j\le M_n$. Substituting $j$ in the bound above
-gives $M_n\le C_1+2U\log_2 n+\frac12M_n+f(0)$. This also covers a
-maximum in the initial list by the choice of $C_1$. Rearranging proves
-the energy bound of Theorem~\ref{thm:nc}.
+\end{equation}
+whenever $n\ge\max(m,1)$ and the next step increases the energy.
 
-The bound on the potential follows from the Cauchy--Schwarz inequality:
+\emph{Conclusion.} Since $|f|\le f(0)$, every list of $j$ points has $E_j(f)\le j^2f(0)$.
+Enlarge $C_1$ so that $C_1\ge\max(m,1)^2f(0)$. Let $n\ge2$ and let $j+1\le n$ be the first index
+with $E_{j+1}(f)=M_n$. If $j+1\le\max(m,1)$, then $M_n\le C_1$. Otherwise $j\ge\max(m,1)$ and
+the step from $j$ to $j+1$ increases the energy, by at most $f(0)$ because $\min P_j^f\le0$.
+Applying \eqref{eq:nc-record} at $j$, with $M_j\le M_n$ and $\log_2j\le\log_2n$,
+\[
+M_n\le E_j(f)+f(0)\le C_1+f(0)+2U\log_2n+\tfrac12M_n .
+\]
+In both cases $E_n(f)\le M_n\le2C_1+2f(0)+4U\log_2n$. This is the energy bound of
+Theorem~\ref{thm:nc} with $A_0=2C_1+2f(0)$ and $A_1=4U$.
+
+\emph{The potential.} The Cauchy--Schwarz inequality gives
 \[
 |P_n^f(t)|\le\sum_{k\ge1}2c_k|S_n(k)|\le\Bigl(\sum_{k\ge1}2c_k\Bigr)^{1/2}
 \Bigl(\sum_{k\ge1}2c_k|S_n(k)|^2\Bigr)^{1/2}=\sqrt{f(0)E_n(f)} .
@@ -883,32 +922,41 @@ E_n(f)\le 2m^2f(0)+f(0)+\Bigl(2b\,(3+\ln n)+\frac{f(0)^2}a\Bigr)n^{3/4},
 Fix $M\ge1$ and let $v_k=\frac{M+1-k}{M+1}$ for $k\le M$ and $v_k=0$ for $k>M$. These are the
 Fourier coefficients of the Fejér kernel, which is nonnegative. Hence, if $x$ minimises
 $P_n^f$, then $P_n^f(x)$ is at most the Fejér average of $P_n^f$ around $x$, which is
-$\sum_kv_kT_k$ where $T_k$ is the contribution of frequency $k$ to $P_n^f(x)$. Split the energy as
-$E_n=\sum_kv_ke_k+W_n$ with $e_k=2c_k|S_n(k)|^2$. Adding $x$ changes $e_k$ by $2c_k+2T_k$, so
+$\sum_kv_k\theta_k$ where $\theta_k$ is the contribution of frequency $k$ to $P_n^f(x)$. Split the energy as
+$E_n=\sum_kv_ke_k+W_n$ with $e_k=2c_k|S_n(k)|^2$. Adding $x$ changes $e_k$ by $2c_k+2\theta_k$, so
 \[
-W_{n+1}-W_n=\sum_k2c_k(1-v_k)+2\Bigl(P_n^f(x)-\sum_kv_kT_k\Bigr)\le R:=\sum_k2c_k(1-v_k).
+W_{n+1}-W_n=\sum_k2c_k(1-v_k)+2\Bigl(P_n^f(x)-\sum_kv_k\theta_k\Bigr)\le r_M:=\sum_k2c_k(1-v_k).
 \]
 Since $1-v_k=\frac k{M+1}$ for $k\le M$, comparing with $b/k^2$ gives
-$R\le2b(3+\ln M)/(M+1)$.
+$r_M\le2b(3+\ln M)/(M+1)$.
 
 Now look at a step where the energy grows. As in the record argument, the minimum is shallow,
 $c_k|S_n(k)|\le\frac12f(0)$, so $\sum_{k\le M}v_ke_k\le\sum_{k\le M}f(0)^2/c_k\le M^3f(0)^2/a$. Together
-with $W_n\le W_m+nR$ and $W_m\le E_m\le2m^2f(0)$, this bounds the energy after every growing step,
+with $W_n\le W_m+nr_M$ and $W_m\le E_m\le2m^2f(0)$, this bounds the energy after every growing step,
 and hence at all times. The choice $M=\lfloor n^{1/4}\rfloor$ gives the stated bound.
 \end{proof}
 
 \subsection{The lower Fourier bound alone}
-For Proposition~\ref{prop:lower-only}, let $L=2n$ and use the Fejér kernel
+\begin{proof}[Proof of Proposition~\ref{prop:lower-only}]
+Since $s>1$ the series converges absolutely, so $f_s$ is continuous, even and of mean zero,
+with $\widehat f_s(\pm k)=\frac12k^{-s}\ge\frac12k^{-2}$. Let $L=2n$ and use the Fejér kernel
 \[
 \Phi_L(t)=\sum_{|k|<L}\Bigl(1-\frac{|k|}L\Bigr)e^{2\pi ikt}
 =\frac1L\Bigl|\sum_{r<L}e^{2\pi irt}\Bigr|^2\ge0 .
 \]
-Sum $\Phi_L(x_i-x_j)$ over all pairs and keep only the diagonal terms, which equal $\Phi_L(0)=L$:
+Sum $\Phi_L(x_i-x_j)$ over all pairs $i,j\le n$. Every term is nonnegative and the $n$ diagonal
+terms equal $\Phi_L(0)=L$, so the sum is at least $nL$. On the Fourier side the sum is
+$\sum_{|k|<L}(1-\frac{|k|}L)|S_n(k)|^2$, and the term $k=0$ equals $n^2$. Hence
 \[
-n^2+2\sum_{0<k<L}\Bigl(1-\frac kL\Bigr)|S_n(k)|^2\ge nL .
+2\sum_{0<k<L}\Bigl(1-\frac kL\Bigr)|S_n(k)|^2\ge nL-n^2=n^2 .
 \]
-The coefficients of $f_s$ are at least $\frac12L^{-s}$ below $L$, so
-$E_n(f_s)\ge L^{-s}\sum_{0<k<L}(1-\frac kL)|S_n(k)|^2\ge L^{-s}\frac{nL-n^2}2=2^{-s-1}n^{2-s}$.
+Since $E_n(f_s)=\sum_{k\ge1}k^{-s}|S_n(k)|^2$ and $k^{-s}\ge L^{-s}$ for $k<L$,
+\[
+E_n(f_s)\ge L^{-s}\sum_{0<k<L}\Bigl(1-\frac kL\Bigr)|S_n(k)|^2\ge\frac{L^{-s}n^2}2=2^{-s-1}n^{2-s}.
+\qedhere
+\]
+\end{proof}
+
 \section{Further questions}\label{sec:questions}
 
 The supplement studies when an arbitrary starting list can attain the
@@ -939,23 +987,40 @@ where $K_n$ is the unnormalised sawtooth sum in Section~\ref{sec:Q}.
 
 \section*{Formalisation}
 
-The Lean library checks the arbitrary-start Bernoulli energy, potential
-and arc discrepancy bounds in Theorem~\ref{thm:bernoulli}. It also checks
-the uniformly convex and smooth-perturbation energy bounds. The
-supplement lists the declarations and identifies the analytic
-interpretations and cited results used in the text.
+Every theorem, proposition, lemma, corollary and example of this article
+is checked in Lean~4 with Mathlib, including the arbitrary-start
+Bernoulli energy, potential and arc discrepancy bounds of
+Theorem~\ref{thm:bernoulli}. The supplement lists the declarations and
+identifies the analytic interpretations and cited results used in the
+text. An axiom audit shows that each listed declaration depends only on
+the standard axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.
+
+\section*{Use of AI tools in the research}
+This research used two AI systems: Claude Opus~5.5 (Anthropic), through
+Claude Code, and GPT-6.2 Sol (OpenAI), through Codex. They were used to
+explore proof strategies, to write the Lean formalisation and the
+experiment code, and to search the literature. The results are checked
+by the Lean kernel as described above. The experiment code and its
+recorded outputs are in the archive below, and the numerical statements
+in the supplement are labelled as empirical.
 
 \section*{Data and code availability}
 The supplementary archive \nolinkurl{reproducibility.tar.gz} contains
 the Lean sources, pinned toolchain configuration, and axiom audit,
-along with the experiment code, inputs, and recorded results.
+along with the experiment code, inputs, and recorded results. The same
+materials are available in the repository
+\begin{center}
+\url{https://github.com/KoksalBerkay/bounded-integrated-discrepancy}.
+\end{center}
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-I used Claude (Anthropic) and GPT (OpenAI, via Codex) to explore proof
-strategies, write Lean code, and draft, revise, and check the exposition.
-I reviewed and edited the manuscript, checked the mathematical claims,
-and take full responsibility for the content of the article and its
-supplement. The Lean kernel checked the formal proofs.
+During the preparation of this work I used Claude Opus~5.5 (Anthropic)
+and GPT-6.2 Sol (OpenAI) to draft, revise, and check the exposition.
+After using these tools, I reviewed and edited the manuscript, checked
+the mathematical claims, and take full responsibility for the content
+of the article and its supplement. The Lean kernel checked the formal
+proofs.
 
 \clearpage
 \begin{thebibliography}{99}
