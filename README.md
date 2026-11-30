@@ -28,7 +28,7 @@ bound remain open.
 | Paper | Main result | Files |
 | --- | --- | --- |
 | *Bounded integrated discrepancy of greedy L² sequences, with a Lean formalization* | The integrated count error lies in $[-2/3,1/2]$ for the greedy rule from the empty start. | [Paper 1 source](paper/note.tex) · [Zenodo](https://doi.org/10.5281/zenodo.24542921) |
-| *Greedy L² sequences have logarithmic star discrepancy, with a Lean formalization* | The unnormalized star discrepancy is at most $\lceil\log_2 n\rceil+3$ from the empty start, proving the logarithmic order in Kritzinger's conjecture. | [Paper 2 source](paper2/note.tex) · [Zenodo](https://doi.org/10.5281/zenodo.24556274) |
+| *Greedy L² sequences have logarithmic star discrepancy, with a Lean formalization* | The unnormalized star discrepancy is at most $\lceil\log_2 n\rceil+3$ from the empty start, proving the logarithmic order in Kritzinger's conjecture. | [Paper 2 source](paper2/note.tex) · [Zenodo](https://doi.org/10.5281/zenodo.24556273) |
 
 ## Verify the Lean proofs
 
@@ -61,4 +61,5 @@ recorded tables in `reproducibility.tar.gz`.
 ## License
 
 The code and data are under the [Apache License 2.0](LICENSE). The texts of
-[Paper 1](paper/LICENSE.md) and [Paper 2](paper2/LICENSE.md) are under CC BY 4.0.
+[Paper 1](paper/LICENSE.md), [Paper 2](paper2/LICENSE.md) and
+[Paper 3](paper3/LICENSE.md) are under CC BY 4.0.
