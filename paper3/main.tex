@@ -70,9 +70,11 @@ E_n\le110J\Bigl(3+\frac{9m}8\Bigr)^2+4(2m+7)^2,
 \end{equation}
 and every half-open arc $I=(\alpha,\alpha+\ell]\bmod1$ with $0\le\ell<1$ satisfies
 $\bigl|\#\{k\le n:x_k\in I\}-n\ell\bigr|\le (18+7m)J+4m+14$.
-The factor $(m+1)^2$ comes from the initial points. Each of them can bend the
+In this proof the factor $(m+1)^2$ comes from the initial points. Each of them can bend the
 potential by a bounded amount, so it raises every increase between adjacent
 secant slopes by a bounded amount, and the energy is quadratic in these increases.
+A sharper argument in the supplement (see Section~\ref{sec:questions}) shows that the starting list
+affects only the additive term.
 
 The energy is the squared unnormalised periodic $L^2$ discrepancy.
 In Fourier form it is the quadratic sum
@@ -258,7 +260,7 @@ $\log n$ comes from (Section~\ref{sec:main}).
 \smallskip
 Sections~\ref{sec:uc} and~\ref{sec:nc} extend the argument to other kernels.
 The chord estimate is the circle version of an estimate for Kritzinger's
-greedy $L^2$ sequence on the interval \cite{Den1,Den2}.
+greedy $L^2$ sequence on the unit interval, see \cite{Den1,Den2}.
 
 \section{The potential as a graph}\label{sec:Q}
 
@@ -482,7 +484,9 @@ The total cost is at most $3\rho+3\rho\log_2 M'\le3\rho\log_2 M$.
 
 \subsection{Counting large drops}
 Fix $N\ge2$. For a grid index $x\in\mathbb Z$, the grid point is $x/N$ and the left and
-right cell slopes are $\Sl^-_{N,x}$ and $\Sl^+_{N,x}$. Write
+right cell slopes are $\Sl^-_{N,x}$ and $\Sl^+_{N,x}$. Lemmas~\ref{lem:B} and~\ref{lem:chain}
+hold at every position, so everything in this subsection holds equally for the shifted grid
+$(x+\theta)/N$ with any origin $\theta$. Write
 \[
 d_{N,x}=\Sl^+_{N,x}-\Sl^-_{N,x}
 \]
@@ -594,10 +598,10 @@ Energy uses the mean square of $K$. Arc discrepancy uses the difference of its v
 endpoints, so I now bound $K$ pointwise for points chosen greedily for $B_2$.
 Take the grid of $N=2^J\ge n$ cells with $J=\lceil\log_2n\rceil\ge1$, and write $\Sl_i$ for the slope of $Q$ on the $i$-th cell. Lemma~\ref{lem:chain}, applied once from
 cell $i$ to cell $j$ and once from cell $j$ around the circle back to cell $i$, gives
-$|\Sl_i-\Sl_j|\le3BJ$ for all $i,j$. The slopes average to zero because $Q$ is periodic, so every
-$|\Sl_i|\le3BJ$. As in Section~\ref{sec:main}, $K$ differs from the slope of its cell by at most
-$2m+7$. Hence $|K|\le3BJ+2m+7$ everywhere, and by \eqref{eq:arc} every arc has count error at most
-$2(3BJ+2m+7)\le(18+7m)J+4m+14$.
+$|\Sl_i-\Sl_j|\le3\rho J$ for all $i,j$. The slopes average to zero because $Q$ is periodic, so every
+$|\Sl_i|\le3\rho J$. As in Section~\ref{sec:main}, $K$ differs from the slope of its cell by at most
+$2m+7$. Hence $|K|\le3\rho J+2m+7$ everywhere, and by \eqref{eq:arc} every arc has count error at most
+$2(3\rho J+2m+7)\le(18+7m)J+4m+14$.
 
 By Schmidt's theorem \cite{Sch}, the order $\log n$ is optimal along
 infinitely many prefix lengths.
@@ -1017,15 +1021,16 @@ E_n(f_s)\ge L^{-s}\sum_{0<k<L}\Bigl(1-\frac kL\Bigr)|S_n(k)|^2\ge\frac{L^{-s}n^2
 \]
 \end{proof}
 
-\section{Further questions}\label{sec:questions}
+\section{Further results and questions}\label{sec:questions}
 
-The supplement to this article contains further results, each with a complete proof; none of
-them is used here. For a single starting point and every tie rule, it shows that the limit
+The supplement to this article contains further results; none of them is used here. The
+following are proved there. For a single starting point and every tie rule, it shows that the limit
 superior of $E_n/\log_2n$ is $1/18$, the van der Corput value. For arbitrary starts it gives
 $E_n\le2.438\log_2n+O_m(1)$ and arc count error at most $2\log_2n+O_m(1)$, so the starting list
-affects only the additive term. It also studies when an arbitrary starting list can attain the
-coefficient $1/18$, and gives a sublinear energy bound for a product kernel on the
-two-dimensional torus. Two questions remain open: whether $1/18$ bounds the limit superior for
+affects only the additive term. Binary-aligned starts attain the coefficient $1/18$. A
+product kernel on the two-dimensional torus has sublinear energy. The supplement also gives
+conditions on individual scales that would imply the coefficient $1/18$ for every start, and
+records numerical observations. Two questions remain open: whether $1/18$ bounds the limit superior for
 every starting list, and whether the energy on the torus grows only polylogarithmically.
 
 \subsection{Other kernels}
@@ -1052,7 +1057,8 @@ where $K_n$ is the sawtooth sum $K$ of Section~\ref{sec:Q} built from $x_1,\dots
 \section*{Formalisation, data and code}
 
 Every numbered result of this article is checked in Lean~4 with Mathlib. The supplement lists
-the Lean declarations and the cited results used in the text. Each listed declaration depends
+the Lean declarations, the cited results used in the text, and the few standard
+identifications made in prose, such as the Fourier expansion of $B_2$. Each listed declaration depends
 only on the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 The archive \nolinkurl{reproducibility.tar.gz} contains the Lean sources with the pinned
 toolchain, the experiment code, its inputs and its recorded results. The archive, the article
