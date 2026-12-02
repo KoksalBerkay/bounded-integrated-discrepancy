@@ -39,7 +39,10 @@ E_n(f)=\sum_{k,\ell\le n}f(x_k-x_\ell)=\sum_{k\le n}P_n^f(x_k).
 \]
 From a prescribed list $x_1,\dots,x_m$, choose
 $x_{n+1}\in\arg\min_{t\in\T}P_n^f(t)$ at each step $n\ge m$.
-The list may be empty or contain repetitions. Any minimiser is admissible.
+The list may be empty or contain repetitions, and any minimiser is admissible.
+I call the result a \emph{greedy sequence for $f$ from $m$ points}. Every bound in this
+article holds for every such sequence, whatever the initial list and whatever minimiser is
+chosen at each step.
 
 Brown and Steinerberger \cite[Open Problems~1 and 2]{BS} asked whether the
 energy and the supremum norm of the potential grow at most logarithmically.
@@ -51,24 +54,25 @@ Their main example is the second Bernoulli kernel
 For this kernel write $P_n=P_n^{B_2}$ and $E_n=E_n(B_2)$.
 
 \begin{theorem}[Bernoulli kernel]\label{thm:bernoulli}
-Let $x_1,x_2,\dots$ be greedy for $B_2$ from any finite initial list of $m$
-points, with any choice among tied minimisers. Then for all $n\ge2$,
+Let $x_1,x_2,\dots$ be a greedy sequence for $B_2$ from $m$ points. Then for all $n\ge2$,
 \begin{gather*}
 E_n=O\bigl((m+1)^2\log n\bigr),\qquad
 \|P_n\|_\infty\le 1+\frac m2,\\
 \sup_I\,\bigl|\#\{k\le n:x_k\in I\}-n|I|\bigr|=O\bigl((m+1)\log n\bigr),
 \end{gather*}
 where $I$ runs over the arcs of $\T$, $|I|$ is the length of $I$, and the implied constants are
-absolute. More precisely, let $n\ge\max(m,2)$ and $J=\lceil\log_2 n\rceil$. Then
+absolute.
+\end{theorem}
+
+The proof gives explicit constants. For $n\ge\max(m,2)$ and $J=\lceil\log_2 n\rceil$,
 \begin{equation}\label{eq:mainB2}
 E_n\le110J\Bigl(3+\frac{9m}8\Bigr)^2+4(2m+7)^2,
 \end{equation}
 and every half-open arc $I=(\alpha,\alpha+\ell]\bmod1$ with $0\le\ell<1$ satisfies
-\[
-\bigl|\#\{k\le n:x_k\in I\}-n\ell\bigr|
- \le (18+7m)J+4m+14 .
-\]
-\end{theorem}
+$\bigl|\#\{k\le n:x_k\in I\}-n\ell\bigr|\le (18+7m)J+4m+14$.
+The factor $(m+1)^2$ comes from the initial points. Each of them can bend the
+potential by a bounded amount, so it raises every increase between adjacent
+secant slopes by a bounded amount, and the energy is quadratic in these increases.
 
 The energy is the squared unnormalised periodic $L^2$ discrepancy.
 In Fourier form it is the quadratic sum
@@ -93,8 +97,8 @@ from zero, Kritzinger \cite[Theorem~4 and Remark~3]{Kri} obtained
 the classical van der Corput order and recorded its logarithmic energy
 bound. From arbitrary initial sets, Pausinger \cite[Theorem~2.6]{Pau}
 obtained an $O(n^{2/3})$ bound for unnormalised extreme discrepancy.
-Figure~\ref{fig:intro} shows the first greedy insertion for the starting pair
-in Brown and Steinerberger \cite[Figure~3]{BS}.
+Figure~\ref{fig:intro} shows the first greedy insertion from the two starting points
+$\frac13$ and $\frac45$, the pair used by Brown and Steinerberger \cite[Figure~3]{BS}.
 
 \begin{figure}[ht]
 \centering
@@ -107,22 +111,20 @@ shown on the right.}
 \end{figure}
 For the classical van der Corput sequence, the limit superior of
 $E_n/\log_2 n$ is $1/18$, by the diaphony formula of Chaix and Faure
-\cite[Theorems~4.2 and 4.13]{CF}. The supplement obtains the same limit
-superior for every one-point tie rule. For arbitrary starts, it gives
-$E_n\le 2.438\log_2 n+O_m(1)$ and arc count error at most
-$2\log_2 n+O_m(1)$. In both estimates the starting list affects only
-the additive term. The conjectured universal upper bound of $1/18$ on
-the energy limit superior remains open.
+\cite[Theorems~4.2 and 4.13]{CF}. Whether $1/18$ bounds this limit superior
+for every greedy sequence is open. Section~\ref{sec:questions} lists what the
+supplement to this article proves about the constant.
 
 \subsection{Extensions to other kernels}
 
-Say that a $1$-periodic function $f$ is a
+The extensions need a kernel that is convex away from $0$ and whose two one-sided
+slopes at $0$ are bounded; a corner at $0$ is allowed. Say that a $1$-periodic function $f$ is a
 \emph{convex kernel with slopes at most $\sigma$} if $f$ is convex on $[0,1]$ and
 \begin{equation}\label{eq:K}
 f(w)\ge f(0)-\sigma w\quad\text{and}\quad f(1-w)\ge f(0)-\sigma w\qquad(0\le w\le1).
 \end{equation}
-The inequalities bound both one-sided slopes at $0$ in absolute value and allow a corner there.
-Together with convexity they make $f$ continuous on $[0,1]$, so the potential attains a minimum.
+Together with convexity these inequalities make $f$ continuous on $[0,1]$, so the potential
+attains a minimum.
 For $B_2$ one can take $\sigma=1$, and for minus the chordal distance $-|2\sin\pi x|$ one can take
 $\sigma=2\pi$. The chord argument bounds the oscillation of every such greedy potential.
 In particular, this bound gives the potential estimate in
@@ -130,7 +132,7 @@ Theorem~\ref{thm:bernoulli} with $\sigma=1$.
 
 \begin{theorem}\label{thm:pot}
 Let $f$ be a convex kernel with slopes at most $\sigma$, and let $x_1,x_2,\dots$ be a greedy sequence
-for $f$ from an arbitrary initial list of $m$ points. Then for all $n\ge m$ and all $s,t\in\T$,
+for $f$ from $m$ points. Then for all $n\ge m$ and all $s,t\in\T$,
 \[
 P_n^f(t)-P_n^f(s)\le\sigma\Bigl(1+\frac m2\Bigr).
 \]
@@ -145,20 +147,16 @@ Bernoulli energy of the same points.
 
 \begin{theorem}\label{thm:main}
 Let $f$ be a continuous convex kernel with slopes at most $\sigma$, with $\int_0^1f=0$, and uniformly
-convex with constant $c>0$. Let $x_1,\dots,x_m$ be arbitrary points of $\T$, and let
-$x_{m+1},x_{m+2},\dots$ be chosen by the greedy rule for $f$, with any choice among tied minimisers.
-Put $B=3+\frac{9m}8$ and $J=\lceil\log_2n\rceil$. Then for every $n\ge\max(m,2)$,
-$E_n(f)=O_{f,m}(\log n)$. More precisely,
-\[
-E_n(f)\le\Bigl(\frac c2+2\sigma\Bigr)\Bigl(110\,J\Bigl(\frac{2\sigma B}c\Bigr)^2
-+4\Bigl(\frac{4\sigma B}c+3\Bigr)^2\Bigr).
-\]
+convex with constant $c>0$. Then every greedy sequence for $f$ from $m$ points satisfies
+$E_n(f)=O_{c,\sigma,m}(\log n)$ for $n\ge2$. An explicit bound is given at the end of
+Section~\ref{sec:uc}.
 \end{theorem}
 
 In the discussion after \cite[Corollary~2]{BS}, Brown and Steinerberger
 ask the energy question when the Fourier coefficients are comparable
 to $|k|^{-2}$. The next theorem gives the logarithmic energy bound
-when such a kernel is convex up to a smooth perturbation.
+when such a kernel is convex up to a smooth perturbation. The point is that
+$f$ itself need not be convex.
 Proposition~\ref{prop:lower-only} shows that the lower Fourier bound
 alone allows polynomial energy growth.
 
@@ -166,8 +164,7 @@ alone allows polynomial energy growth.
 Let $f(t)=\sum_{k\ge1}2c_k\cos(2\pi kt)$ with $a/k^2\le c_k\le b/k^2$ for some $a,b>0$, so that
 $\widehat f(\pm k)=c_k$. Suppose that $f=F+p$, where $F$ is a convex kernel with slopes at most
 $\sigma$ and $p$ is an even function with $\sum_{k\ge1}k^3|\widehat p(k)|<\infty$, for example a
-trigonometric polynomial. Then for every greedy sequence for $f$ from an
-arbitrary list of $m$ points, with any choice among tied minimisers,
+trigonometric polynomial. Then every greedy sequence for $f$ from $m$ points satisfies
 \[
 E_n(f)\le A_0+A_1\log_2n\qquad\text{and}\qquad\|P_n^f\|_\infty\le\sqrt{f(0)\,(A_0+A_1\log_2n)}
 \]
@@ -189,8 +186,8 @@ starting point. The next corollary allows an arbitrary initial list.
 
 \begin{corollary}\label{cor:chordal}
 Let $f(x)=\frac4\pi-|2\sin\pi x|$, the chordal kernel normalised to mean zero. Then
-$f(x)=\sum_{k\ge1}\frac{8}{\pi(4k^2-1)}\cos(2\pi kx)$, and every greedy sequence for $f$ from an
-arbitrary list of $m$ points satisfies $E_n(f)\le A_0+A_1\log_2n$ with $A_0,A_1$ depending only on $m$.
+$f(x)=\sum_{k\ge1}\frac{8}{\pi(4k^2-1)}\cos(2\pi kx)$, and every greedy sequence for $f$ from
+$m$ points satisfies $E_n(f)\le A_0+A_1\log_2n$ with $A_0,A_1$ depending only on $m$.
 \end{corollary}
 
 \begin{proof}
@@ -232,8 +229,7 @@ is the count error, and the energy is $E_n=2\int_0^1 K^2$
 the corresponding interval. This is how the chord estimate enters a
 bound on the squared norm of $K$.
 
-\begin{enumerate}
-\item \emph{Control the gap below a chord.}
+\smallskip\noindent\emph{Step 1: control the gap below a chord.}
 The greedy point maximises $Q$, so the old graph lies above the chord
 at that point. The new summand is concave on either side of its kink
 at the insertion. Splitting the chord there gives an inductive bound
@@ -241,21 +237,25 @@ on the gap (Theorem~\ref{thm:chord}). On a chord spanning a full turn
 this bounds the oscillation of the potential. For two adjacent secants
 of comparable lengths it bounds the increase from the left slope to
 the right slope (Lemma~\ref{lem:B}).
-\item \emph{Count large downward slope changes.}
+
+\smallskip\noindent\emph{Step 2: count large downward slope changes.}
 On a regular grid the adjacent slope changes sum to zero. Between large
 drops the slopes must recover, and comparisons on grids of doubling mesh
-bound the recovery across $M$ cells by $3B\log_2 M$ (Lemma~\ref{lem:chain}).
+bound the recovery across $M$ cells by a constant times $\log_2 M$ (Lemma~\ref{lem:chain}).
 This gives an exponential bound on the number of large drops
 (Lemma~\ref{lem:tail}) and a bound on the mean square of the changes
 (Corollary~\ref{cor:l2}).
-\item \emph{Add the contributions of the grids.}
+
+\smallskip\noindent\emph{Step 3: add the contributions of the grids.}
 When a cell is halved, the increase in the squared norm of the cell
 slopes is proportional to the square of the slope change at the midpoint.
 Each dyadic level therefore costs a bounded amount. At the first mesh
 of size at most $1/n$, a local point count (Lemma~\ref{lem:count})
 bounds the error in replacing $K$ by its cell averages. There are
-$\lceil\log_2 n\rceil$ levels (Section~\ref{sec:main}).
-\end{enumerate}
+$\lceil\log_2 n\rceil$ levels, each costing a bounded amount, and this is where
+$\log n$ comes from (Section~\ref{sec:main}).
+
+\smallskip
 Sections~\ref{sec:uc} and~\ref{sec:nc} extend the argument to other kernels.
 The chord estimate is the circle version of an estimate for Kritzinger's
 greedy $L^2$ sequence on the interval \cite{Den1,Den2}.
@@ -292,8 +292,9 @@ Since the first factor has mean zero, the integral of the product is
 \[
 \int_0^1(\tfrac12-t)^2\,dt-\int_0^r(\tfrac12-t)\,dt
 =\tfrac1{12}-\tfrac r2+\tfrac{r^2}2
-=\tfrac12B_2(a-b).
+=\tfrac12B_2(r)=\tfrac12B_2(a-b),
 \]
+since $B_2(r)=r^2-r+\frac16$ on $[0,1)$ and $B_2$ is even.
 Summing proves the periodic $L^2$ discrepancy identity
 \eqref{eq:EK}. In fact, by \eqref{eq:arc} the squared periodic discrepancy
 is the average of $(K(\alpha+\ell)-K(\alpha))^2$ over $\alpha,\ell\in[0,1]$.
@@ -336,7 +337,12 @@ The greedy rule puts the next point $x$ at a maximum of $R$. Write
 $R_{\rm new}=R+\kappa$, where $\kappa(t)=-f(t-x)$. Because $f$ is convex on $[0,1]$, the term $\kappa$ is concave on every arc
 of length at most $1$ that does not contain $x$ in its interior. At $x$ itself, $\kappa$ has an
 upward kink. Its value at $x$ is $-f(0)$, and \eqref{eq:K} bounds the values at $a$ and $b$ by
-$-f(0)+\sigma(x-a)$ and $-f(0)+\sigma(b-x)$ respectively. Linear interpolation gives
+$-f(0)+\sigma(x-a)$ and $-f(0)+\sigma(b-x)$ respectively. The chord over $[a,b]$ takes at $x$
+the value
+\[
+\frac{(b-x)\kappa(a)+(x-a)\kappa(b)}{b-a}\le-f(0)+2\sigma\,\frac{(x-a)(b-x)}{b-a},
+\]
+and $(x-a)(b-x)\le\frac14(b-a)^2$. Hence
 \begin{equation}\label{eq:kink}
 \Gamma_\kappa(a,x,b)\le2\sigma\,\frac{(x-a)(b-x)}{b-a}\le\frac\sigma2(b-a).
 \end{equation}
@@ -350,7 +356,7 @@ for all $a\le t\le b$ with $0<b-a\le1$,
 \end{theorem}
 
 \begin{proof}
-Write $B_0=\frac{\sigma m}2$. Each initial term contributes at most $\frac\sigma2(b-a)$
+Write $\rho_0=\frac{\sigma m}2$. Each initial term contributes at most $\frac\sigma2(b-a)$
 by \eqref{eq:kink} and the splitting formula at its kink. This gives the initial bound.
 
 Now assume the estimate for $R$. If no lift of $x$ lies in $(a,b)$, the new term is concave
@@ -370,15 +376,18 @@ chord of $R_{\rm new}$ over $[a,x]$, used to estimate the gap at $t$.}
 \end{figure}
 
 Suppose $t\le x$. The case $t\ge x$ follows by reversing the interval. On $[a,x]$ the new term
-is concave, so $\Gamma_{R_{\rm new}}(a,t,x)\le B_0(x-a)+2\sigma\sqrt{uv}$ by induction,
-where $u=t-a$ and $v=x-t$. Put $w=b-x$ and $L=u+v+w=b-a$. By \eqref{eq:split},
+is concave, so $\Gamma_{R_{\rm new}}(a,t,x)\le \rho_0(x-a)+2\sigma\sqrt{uv}$ by induction,
+where $u=t-a$ and $v=x-t$. Put $w=b-x$, so that $u+v+w=b-a$. The splitting formula
+\eqref{eq:split} passes the gap at $x$ to $t$ with weight $\frac u{u+v}$, and
+$\frac u{u+v}\cdot2\sigma\frac{(u+v)w}{b-a}=2\sigma\frac{uw}{b-a}$. So
 \[
-\Gamma_{R_{\rm new}}(a,t,b)\le B_0(x-a)+2\sigma\sqrt{uv}+2\sigma\frac{uw}L
-\le B_0L+2\sigma\Bigl(\sqrt{uv}+\frac{uw}L\Bigr).
+\Gamma_{R_{\rm new}}(a,t,b)\le \rho_0(x-a)+2\sigma\sqrt{uv}+2\sigma\frac{uw}{b-a}
+\le \rho_0(b-a)+2\sigma\Bigl(\sqrt{uv}+\frac{uw}{b-a}\Bigr).
 \]
-It remains to see that $\sqrt{uv}+\frac{uw}L\le\sqrt{u(v+w)}=\sqrt{(t-a)(b-t)}$. Put
-$r=\sqrt{u(v+w)}$ and $s=\sqrt{uv}\le r$. Then $uw=r^2-s^2=(r-s)(r+s)$ and $r+s\le2r\le u+v+w=L$
-by the AM--GM inequality, so $\frac{uw}L\le r-s$.
+It remains to see that $\sqrt{uv}+\frac{uw}{b-a}\le\sqrt{u(v+w)}=\sqrt{(t-a)(b-t)}$. Put
+$r=\sqrt{u(v+w)}$ and $s=\sqrt{uv}$, so $s\le r$ and $uw=r^2-s^2=(r-s)(r+s)$.
+By the AM--GM inequality $r+s\le2r=2\sqrt{u(v+w)}\le u+v+w=b-a$. Hence
+$\frac{uw}{b-a}\le r-s$, which is the claim.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:pot}]
@@ -414,35 +423,39 @@ two intervals have comparable lengths.
 \begin{lemma}\label{lem:B}
 If $a<t<b$, $b-a\le1$ and the two arms are comparable, $\frac12\le\frac{t-a}{b-t}\le2$, then
 \[
-\Delta(a,t,b)\le B:=3+\frac{9m}8 .
+\Delta(a,t,b)\le \rho:=3+\frac{9m}8 .
 \]
 \end{lemma}
 
 \begin{proof}
-With $u=t-a$ and $v=b-t$, Theorem~\ref{thm:chord} gives
+Put $u=t-a$ and $v=b-t$. For $B_2$ one can take $\sigma=1$, and $\Gamma_Q=\frac12\Gamma_R$, so
+Theorem~\ref{thm:chord} gives $\Gamma_Q(a,t,b)\le\frac m4(u+v)+\sqrt{uv}$. Hence
 \[
 \Delta(a,t,b)=\frac{u+v}{uv}\,\Gamma_Q(a,t,b)\le\frac m4\cdot\frac{(u+v)^2}{uv}+\frac{u+v}{\sqrt{uv}} .
 \]
-For $\frac12\le u/v\le2$ we have $(u+v)^2\le\frac92uv$, which gives
-$\Delta\le\frac98m+\frac3{\sqrt2}$.
+For $\frac12\le u/v\le2$ we have $(u+v)^2\le\frac92uv$, so the right side is at most
+$\frac98m+\frac3{\sqrt2}<3+\frac{9m}8$.
 \end{proof}
 
 \section{Large downward changes of cell slope}\label{sec:rare}
 
 Lemma~\ref{lem:B} bounds the increase between adjacent cell slopes on any grid.
 There is no corresponding pointwise lower bound. Periodicity forces the changes around
-a grid to sum to zero, and I use this to bound their mean square.
+a grid to sum to zero, and I use this to bound their mean square. From here to the end of
+Section~\ref{sec:main}, the greedy rule enters only through Lemma~\ref{lem:B} and, in
+Lemma~\ref{lem:count}, through the chord estimate. Section~\ref{sec:uc} reuses the argument
+for other kernels because of this.
 
 \subsection{Climbing back is slow}
 \begin{lemma}[chain]\label{lem:chain}
 Let $s>0$, $\alpha\in\mathbb R$ and $M\ge1$ an integer with $Ms\le1$. Then
 \[
-\Sl\bigl(\alpha+(M-1)s,\ \alpha+Ms\bigr)-\Sl(\alpha,\ \alpha+s)\le3B\log_2M .
+\Sl\bigl(\alpha+(M-1)s,\ \alpha+Ms\bigr)-\Sl(\alpha,\ \alpha+s)\le3\rho\log_2M .
 \]
 \end{lemma}
 
 Across $M$ cells there are $M-1$ moves. Applying Lemma~\ref{lem:B} at every move would
-cost $(M-1)B$. Pairing the interior cells allows the comparison to proceed on the grid
+cost $(M-1)\rho$. Pairing the interior cells allows the comparison to proceed on the grid
 of mesh $2s$.
 
 \begin{proof}
@@ -451,8 +464,8 @@ Lemma~\ref{lem:B} with equal arms give the bound. Suppose first that $M=2M'+2\ge
 Compare the first cell with the double cell $[\alpha+s,\alpha+3s]$. On the coarser grid
 the induction hypothesis compares this double cell with
 $[\alpha+(M-3)s,\alpha+(M-1)s]$. A final comparison takes the slope to the last fine cell
-(Figure~\ref{fig:chain}). The first and last comparisons cost at most $B$ each, so the
-total increase is at most $2B+3B\log_2 M'\le3B\log_2 M$.
+(Figure~\ref{fig:chain}). The first and last comparisons cost at most $\rho$ each, so the
+total increase is at most $2\rho+3\rho\log_2 M'\le3\rho\log_2 M$.
 
 \begin{figure}[H]
 \centering
@@ -464,52 +477,52 @@ Lemma~\ref{lem:B}. The horizontal arrows show the comparisons on the coarser gri
 
 If $M=2M'+3\ge5$ is odd, the last double cell is
 $[\alpha+(M-4)s,\alpha+(M-2)s]$. Two fine cells follow it, so one more comparison is needed.
-The total cost is at most $3B+3B\log_2 M'\le3B\log_2 M$.
+The total cost is at most $3\rho+3\rho\log_2 M'\le3\rho\log_2 M$.
 \end{proof}
 
 \subsection{Counting large drops}
 Fix $N\ge2$. For a grid index $x\in\mathbb Z$, the grid point is $x/N$ and the left and
 right cell slopes are $\Sl^-_{N,x}$ and $\Sl^+_{N,x}$. Write
 \[
-t_{N,x}=\Sl^+_{N,x}-\Sl^-_{N,x}
+d_{N,x}=\Sl^+_{N,x}-\Sl^-_{N,x}
 \]
-for their difference. By Lemma~\ref{lem:B}, $t_{N,x}\le B$. Periodicity gives
-$t_{N,x+N}=t_{N,x}$ and $\sum_{x=0}^{N-1}t_{N,x}=0$.
+for their difference. By Lemma~\ref{lem:B}, $d_{N,x}\le \rho$. Periodicity gives
+$d_{N,x+N}=d_{N,x}$ and $\sum_{x=0}^{N-1}d_{N,x}=0$.
+
+So large drops at some grid points must be balanced by increases across the stretches
+between them. Since the slope rises only logarithmically across a stretch
+(Lemma~\ref{lem:chain}), there cannot be many large drops.
 
 \begin{lemma}[tail]\label{lem:tail}
-For every $\lambda\ge0$, at most $N\,2^{-\lambda/(3B)}$ of the $t_{N,x}$, $0\le x<N$, are smaller than
+For every $\lambda\ge0$, at most $N\,2^{-\lambda/(3\rho)}$ of the $d_{N,x}$, $0\le x<N$, are smaller than
 $-\lambda$.
 \end{lemma}
 
 \begin{proof}
-Let $q_1<q_2<\dots<q_k$ be the grid indices in $[0,N)$ with $t_{N,x}<-\lambda$, assume $k\ge1$, and put
+Let $q_1<q_2<\dots<q_k$ be the grid indices in $[0,N)$ with $d_{N,x}<-\lambda$, assume $k\ge1$, and put
 $q_{k+1}=q_1+N$. The gaps $M_i=q_{i+1}-q_i$ add up to $N$. In the sum of the drops, the left
 slope at $q_{i+1}/N$ is paired with the right slope at $q_i/N$,
 \[
-\lambda k<\sum_{i=1}^k(-t_{N,q_i})=\sum_{i=1}^k\bigl(\Sl^-_{N,q_{i+1}}-\Sl^+_{N,q_i}\bigr).
+\lambda k<\sum_{i=1}^k(-d_{N,q_i})=\sum_{i=1}^k\bigl(\Sl^-_{N,q_{i+1}}-\Sl^+_{N,q_i}\bigr).
 \]
 (This uses $\Sl^-_{N,q_{k+1}}=\Sl^-_{N,q_1}$.) The $i$-th term compares the first and last of $M_i$ cells, from the cell just right of
 $q_i/N$ to the cell just left of $q_{i+1}/N$. Lemma~\ref{lem:chain} bounds it by
-$3B\log_2M_i$. By concavity of the logarithm,
-$\sum_i\log_2M_i\le k\log_2(N/k)$. Hence $\lambda<3B\log_2(N/k)$, that is,
-$k<N2^{-\lambda/(3B)}$.
+$3\rho\log_2M_i$. By concavity of the logarithm (Jensen's inequality with $\sum_iM_i=N$),
+$\sum_i\log_2M_i\le k\log_2(N/k)$. Hence $\lambda<3\rho\log_2(N/k)$, that is,
+$k<N2^{-\lambda/(3\rho)}$.
 \end{proof}
 
-So the drops at the marked points must be balanced by increases across the stretches between
-them, and since the slope increases only logarithmically across a stretch, there cannot be many
-large drops.
-
 \begin{corollary}\label{cor:l2}
-$\sum_{x=0}^{N-1}t_{N,x}^2\le55\,NB^2$.
+$\sum_{x=0}^{N-1}d_{N,x}^2\le55\,N\rho^2$.
 \end{corollary}
 
 \begin{proof}
-The positive parts contribute at most $NB^2$. For the negative parts put $\delta=3B$ and use
+The positive parts contribute at most $N\rho^2$. For the negative parts put $\delta=3\rho$ and use
 $y^2\le\sum_{i\ge0}(2i+1)\delta^2\,\mathbf 1[y>i\delta]$ for $y\ge0$. Indeed, rounding $y$
 up to $r\delta$ gives the sum of the first $r$ odd integers times $\delta^2$.
 By Lemma~\ref{lem:tail} the negative parts contribute at most
-$N\delta^2\sum_{i\ge0}(2i+1)2^{-i}=6N\delta^2=54NB^2$, using
-$\sum_{i\ge0}2^{-i}=\sum_{i\ge0}i2^{-i}=2$.
+$N\delta^2\sum_{i\ge0}(2i+1)2^{-i}=6N\delta^2=54N\rho^2$, since
+$\sum_{i\ge0}2^{-i}=\sum_{i\ge0}i2^{-i}=2$ gives $\sum_{i\ge0}(2i+1)2^{-i}=4+2$.
 \end{proof}
 
 \section{Bernoulli energy}\label{sec:main}
@@ -519,22 +532,22 @@ only a bounded number of points, so replacing $K$ by its cell average costs a bo
 in energy.
 
 \subsection{Summing over dyadic grids}
-Let $L_j$ be the piecewise-linear interpolant of $Q$ on the grid $2^{-j}\mathbb Z$, and let
+Let $Q_j$ be the piecewise-linear interpolant of $Q$ on the grid $2^{-j}\mathbb Z$, and let
 $F_j$ be the squared $L^2$ norm of its cell slopes.
 \[
-F_j=\int_0^1L_j'(t)^2\,dt=2^j\sum_{i=0}^{2^j-1}\Bigl(Q\bigl(\tfrac{i+1}{2^j}\bigr)-Q\bigl(\tfrac i{2^j}\bigr)\Bigr)^2 .
+F_j=\int_0^1Q_j'(t)^2\,dt=2^j\sum_{i=0}^{2^j-1}\Bigl(Q\bigl(\tfrac{i+1}{2^j}\bigr)-Q\bigl(\tfrac i{2^j}\bigr)\Bigr)^2 .
 \]
 Halve every cell of the grid of mesh $2^{-j}$. If $a$ and $b$ are the slopes of $Q$ on the two
 halves of a cell, then the slope on the whole cell is $\frac{a+b}2$, and
 \[
 \frac{a^2+b^2}2=\Bigl(\frac{a+b}2\Bigr)^2+\frac14(b-a)^2 .
 \]
-Here $b-a=t_{N,x}$ is the secant-slope increase at the midpoint $x/N$ of the cell, computed on the grid of
+Here $b-a=d_{N,x}$ is the secant-slope increase at the midpoint $x/N$ of the cell, computed on the grid of
 $N=2^{j+1}$ points. The midpoints are indexed by odd $x$ with $0\le x<N$. Integrating over
-each cell and summing gives $F_{j+1}=F_j+\frac1{2N}\sum_{x\text{ odd}}t_{N,x}^2$. Since $Q$ is periodic,
+each cell and summing gives $F_{j+1}=F_j+\frac1{2N}\sum_{x\text{ odd}}d_{N,x}^2$. Since $Q$ is periodic,
 $F_0=(Q(1)-Q(0))^2=0$. Corollary~\ref{cor:l2} gives, for every $J$,
 \begin{equation}\label{eq:FJ}
-F_J=\sum_{j<J}\frac1{2^{j+2}}\sum_{\substack{0\le x<2^{j+1}\\ x\text{ odd}}}t_{2^{j+1},x}^2\le\frac{55}2\,J\,B^2 .
+F_J=\sum_{j<J}\frac1{2^{j+2}}\sum_{\substack{0\le x<2^{j+1}\\ x\text{ odd}}}d_{2^{j+1},x}^2\le\frac{55}2\,J\,\rho^2 .
 \end{equation}
 This is the Haar expansion of $Q'$ through level $J$, with a bounded contribution
 at each level.
@@ -542,7 +555,7 @@ at each level.
 \subsection{Below the scale \texorpdfstring{$1/n$}{1/n}}
 Take $J\ge1$ with $n\le2^J$, for instance $J=\lceil\log_2n\rceil$ when $n\ge2$.
 It remains to
-compare $K$ with the step function $L_J'$, which on each cell of length $2^{-J}$ is the average of
+compare $K$ with the step function $Q_J'$, which on each cell of length $2^{-J}$ is the average of
 $K$ over that cell.
 
 \begin{lemma}\label{lem:count}
@@ -553,9 +566,10 @@ the points $x_1,\dots,x_n$.
 \begin{proof}
 Let $y$ be the midpoint of the arc and consider the second difference $Q(y+w)+Q(y-w)-2Q(y)$. It
 equals $\Gamma_R(y-w,y,y+w)$, so by Theorem~\ref{thm:chord} it is at most $(m+2)w$.
-The second difference integrates the second derivative against the tent $(w-|s-y|)_+$.
-A single summand has curvature $-1$ and a unit slope jump at each lift of $x_k$.
-This contributes $-w^2+(w-\delta_k)_+$, where $\delta_k$ is the circular distance from $y$
+The second difference integrates the second derivative against the tent $(w-|s-y|)_+$, which has
+height $w$ and integral $w^2$. A single summand has curvature $-1$ and a unit slope jump at each
+lift of $x_k$. The curvature contributes $-w^2$ and the jump contributes the height of the tent at
+$x_k$, so the summand contributes $-w^2+(w-\delta_k)_+$, where $\delta_k$ is the circular distance from $y$
 to $x_k$. Every point of the arc is within $w/2$ of $y$ and so
 contributes at least $w/2-w^2$, and every other point at least $-w^2$. So
 $\frac w2\cdot\#\{\text{points in the arc}\}\le(m+2)w+nw^2$, and the claim follows from $nw\le1$.
@@ -564,7 +578,7 @@ $\frac w2\cdot\#\{\text{points in the arc}\}\le(m+2)w+nw^2$, and the claim follo
 Let $u<v$ lie in the same closed cell of length $w=2^{-J}$. Applying \eqref{eq:arc} to the arc
 $(u,v]$, Lemma~\ref{lem:count} gives $-1\le-nw\le K(v)-K(u)\le2m+6$. So $K$ varies by at most
 $2m+7$ on each closed cell, and it differs from its average there by at most $2m+7$. Thus
-$|K-L_J'|\le2m+7$, and with $K^2\le2L_J'^2+2(K-L_J')^2$,
+$|K-Q_J'|\le2m+7$, and with $K^2\le2Q_J'^2+2(K-Q_J')^2$,
 \[
 \int_0^1K^2\le2F_J+2(2m+7)^2 .
 \]
@@ -592,9 +606,9 @@ infinitely many prefix lengths.
 The energy bound \eqref{eq:mainB2} was proved in Section~\ref{sec:main}, and the arc bound
 above. The potential bound for $n\ge m$ is Theorem~\ref{thm:pot} with $\sigma=1$. For the
 orders of growth, note that $J\le2\log_2n$ for $n\ge2$, $3+\frac{9m}8\le3(m+1)$ and
-$2m+7\le7(m+1)$. If $n<m$, the $n$ points belong to the initial list, so $E_n\le n^2/6$,
-$\|P_n\|_\infty\le n/6$, and every count error is at most $n$. These are smaller than the
-stated bounds.
+$2m+7\le7(m+1)$. If $n<m$, the $n$ points belong to the initial list, so $E_n\le n^2/6<m^2/6$,
+$\|P_n\|_\infty\le n/6<1+\frac m2$, and every count error is at most $n<m$. Since $\log n\ge\log2$,
+these are within the stated orders.
 \end{proof}
 
 \section{Uniformly convex kernels}\label{sec:uc}
@@ -605,29 +619,47 @@ of these same points to measure discrepancy. The chord estimate applies
 to $-P_n^f$, so the first task is to transfer its bound to the
 adjacent-secant increases of $Q$.
 
-Write $f=\frac c2 B_2+g$. The approximation below expresses the
-contribution of $g$ as a nonnegative combination of differences between
-$Q$ and translates of $Q$. Fix the two secant lengths and translate
-the three endpoints around the circle. Where the secant increase of
-$Q$ is largest, each of those differences has nonnegative secant
-increase. There the estimate for $-P_n^f$ bounds $c$ times the
-Bernoulli secant increase. The argument of Section~\ref{sec:main} then
-bounds $E_n(B_2)$, which in turn bounds $E_n(f)$.
+The plan has three parts. First, the argument of Sections~\ref{sec:rare}
+and~\ref{sec:main} needs only a bound on the secant-slope increases of $Q$
+(Proposition~\ref{prop:HT}). Second, write $f=\frac c2B_2+g$ with $g$ convex. Then
+$-P_n^f=cQ-P_n^g$, so the chord estimate for $f$ bounds $c$ times a secant increase of $Q$
+plus the same secant increase of $-P_n^g$. The second term has no sign in general.
+
+The key observation is that a convex kernel $g$ is, up to a constant, a nonnegative mixture
+of corner kernels $\kappa_s$ (Figure~\ref{fig:corner}), and each corner kernel is half the
+difference of two translates of $B_2$. So $-P_n^g$ is a nonnegative combination of the
+differences $Q-Q(\cdot-s)$ between $Q$ and its own translates. Keep the two arm lengths of a
+secant fixed and slide the secant around the circle. At the position where the secant
+increase of $Q$ is largest, it is at least the secant increase of every translate of $Q$, so
+the secant increase of $-P_n^g$ is nonnegative there. At that position the chord estimate
+for $f$ bounds $c$ times the secant increase of $Q$. Since the position is the worst one, the
+bound holds everywhere (Lemma~\ref{lem:ucHT}). Third, the energy of $f$ is at most a constant
+times the Bernoulli energy of the same points (Lemma~\ref{lem:Ecomp}).
+
+\begin{figure}[ht]
+\centering
+\input{fig_corner}
+\caption{Corner kernels on one period: $\kappa_{0.3}$ (solid) and $\kappa_{0.7}$ (dashed).
+Each is affine except for a slope increase of one at $s$, and takes equal values at $0$ and $1$.
+A periodic convex kernel whose slope increases by $a_j$ at $s_j$ is, up to a constant,
+$\sum_ja_j\kappa_{s_j}$.}
+\label{fig:corner}
+\end{figure}
 
 \subsection{Energy from secant increases}
 \begin{proposition}\label{prop:HT}
-Let $x_1,\dots,x_n$ be any points, and suppose that $\Delta(a,t,b)\le B'$ for all $a<t<b$ with
-$b-a\le1$ and $\frac12\le\frac{t-a}{b-t}\le2$, where $B'>0$. If $J\ge1$ and $n\le2^J$, then
+Let $x_1,\dots,x_n$ be any points, and suppose that $\Delta(a,t,b)\le \rho'$ for all $a<t<b$ with
+$b-a\le1$ and $\frac12\le\frac{t-a}{b-t}\le2$, where $\rho'>0$. If $J\ge1$ and $n\le2^J$, then
 \[
-E_n\le110\,J\,B'^2+4(2B'+3)^2 .
+E_n\le110\,J\,\rho'^2+4(2\rho'+3)^2 .
 \]
 \end{proposition}
 
 \begin{proof}
 Sections~\ref{sec:rare} and~\ref{sec:main} use the greedy rule only through Lemma~\ref{lem:B}, and
 through the chord estimate in Lemma~\ref{lem:count}. In the latter, the second difference
-$Q(y+w)+Q(y-w)-2Q(y)=w\,\Delta(y-w,y,y+w)$ is now at most $B'w$, so the same argument bounds the
-number of points in an arc of length $w$ by $2B'+2$, and $K$ varies by at most $2B'+3$ on each
+$Q(y+w)+Q(y-w)-2Q(y)=w\,\Delta(y-w,y,y+w)$ is now at most $\rho'w$, so the same argument bounds the
+number of points in an arc of length $w$ by $2\rho'+2$, and $K$ varies by at most $2\rho'+3$ on each
 cell. The rest of the proof is unchanged.
 \end{proof}
 
@@ -646,11 +678,12 @@ $A=\sum_j a_j$. Then
 \[
 -P_n^g(t)=A Q(t)-\sum_j a_jQ(t-s_j).
 \]
-Let $T$ be a linear operation on functions that commutes with translations, such as
-$D_hF(t)=(F(t+h)-F(t))/h$ for fixed $h>0$, or $F\mapsto\Delta_F(a+\tau,t+\tau,b+\tau)$ (as a
-function of $\tau$) for fixed $a<t<b$. If $L\le TQ\le M$ everywhere, then
+Let $\mathcal S$ be a linear operation on functions that commutes with translations, such as
+$D_hF(t)=(F(t+h)-F(t))/h$ for fixed $h>0$, or the secant increase with fixed arms,
+$\mathcal SF(\tau)=\Delta_F(a+\tau,t+\tau,b+\tau)$ for fixed $a<t<b$. If
+$\mu_-\le\mathcal SQ\le\mu_+$ everywhere, then
 \[
- A\bigl(TQ-M\bigr)\le T(-P_n^g)\le A\bigl(TQ-L\bigr).
+ A\bigl(\mathcal SQ-\mu_+\bigr)\le \mathcal S(-P_n^g)\le A\bigl(\mathcal SQ-\mu_-\bigr).
 \]
 \end{lemma}
 
@@ -660,8 +693,8 @@ Expanding the two Bernoulli polynomials on either side of $s$ gives
 \kappa_s(u)=\frac{s-s^2}{2}+(s-1)u+(u-s)_+ \qquad(0\le u\le1),
 \]
 where $v_+=\max(v,0)$. Summing the defining difference of translates over
-the list gives the identity. Applying $T$, each shifted copy $TQ(\cdot-s_j)$ lies between $L$ and
-$M$, and the weights $a_j$ are nonnegative, which gives both bounds.
+the list gives the identity. Applying $\mathcal S$, each shifted copy $\mathcal SQ(\cdot-s_j)$ lies
+between $\mu_-$ and $\mu_+$, and the weights $a_j$ are nonnegative, which gives both bounds.
 \end{proof}
 
 \begin{lemma}[approximation]\label{lem:approx}
@@ -687,7 +720,7 @@ has the same slope jumps as $g_N$. Their difference is affine on $[0,1]$
 and has equal endpoint values, so it is a constant $C_N$. Thus
 $g=g_N+C_N$ at the grid points. Each corner kernel is $1$-Lipschitz on
 $[0,1]$, so between grid points the error is at most
-$(\sigma+2\sigma)/N$. Periodicity gives the bound on $\mathbb R$.
+$(\sigma+2\sigma)/N$. Periodicity extends the bound from $[0,1]$ to all of $\mathbb R$.
 If $g$ has mean zero, integrating the approximation gives $|C_N|\le3\sigma/N$ because
 each corner kernel has mean zero. Thus $g_N\to g$ uniformly in this case.
 \end{proof}
@@ -695,26 +728,30 @@ each corner kernel has mean zero. Thus $g_N\to g$ uniformly in this case.
 
 \begin{lemma}\label{lem:ucHT}
 The Bernoulli secant increases $\Delta_Q$ satisfy the hypothesis of
-Proposition~\ref{prop:HT} with $B'=\frac{2\sigma B}c>0$, where $B=3+\frac{9m}8$.
+Proposition~\ref{prop:HT} with $\rho'=\frac{2\sigma \rho}c>0$, where $\rho=3+\frac{9m}8$.
 \end{lemma}
 
 \begin{proof}
 Convexity and periodicity of $g=f-\frac c2 B_2$ give $g(w)\le g(0)$ on $[0,1]$.
 Thus $f(0)-\sigma w\le f(w)\le f(0)-\frac c2w(1-w)$, so $\sigma\ge c/2$ by taking
-$w\downarrow0$. In particular $B'>0$.
+$w\downarrow0$. In particular $\rho'>0$.
 
-Fix $a<t<b$ with $b-a\le1$ and comparable arms. Write
-$TF(\tau)=\Delta_F(a+\tau,t+\tau,b+\tau)$ for the secant increase with these arms.
-Since $-P_n^f=cQ-P_n^g$, the chord estimate for $f$ and the calculation in
-Lemma~\ref{lem:B} give
+Fix $a<t<b$ with $b-a\le1$ and comparable arms, and write
+$\mathcal SF(\tau)=\Delta_F(a+\tau,t+\tau,b+\tau)$ for the secant increase with these arms.
+The computation in the proof of Lemma~\ref{lem:B}, with $\sigma$ in place of $1$, turns the
+chord estimate for $f$ into $\mathcal S(-P_n^f)\le\frac94\sigma m+\frac{6\sigma}{\sqrt2}\le2\sigma\rho$.
+Since $-P_n^f=cQ-P_n^g$,
 \[
-c\,TQ+T(-P_n^g)=T(-P_n^f)\le2\sigma B.
+c\,\mathcal SQ+\mathcal S(-P_n^g)=\mathcal S(-P_n^f)\le2\sigma \rho .
 \]
-The continuous periodic function $TQ$ attains its maximum at some $\tau_0$. Each shifted
-$TQ$ is at most $TQ(\tau_0)$ there, so Lemma~\ref{lem:pq} gives
-$T(-P_n^{g_N})(\tau_0)\ge0$. This persists in the limit by Lemma~\ref{lem:approx},
-since $T$ kills constants and the arms are fixed. Hence $c\,TQ(\tau_0)\le2\sigma B$,
-which gives the bound on $\Delta_Q(a,t,b)=TQ(0)$.
+The continuous periodic function $\mathcal SQ$ attains its maximum $\mu_+$ at some $\tau_0$.
+Lemma~\ref{lem:pq}, applied to the approximations $g_N$ of Lemma~\ref{lem:approx}, gives
+\[
+\mathcal S(-P_n^{g_N})(\tau_0)\ge A\bigl(\mathcal SQ(\tau_0)-\mu_+\bigr)=0 .
+\]
+As $N\to\infty$, $g_N+C_N\to g$ uniformly, and $\mathcal S$ ignores additive constants and has fixed
+arms, so $\mathcal S(-P_n^g)(\tau_0)\ge0$. Hence $c\,\mu_+\le2\sigma\rho$, and in particular
+$\Delta_Q(a,t,b)=\mathcal SQ(0)\le\mu_+\le2\sigma\rho/c$.
 \end{proof}
 
 \subsection{Comparing energies}
@@ -730,16 +767,23 @@ $\kappa_s=\frac12(B_2-B_2(\cdot-s))$,
 E_n(\kappa_s)=\frac12\Bigl(E_n-\sum_{k,\ell}B_2(x_k-x_\ell-s)\Bigr),\qquad
 \sum_{k,\ell}B_2(x_k-x_\ell-s)=2\int_0^1K(t)K(t-s)\,dt ,
 \]
-the second identity by the pair formula used for \eqref{eq:EK}. By the Cauchy--Schwarz inequality
+the second identity by expanding the product into pairs, exactly as in the proof of
+\eqref{eq:EK}. By the Cauchy--Schwarz inequality
 and periodicity, the integral is at least $-\int_0^1K^2=-\frac12E_n$, so $E_n(\kappa_s)\le E_n$.
 Hence $E_n(g_N)\le(\sum_ja_j)E_n\le2\sigma E_n$. Since $g$ has mean zero,
 Lemma~\ref{lem:approx} gives uniform convergence, so $E_n(g)\le2\sigma E_n$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-By Lemma~\ref{lem:ucHT} and Proposition~\ref{prop:HT},
-$E_n\le110J(2\sigma B/c)^2+4(4\sigma B/c+3)^2$, and Lemma~\ref{lem:Ecomp} gives the bound for
-$E_n(f)$. Section~\ref{sec:main} gives the Bernoulli case directly.
+Let $n\ge\max(m,2)$ and $J=\lceil\log_2n\rceil$. By Lemma~\ref{lem:ucHT} and
+Proposition~\ref{prop:HT}, $E_n\le110J(2\sigma \rho/c)^2+4(4\sigma \rho/c+3)^2$, and
+Lemma~\ref{lem:Ecomp} gives the explicit bound
+\[
+E_n(f)\le\Bigl(\frac c2+2\sigma\Bigr)\Bigl(110\,J\Bigl(\frac{2\sigma \rho}c\Bigr)^2
++4\Bigl(\frac{4\sigma \rho}c+3\Bigr)^2\Bigr),\qquad \rho=3+\frac{9m}8 .
+\]
+For $2\le n<m$ note that $f$ takes values in $[f(0)-\frac\sigma2,f(0)]$ and has mean zero, so
+$|f|\le\frac\sigma2$ and $E_n(f)\le\frac{\sigma m^2}2$.
 \end{proof}
 
 \section{Kernels that are convex up to a smooth perturbation}\label{sec:nc}
@@ -747,20 +791,27 @@ $E_n(f)$. Section~\ref{sec:main} gives the Bernoulli case directly.
 Throughout this section $f=F+p$ is as in Theorem~\ref{thm:nc}, and $R=-P_n^F$ is the
 negative potential of the convex part. I write $S_n(k)=\sum_{j\le n}e^{2\pi ikx_j}$, so that
 $E_n(f)=\sum_{k\ge1}2c_k|S_n(k)|^2$. The proof has three steps.
-\begin{enumerate}
-\item The greedy point maximises $-P_n^f=R-P_n^p$ rather than $R$. If the perturbing
+
+\smallskip\noindent\emph{Step 1.} The greedy point maximises $-P_n^f=R-P_n^p$ rather than $R$. If the perturbing
 potential $P_n^p$ has curvature at most $H$, the chord estimate for $R$ survives with an
 error $\frac H2(t-a)(b-t)$ (Section~\ref{sec:nc-chord}).
-\item The counting argument of Section~\ref{sec:rare} then bounds the mean square of the
+
+\smallskip\noindent\emph{Step 2.} The counting argument of Section~\ref{sec:rare} then bounds the mean square of the
 second differences of $R$ at mesh $1/N$ by a constant plus $O(H^2/N)$. On the Fourier side
 this bounds the energy in each band of frequencies $\Omega\le k<2\Omega$ by a constant plus
 $O(H^2/\Omega)$ (Sections~\ref{sec:nc-moment} and~\ref{sec:nc-band}).
-\item The curvature is controlled by the energy, $H^2\lesssim\max_{j\le n}E_j(f)$. Summing
+
+\smallskip\noindent\emph{Step 3.} The curvature is controlled by the energy, $H^2\lesssim\max_{j\le n}E_j(f)$. Summing
 the bands above a large cutoff makes the coefficient of $H^2$ small. Below the cutoff I use
 that the minimum of $P_n^f$ is shallow just before a step that increases the energy, which
 bounds the low Fourier coefficients. The curvature error can then be absorbed into the
 largest energy so far (Section~\ref{sec:nc-record}).
-\end{enumerate}
+
+\smallskip
+This looks circular: the energy bounds the curvature, and the curvature bounds the energy.
+It closes because at every step where the energy grows the bound has the form
+$E_n(f)\le C+O(\log n)+\frac12E^*_n$, where $E^*_n$ is the largest energy so far. The factor
+$\frac12<1$ lets $E^*_n$ be absorbed.
 
 \subsection{The chord estimate with a perturbation}\label{sec:nc-chord}
 The greedy point $x$ maximises $R-P_n^p$. Its chord gap for $R-P_n^p$
@@ -781,55 +832,60 @@ Multiplying by $\frac1{t-a}+\frac1{b-t}$ as in Lemma~\ref{lem:B}, the three term
 most $\frac94\sigma m$, $2\sigma\cdot\frac3{\sqrt2}<5\sigma$ and $\frac H2(b-a)$ when the two
 arms are comparable. So the secant increases of $R$ satisfy
 \begin{equation}\label{eq:nc-secant}
-\Delta_R(a,t,b)\le B_F+\eta\,(b-a),\qquad B_F=\tfrac94\sigma m+5\sigma,\quad \eta=\tfrac H2,
+\Delta_R(a,t,b)\le \rho_F+\eta\,(b-a),\qquad \rho_F=\tfrac94\sigma m+5\sigma,\quad \eta=\tfrac H2,
 \end{equation}
 whenever $\frac12\le\frac{t-a}{b-t}\le2$ and $b-a\le1$.
 
 \subsection{Slope changes with a curvature error}\label{sec:nc-moment}
-Put $\beta=B_F+1$. Consider a grid of $N\ge2$ equal cells with an arbitrary origin, and let
-$t_{N,x}$ be the change of cell slope of $R$ at its $x$-th grid point, as in
+Put $\gamma=\rho_F+1$. Consider a grid of $N\ge2$ equal cells with an arbitrary origin, and let
+$d_{N,x}$ be the change of cell slope of $R$ at its $x$-th grid point, as in
 Section~\ref{sec:rare}. These changes still sum to zero over a period, but each now carries a
 curvature error. I bound their sum of squares in three steps.
 
 \emph{Sums of drops.} Subtracting $\eta t^2$ removes the linear term from
 \eqref{eq:nc-secant}, because the secant increase of $\eta t^2$ is exactly $\eta(b-a)$. So
-Lemma~\ref{lem:chain} applies to $R-\eta t^2$ on every stretch of cells, with $B_F\le\beta$ in
-place of $B$. Restoring $\eta t^2$ changes the difference between the last and first cell
+Lemma~\ref{lem:chain} applies to $R-\eta t^2$ on every stretch of cells, with $\rho_F\le\gamma$ in
+place of $\rho$. Restoring $\eta t^2$ changes the difference between the last and first cell
 slopes of a stretch of $M$ cells by $2\eta(M-1)/N$. Mark $k\ge1$ grid points in one period and
 sum over the $k$ cyclic stretches between consecutive marked points, as in the proof of
 Lemma~\ref{lem:tail}. The stretch lengths add up to $N$, so the curvature terms add up to at
 most $2\eta$, and
 \begin{equation}\label{eq:nc-drops}
-\sum_{x\ \mathrm{marked}}(-t_{N,x})\le3\beta k\log_2\frac Nk+2\eta .
+\sum_{x\ \mathrm{marked}}(-d_{N,x})\le3\gamma k\log_2\frac Nk+2\eta .
 \end{equation}
 
 \emph{Counting large drops.} Fix $\lambda>0$ and mark the $k$ grid points with
-$t_{N,x}<-\lambda$. If $k\ge1$, the left side of \eqref{eq:nc-drops} exceeds $k\lambda$. Either
-$2\eta\ge k\lambda/2$, so that $k\le4\eta/\lambda$, or $k\lambda/2<3\beta k\log_2(N/k)$, so that
-$k<N2^{-\lambda/(6\beta)}$. Hence
+$d_{N,x}<-\lambda$. If $k\ge1$, the left side of \eqref{eq:nc-drops} exceeds $k\lambda$. Either
+$2\eta\ge k\lambda/2$, so that $k\le4\eta/\lambda$, or $k\lambda/2<3\gamma k\log_2(N/k)$, so that
+$k<N2^{-\lambda/(6\gamma)}$. Hence
 \[
-\#\{x:t_{N,x}<-\lambda\}\le\frac{4\eta}\lambda+N2^{-\lambda/(6\beta)} .
+\#\{x:d_{N,x}<-\lambda\}\le\frac{4\eta}\lambda+N2^{-\lambda/(6\gamma)} .
 \]
 Marking a single point in \eqref{eq:nc-drops} shows that no drop exceeds
-$X=3\beta\log_2N+2\eta$.
+$X=3\gamma\log_2N+2\eta$.
 
 \emph{Sum of squares.} Writing $y^2=\int_0^y2\lambda\,d\lambda$ for each negative part
-$y=(t_{N,x})_-$ and using the count,
+$y=(d_{N,x})_-$ and using the count,
 \[
-\sum_x(t_{N,x})_-^2=\int_0^X2\lambda\,\#\{x:t_{N,x}<-\lambda\}\,d\lambda
-\le8\eta X+2N\int_0^\infty\lambda\,2^{-\lambda/(6\beta)}\,d\lambda
-=8\eta X+\frac{72N\beta^2}{(\log2)^2}.
+\sum_x(d_{N,x})_-^2=\int_0^X2\lambda\,\#\{x:d_{N,x}<-\lambda\}\,d\lambda
+\le8\eta X+2N\int_0^\infty\lambda\,2^{-\lambda/(6\gamma)}\,d\lambda
+=8\eta X+\frac{72N\gamma^2}{(\log2)^2}.
 \]
-To simplify, use $\log2\ge\frac23$, so that $72/(\log2)^2\le162$, and $\log_2N\le3\sqrt N$, which
-follows from $\log N=2\log\sqrt N\le2(\sqrt N-1)$. Then
-$8\eta X=24\eta\beta\log_2N+16\eta^2\le72\eta\beta\sqrt N+16\eta^2\le36N\beta^2+52\eta^2$, and
+Only the shape $C(N\gamma^2+\eta^2)$ of this bound matters below; the explicit constants come
+out as follows. Since $\log2\ge\frac23$, the second term is at most $162N\gamma^2$. For the first,
+$X=3\gamma\log_2N+2\eta$, and $\log_2N\le3\sqrt N$ because $\log N=2\log\sqrt N\le2(\sqrt N-1)$
+and $1/\log2\le\frac32$. So
 \[
-\sum_x(t_{N,x})_-^2\le198N\beta^2+52\eta^2 .
+8\eta X\le72\eta\gamma\sqrt N+16\eta^2\le36N\gamma^2+52\eta^2 ,
 \]
-The positive parts are at most $\beta+2\eta/N$ by \eqref{eq:nc-secant} with arms $1/N$, so their
-squares sum to at most $2N\beta^2+8\eta^2/N\le2N\beta^2+4\eta^2$. Altogether
+where the last step is $2\,(6\gamma\sqrt N)(6\eta)\le36N\gamma^2+36\eta^2$. Hence
+\[
+\sum_x(d_{N,x})_-^2\le198N\gamma^2+52\eta^2 .
+\]
+The positive parts are at most $\gamma+2\eta/N$ by \eqref{eq:nc-secant} with arms $1/N$, so their
+squares sum to at most $2N\gamma^2+8\eta^2/N\le2N\gamma^2+4\eta^2$. Altogether
 \begin{equation}\label{eq:nc-moment}
-\sum_x t_{N,x}^2\le200N\beta^2+56\eta^2 .
+\sum_x d_{N,x}^2\le200N\gamma^2+56\eta^2 .
 \end{equation}
 
 \subsection{Energy in a dyadic band}\label{sec:nc-band}
@@ -837,7 +893,7 @@ The change of cell slope at a grid point $t$ is the second difference
 $D_NR(t)=N\bigl(R(t+\tfrac1N)+R(t-\tfrac1N)-2R(t)\bigr)$. Averaging \eqref{eq:nc-moment} over the
 origin of the grid in $[0,1/N)$, each grid point sweeps out one cell, so
 \[
-\int_0^1(D_NR)^2\le200\beta^2+\frac{56\eta^2}N .
+\int_0^1(D_NR)^2\le200\gamma^2+\frac{56\eta^2}N .
 \]
 On the Fourier side, $D_N$ multiplies the $k$-th coefficient by $-4N\sin^2(\pi k/N)$. Its
 absolute value is at least $16k^2/N$ for $|k|\le N/2$, because $\sin y\ge2y/\pi$ on $[0,\pi/2]$.
@@ -848,55 +904,57 @@ for $k\ge\Omega_0$. Take $N=8\Omega$ with $\Omega\ge\Omega_0$. For $\Omega\le k<
 |\widehat{D_NR}(k)|\ge\frac{16k^2}N\cdot\frac a{2k^2}\,|S_n(k)|=\frac a\Omega\,|S_n(k)| .
 \]
 In this band $c_k\le b/\Omega^2$, so $2c_k|S_n(k)|^2\le\frac{2b}{a^2}|\widehat{D_NR}(k)|^2$.
-Parseval's identity over both signs of $k$ gives
+Put $U=200b\gamma^2/a^2$ and $V=7b/(4a^2)$. Parseval's identity over both signs of $k$, and
+$\eta=H/2$, give
 \begin{equation}\label{eq:nc-band}
 e_\Omega:=\sum_{\Omega\le k<2\Omega}2c_k|S_n(k)|^2
 \le\frac b{a^2}\int_0^1(D_NR)^2\le U+\frac{VH^2}\Omega ,
 \end{equation}
-where $U=200b\beta^2/a^2$ and $V=7b/(4a^2)$, using $\eta=H/2$.
 
 \subsection{The record argument}\label{sec:nc-record}
 \emph{Curvature from energy.} The estimates above need one curvature bound $H$ for all
-the potentials $P_j^p$ with $j<n$. Write $M_n=\max_{0\le j\le n}E_j(f)$. Since
-$E_j(f)\ge2c_k|S_j(k)|^2\ge(2a/k^2)|S_j(k)|^2$, we have $|S_j(k)|\le k\sqrt{M_n/(2a)}$ for
+the potentials $P_j^p$ with $j<n$. Write $E^*_n=\max_{0\le j\le n}E_j(f)$ for the largest energy so far. Since
+$E_j(f)\ge2c_k|S_j(k)|^2\ge(2a/k^2)|S_j(k)|^2$, we have $|S_j(k)|\le k\sqrt{E^*_n/(2a)}$ for
 $j\le n$. Differentiating the Fourier series of $P_j^p$ twice gives
 \[
 \bigl\|(P_j^p)''\bigr\|_\infty
-\le\sum_{k\ge1}2(2\pi k)^2|\widehat p(k)|\,|S_j(k)|\le\Lambda\sqrt{M_n},\qquad
+\le\sum_{k\ge1}2(2\pi k)^2|\widehat p(k)|\,|S_j(k)|\le\Lambda\sqrt{E^*_n},\qquad
 \Lambda=\frac{8\pi^2}{\sqrt{2a}}\sum_{k\ge1}k^3|\widehat p(k)| .
 \]
-So I take $H=\Lambda\sqrt{M_n}$.
+So I take $H=\Lambda\sqrt{E^*_n}$.
 
 \emph{The energy before a growing step.} Let $n\ge\max(m,1)$ and suppose that
 $E_{n+1}(f)>E_n(f)$. Since $E_{n+1}(f)-E_n(f)=f(0)+2\min P_n^f$, the minimum is shallow:
 $\min P_n^f>-\frac12f(0)$. The function $P_n^f-\min P_n^f$ is nonnegative with integral
 $-\min P_n^f$, so every Fourier coefficient of $P_n^f$ has absolute value less than
 $\frac12f(0)$, that is, $c_k|S_n(k)|<\frac12f(0)$. Fix an integer $\Omega_1\ge\Omega_0$ and
-split the frequencies into three ranges.
+split the frequencies into three ranges: low frequencies, controlled by the shallow minimum;
+frequencies up to $n^2$, controlled by the band estimate; and higher frequencies, which are
+small because $|S_n(k)|\le n$.
 \begin{itemize}
 \item Frequencies $k<\Omega_1$ contribute at most
 $\sum_{k<\Omega_1}\frac{f(0)^2}{2c_k}\le\frac{f(0)^2}{2a}\sum_{k<\Omega_1}k^2$.
 \item The dyadic bands starting at $\Omega=2^i\Omega_1\le n^2$ cover the frequencies from
 $\Omega_1$ to $n^2$. There are at most $1+2\log_2n$ of them, and by \eqref{eq:nc-band} they
-contribute at most $U(1+2\log_2n)+VH^2\sum_\Omega\frac1\Omega\le U(1+2\log_2n)+\frac{2V\Lambda^2M_n}{\Omega_1}$.
+contribute at most $U(1+2\log_2n)+VH^2\sum_\Omega\frac1\Omega\le U(1+2\log_2n)+\frac{2V\Lambda^2E^*_n}{\Omega_1}$.
 \item Frequencies $k>n^2$ contribute at most $2n^2\sum_{k>n^2}c_k\le2b$, since $|S_n(k)|\le n$.
 \end{itemize}
 Choose $\Omega_1$ so large that $2V\Lambda^2/\Omega_1\le\frac12$, and let $C_1$ be the sum of
 $\frac{f(0)^2}{2a}\sum_{k<\Omega_1}k^2$, $U$ and $2b$. Then
 \begin{equation}\label{eq:nc-record}
-E_n(f)\le C_1+2U\log_2n+\tfrac12M_n
+E_n(f)\le C_1+2U\log_2n+\tfrac12E^*_n
 \end{equation}
 whenever $n\ge\max(m,1)$ and the next step increases the energy.
 
 \emph{Conclusion.} Since $|f|\le f(0)$, every list of $j$ points has $E_j(f)\le j^2f(0)$.
 Enlarge $C_1$ so that $C_1\ge\max(m,1)^2f(0)$. Let $n\ge2$ and let $j+1\le n$ be the first index
-with $E_{j+1}(f)=M_n$. If $j+1\le\max(m,1)$, then $M_n\le C_1$. Otherwise $j\ge\max(m,1)$ and
+with $E_{j+1}(f)=E^*_n$. If $j+1\le\max(m,1)$, then $E^*_n\le C_1$. Otherwise $j\ge\max(m,1)$ and
 the step from $j$ to $j+1$ increases the energy, by at most $f(0)$ because $\min P_j^f\le0$.
-Applying \eqref{eq:nc-record} at $j$, with $M_j\le M_n$ and $\log_2j\le\log_2n$,
+Applying \eqref{eq:nc-record} at $j$, with $E^*_j\le E^*_n$ and $\log_2j\le\log_2n$,
 \[
-M_n\le E_j(f)+f(0)\le C_1+f(0)+2U\log_2n+\tfrac12M_n .
+E^*_n\le E_j(f)+f(0)\le C_1+f(0)+2U\log_2n+\tfrac12E^*_n .
 \]
-In both cases $E_n(f)\le M_n\le2C_1+2f(0)+4U\log_2n$. This is the energy bound of
+In both cases $E_n(f)\le E^*_n\le2C_1+2f(0)+4U\log_2n$. This is the energy bound of
 Theorem~\ref{thm:nc} with $A_0=2C_1+2f(0)$ and $A_1=4U$.
 
 \emph{The potential.} The Cauchy--Schwarz inequality gives
@@ -906,12 +964,13 @@ Theorem~\ref{thm:nc} with $A_0=2C_1+2f(0)$ and $A_1=4U$.
 \]
 
 \subsection{Without convexity}
-For a general kernel with two-sided coefficient bounds I can only prove a power bound. It uses
-greediness once more, through the Fejér kernel.
+For a general kernel with two-sided coefficient bounds I can only prove a power bound. It shows
+that convexity is not needed for sublinear energy, and it uses greediness once more, through the
+Fejér kernel.
 
 \begin{proposition}\label{prop:full}
 Let $f(t)=\sum_{k\ge1}2c_k\cos(2\pi kt)$ with $a/k^2\le c_k\le b/k^2$. Every greedy sequence for $f$
-from an arbitrary list of $m$ points satisfies, for $n\ge1$,
+from $m$ points satisfies, for $n\ge1$,
 \[
 E_n(f)\le 2m^2f(0)+f(0)+\Bigl(2b\,(3+\ln n)+\frac{f(0)^2}a\Bigr)n^{3/4},
 \qquad \|P_n^f\|_\infty\le\sqrt{f(0)E_n(f)} .
@@ -919,27 +978,28 @@ E_n(f)\le 2m^2f(0)+f(0)+\Bigl(2b\,(3+\ln n)+\frac{f(0)^2}a\Bigr)n^{3/4},
 \end{proposition}
 
 \begin{proof}
-Fix $M\ge1$ and let $v_k=\frac{M+1-k}{M+1}$ for $k\le M$ and $v_k=0$ for $k>M$. These are the
+Fix $L\ge1$ and let $v_k=\frac{L+1-k}{L+1}$ for $k\le L$ and $v_k=0$ for $k>L$. These are the
 Fourier coefficients of the Fejér kernel, which is nonnegative. Hence, if $x$ minimises
 $P_n^f$, then $P_n^f(x)$ is at most the Fejér average of $P_n^f$ around $x$, which is
 $\sum_kv_k\theta_k$ where $\theta_k$ is the contribution of frequency $k$ to $P_n^f(x)$. Split the energy as
 $E_n=\sum_kv_ke_k+W_n$ with $e_k=2c_k|S_n(k)|^2$. Adding $x$ changes $e_k$ by $2c_k+2\theta_k$, so
 \[
-W_{n+1}-W_n=\sum_k2c_k(1-v_k)+2\Bigl(P_n^f(x)-\sum_kv_k\theta_k\Bigr)\le r_M:=\sum_k2c_k(1-v_k).
+W_{n+1}-W_n=\sum_k2c_k(1-v_k)+2\Bigl(P_n^f(x)-\sum_kv_k\theta_k\Bigr)\le r_L:=\sum_k2c_k(1-v_k).
 \]
-Since $1-v_k=\frac k{M+1}$ for $k\le M$, comparing with $b/k^2$ gives
-$r_M\le2b(3+\ln M)/(M+1)$.
+Since $1-v_k=\frac k{L+1}$ for $k\le L$, comparing with $b/k^2$ gives
+$r_L\le2b(3+\ln L)/(L+1)$.
 
 Now look at a step where the energy grows. As in the record argument, the minimum is shallow,
-$c_k|S_n(k)|\le\frac12f(0)$, so $\sum_{k\le M}v_ke_k\le\sum_{k\le M}f(0)^2/c_k\le M^3f(0)^2/a$. Together
-with $W_n\le W_m+nr_M$ and $W_m\le E_m\le2m^2f(0)$, this bounds the energy after every growing step,
-and hence at all times. The choice $M=\lfloor n^{1/4}\rfloor$ gives the stated bound.
+$c_k|S_n(k)|\le\frac12f(0)$, so $\sum_{k\le L}v_ke_k\le\sum_{k\le L}f(0)^2/c_k\le L^3f(0)^2/a$. Together
+with $W_n\le W_m+nr_L$ and $W_m\le E_m\le2m^2f(0)$, this bounds the energy after every growing step,
+and hence at all times. The choice $L=\lfloor n^{1/4}\rfloor$ gives the stated bound.
 \end{proof}
 
 \subsection{The lower Fourier bound alone}
 \begin{proof}[Proof of Proposition~\ref{prop:lower-only}]
 Since $s>1$ the series converges absolutely, so $f_s$ is continuous, even and of mean zero,
-with $\widehat f_s(\pm k)=\frac12k^{-s}\ge\frac12k^{-2}$. Let $L=2n$ and use the Fejér kernel
+with $\widehat f_s(\pm k)=\frac12k^{-s}\ge\frac12k^{-2}$. Let $L=2n$, so that $nL-n^2=n^2$
+below, and use the Fejér kernel
 \[
 \Phi_L(t)=\sum_{|k|<L}\Bigl(1-\frac{|k|}L\Bigr)e^{2\pi ikt}
 =\frac1L\Bigl|\sum_{r<L}e^{2\pi irt}\Bigr|^2\ge0 .
@@ -959,10 +1019,14 @@ E_n(f_s)\ge L^{-s}\sum_{0<k<L}\Bigl(1-\frac kL\Bigr)|S_n(k)|^2\ge\frac{L^{-s}n^2
 
 \section{Further questions}\label{sec:questions}
 
-The supplement studies when an arbitrary starting list can attain the
-one-point energy coefficient. It also gives a sublinear energy bound for
-a product kernel on the two-dimensional torus, where a polylogarithmic
-bound remains open.
+The supplement to this article contains further results, each with a complete proof; none of
+them is used here. For a single starting point and every tie rule, it shows that the limit
+superior of $E_n/\log_2n$ is $1/18$, the van der Corput value. For arbitrary starts it gives
+$E_n\le2.438\log_2n+O_m(1)$ and arc count error at most $2\log_2n+O_m(1)$, so the starting list
+affects only the additive term. It also studies when an arbitrary starting list can attain the
+coefficient $1/18$, and gives a sublinear energy bound for a product kernel on the
+two-dimensional torus. Two questions remain open: whether $1/18$ bounds the limit superior for
+every starting list, and whether the energy on the torus grows only polylogarithmically.
 
 \subsection{Other kernels}
 Theorem~\ref{thm:nc} covers the kernels with $a|k|^{-2}\le\widehat f(k)\le b|k|^{-2}$ that are convex
@@ -983,46 +1047,26 @@ window. This is the greedy Leja rule on the unit circle.
 For distinct initial points, Steinerberger \cite[Theorem~2]{Ste21}
 proved the time-averaged bound
 $N^{-1}\sum_{n=1}^N\|K_n\|_{L^1}=O((\log N)^2)$,
-where $K_n$ is the unnormalised sawtooth sum in Section~\ref{sec:Q}.
+where $K_n$ is the sawtooth sum $K$ of Section~\ref{sec:Q} built from $x_1,\dots,x_n$.
 
-\section*{Formalisation}
+\section*{Formalisation, data and code}
 
-Every theorem, proposition, lemma, corollary and example of this article
-is checked in Lean~4 with Mathlib, including the arbitrary-start
-Bernoulli energy, potential and arc discrepancy bounds of
-Theorem~\ref{thm:bernoulli}. The supplement lists the declarations and
-identifies the analytic interpretations and cited results used in the
-text. An axiom audit shows that each listed declaration depends only on
-the standard axioms \texttt{propext}, \texttt{Classical.choice} and
-\texttt{Quot.sound}.
-
-\section*{Use of AI tools in the research}
-This research used two AI systems: Claude Opus~5.5 (Anthropic), through
-Claude Code, and GPT-6.2 Sol (OpenAI), through Codex. They were used to
-explore proof strategies, to write the Lean formalisation and the
-experiment code, and to search the literature. The results are checked
-by the Lean kernel as described above. The experiment code and its
-recorded outputs are in the archive below, and the numerical statements
-in the supplement are labelled as empirical.
-
-\section*{Data and code availability}
-The supplementary archive \nolinkurl{reproducibility.tar.gz} contains
-the Lean sources, pinned toolchain configuration, and axiom audit,
-along with the experiment code, inputs, and recorded results. The
-archive, the article and the supplement are deposited on Zenodo, and the
-same materials are available in the GitHub repository:
+Every numbered result of this article is checked in Lean~4 with Mathlib. The supplement lists
+the Lean declarations and the cited results used in the text. Each listed declaration depends
+only on the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The archive \nolinkurl{reproducibility.tar.gz} contains the Lean sources with the pinned
+toolchain, the experiment code, its inputs and its recorded results. The archive, the article
+and the supplement are deposited on Zenodo, and the same materials are in the GitHub repository:
 \begin{center}
 \href{https://doi.org/10.5281/zenodo.24678610}{doi:10.5281/zenodo.24678610},\\
 \url{https://github.com/KoksalBerkay/bounded-integrated-discrepancy}.
 \end{center}
 
-\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-During the preparation of this work I used Claude Opus~5.5 (Anthropic)
-and GPT-6.2 Sol (OpenAI) to draft, revise, and check the exposition.
-After using these tools, I reviewed and edited the manuscript, checked
-the mathematical claims, and take full responsibility for the content
-of the article and its supplement. The Lean kernel checked the formal
-proofs.
+\section*{Use of AI tools}
+Claude Opus~5.5 (Anthropic), run in Claude Code, and GPT-6.2 Sol (OpenAI), run in Codex, were
+used to explore proof strategies, write the Lean formalisation and the experiment code, search
+the literature, and draft and revise the text.
+
 
 \clearpage
 \begin{thebibliography}{99}
