@@ -96,7 +96,7 @@ Lemma~\ref{lem:dyadic}. The accompanying source snapshot includes the
   \lean{GreedyDiscrepancy.Torus.energy\_le\_width}\newline
   \lean{GreedyDiscrepancy.Torus.coordinate\_separation}\newline
   \lean{GreedyDiscrepancy.Torus.exists\_greedyFrom}}
-\leanrow{Appendix~\ref{app:torus}}{\lean{GreedyDiscrepancy.Torus.energy\_le\_five\_sixths}\newline
+\leanrow{Section~\ref{app:torus}}{\lean{GreedyDiscrepancy.Torus.energy\_le\_five\_sixths}\newline
   \lean{GreedyDiscrepancy.Torus.localized\_energy\_bound}\newline
   \lean{GreedyDiscrepancy.Torus.energy\_le\_decayMesh}}
 \leanrow{Proposition~\ref{prop:line}}{\lean{GreedyDiscrepancy.Torus.unshifted\_line\_from\_origin}\newline
@@ -166,23 +166,7 @@ Lemma~\ref{lem:dyadic}. The accompanying source snapshot includes the
   \lean{q1b\_greedy\_partition\_bound}, \lean{q1b\_arc\_greedy\_contact}\newline
   \lean{q1b\_aligned\_arc\_imbalance}\newline
   \lean{q1b\_aligned\_dyadic\_arc\_imbalance}}
-\leanrow{Coupling condition \eqref{eq:binary-coupling}}{
-  \lean{couplingEnergy\_step\_le}, \lean{couplingEnergy\_le\_sum}\newline
-  \lean{energy\_le\_binary\_of\_coupled}\newline
-  \lean{energy\_limsup\_le\_of\_binary\_coupled}}
-\leanrow{Binary record \eqref{eq:binary-record} and the $7/17$ example}{
-  \lean{q1b\_binary\_record\_formula}\newline
-  \lean{q1b\_record\_counterexample}, \lean{q1b\_record\_lifted\_counterexample}}
-\leanrow{Criterion in \eqref{eq:record-ancestry}}{
-  \lean{q1b\_clipped\_refinement\_best}, \lean{q1b\_time\_score\_step}\newline
-  \lean{q1b\_energy\_bound\_of\_ancestry}\newline
-  \lean{q1b\_record\_comparison\_of\_dyadic\_maxima}\newline
-  \lean{q1b\_limsup\_of\_dyadic\_maxima}\newline
-  \lean{q1b\_ancestry\_defect\_eq\_excess\_add\_loss}}
-\leanrow{Scalar depth example}{
-  \lean{q1b\_energy\_step\_depth}, \lean{q1b\_depth\_succ\_ge}\newline
-  \lean{q1b\_scalar\_constraints}, \lean{q1b\_scalar\_example\_dyadic\_obstruction}}
-\leanheading{Appendices}
+\leanheading{Other kernels and refinements}
 \leanrow{Theorem~\ref{thm:uc}}{\lean{GreedyDiscrepancy.Circle.uc\_arc\_discrepancy}\newline
   \lean{GreedyDiscrepancy.Circle.slope\_g\_ge}\newline
   \lean{GreedyDiscrepancy.Circle.slope\_g\_le}}
@@ -213,8 +197,9 @@ Lemma~\ref{lem:dyadic}. The accompanying source snapshot includes the
 
 \smallskip
 The Haar declarations use the finite sum for $F_j$. In the paper I identify it with
-$\int_0^1(L_j')^2$ and identify the explicit sawtooth $K$ with the right derivative of $Q$.
+$\int_0^1(Q_j')^2$ and identify the explicit sawtooth $K$ with the right derivative of $Q$.
 The Fourier expansion of $B_2$, the periodic rectangle-discrepancy identification for
 $K_2$, the geometric interpretation of the chordal kernel, and the smooth formulation
 of uniform convexity are also given in prose. The applications of Graham's Wasserstein
-formula and of the lower bounds of Schmidt and Proinov use the cited results.
+formula \cite{Gra} and of the lower bounds of Schmidt \cite{Sch} and Proinov \cite{Pro}
+use the cited results.

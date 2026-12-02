@@ -22,7 +22,7 @@ $(0,1)$. The chordal kernel in Section~\ref{article:sec:chord} has bounded
 potentials, and its curvature tends to zero at the endpoints.
 
 The slope comparison I use here also gives the sharper $B_2$ estimate
-in Appendix~\ref{app:refine}. It starts with a slope on a short interval
+in Section~\ref{app:refine}. It starts with a slope on a short interval
 and transports it to one side, doubling the length at each step.
 
 \begin{lemma}[dyadic propagation {\cite[Lemma~10]{Den2}}]\label{lem:dyadic}
@@ -72,14 +72,14 @@ Lemma~\ref{article:lem:approx} from Section~\ref{article:sec:uc}.
 \begin{proof}[Proof of Theorem~\ref{thm:uc}]
 Write $g=f-\frac c2B_2$. It satisfies \eqref{article:eq:K} with the same $\sigma$
 since $B_2(w)\le B_2(0)$ on $[0,1]$. Hence $-P_n^f=cQ-P_n^g$.
-Fix $h=2^{-J-1}$ and let $L=\inf D_h Q$, $M=\sup D_h Q$, which
+Fix $h=2^{-J-1}$ and let $\mu_-=\inf D_h Q$, $\mu_+=\sup D_h Q$, which
 are finite by periodicity and continuity of $Q$. The constant $C_N$ in
 Lemma~\ref{article:lem:approx} cancels from difference quotients, so replacing
 $g$ by $g_N$ changes a slope of $-P_n^g$ by at most $6n\sigma/(Nh)$.
 Applying Lemma~\ref{article:lem:pq} to $g_N$ and letting $N$ tend to infinity gives
 \[
- 2\sigma\bigl(D_h Q(t)-M\bigr)\le D_h(-P_n^g)(t)
- \le2\sigma\bigl(D_h Q(t)-L\bigr).
+ 2\sigma\bigl(D_h Q(t)-\mu_+\bigr)\le D_h(-P_n^g)(t)
+ \le2\sigma\bigl(D_h Q(t)-\mu_-\bigr).
 \]
 The chord estimate bounds the second difference of $-P_n^f$ at radius $r$ by
 $2\sigma(m+2)r$ for $0\le r\le1/2$. Its oscillation is at most
@@ -91,11 +91,11 @@ gives $|D_h(-P_n^f)|\le\Lambda$, where
 At an extremal Bernoulli secant, comparison with the shifted terms leaves at least $c$
 times that secant in the estimate. For the upper bound,
 \[
-\Lambda\ge(c+2\sigma)D_h Q(t)-2\sigma M.
+\Lambda\ge(c+2\sigma)D_h Q(t)-2\sigma \mu_+.
 \]
-Taking the supremum yields $cM\le\Lambda$. Similarly, adding $c\,D_hQ(t)$ to the upper
-comparison gives $-\Lambda\le D_h(-P_n^f)(t)\le(c+2\sigma)D_hQ(t)-2\sigma L$, and taking the
-infimum over $t$ gives $cL\ge-\Lambda$.
+Taking the supremum yields $c\mu_+\le\Lambda$. Similarly, adding $c\,D_hQ(t)$ to the upper
+comparison gives $-\Lambda\le D_h(-P_n^f)(t)\le(c+2\sigma)D_hQ(t)-2\sigma \mu_-$, and taking the
+infimum over $t$ gives $c\mu_-\ge-\Lambda$.
 
 The Bernoulli increment estimates \eqref{eq:b2-increments} give
 $K^+(t)\le D_h Q(t)+nh/2$ and

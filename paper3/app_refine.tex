@@ -224,7 +224,7 @@ at most $(b_h/2)(1+\log(M/2))$, by dividing the respective chord gap by $h$. The
 from first to last is therefore at most $b_h(1+\log(M/2))$. This bound also holds for $M=1$,
 when the increase is zero.
 
-Let $z_x=-t_{N,x}/b_h$, where $t_{N,x}$ is the adjacent cell-slope increase at index $x$ for
+Let $z_x=-d_{N,x}/b_h$, where $d_{N,x}$ is the adjacent cell-slope increase at index $x$ for
 this grid. Then $z_x\ge-1$ by the case $M=2$, and the $z_x$ have mean zero. Set
 $S(s)=N^{-1}\sum_{x=0}^{N-1}(z_x-s)_+$. For the indices with $z_x>s$,
 regroup as in Lemma~\ref{article:lem:tail}. Each cyclic gap of $M$ cells contributes at most
@@ -444,7 +444,7 @@ The open gaps are disjoint, so ages below $N$ are distinct. List
 the nontrivial gaps by increasing age, followed by the one-cell
 gaps. The gap at index $i$, starting at zero, has age at least $i$
 when its length exceeds one. For a one-cell gap the age term is
-zero. Write $z_x=-t_{N,x}$ and let $S$ be a set of $k$ marked points.
+zero. Write $z_x=-d_{N,x}$ and let $S$ be a set of $k$ marked points.
 Regrouping as in Lemma~\ref{article:lem:tail} thus gives
 \begin{equation}\label{eq:ranked-gaps}
 \frac1N\sum_{x\in S}z_x
@@ -535,7 +535,7 @@ Integrate the estimate using $\phi$ from $-3$ to $R\ge0$, and
 the exponential bound above $R$. Both $\phi$ and $z_x$ are at
 least $-3$ and have mean zero. Integration of $(z-t)_+$ from
 $-3$ to infinity gives $(z+3)^2/2$, so the constant $9/2$
-cancels in the comparison. We obtain
+cancels in the comparison. This gives
 \begin{equation}\label{eq:age-level}
 \frac1{2N}\sum_x z_x^2\le
 \tfrac12\int_0^1\phi^2+(R+3)\eta+\tfrac92 e^{-R/3}.
@@ -572,250 +572,3 @@ If $n<4m$, use $E_n\le n^2/6\le8m^2/3$. For $n=1$, use
 $E_1=1/6$. Both are covered by $C(m)$.
 \end{proof}
 
-\subsection{Two further routes to the circle constant}\label{app:routes}
-
-Coupling to a binary sequence would give the binary limit superior and
-limit inferior for the coupled path. A separate criterion based on
-record times would give the upper bound alone.
-
-\paragraph{Coupling to a binary path.}
-Compare two greedy paths at equal lengths, one from the given list and one from
-a single point. Let $m$ be a fixed common starting length. At length $i\ge m$,
-write $x_{i+1}$ and $y_{i+1}$ for the next insertions and set
-$r_i=\{x_{i+1}-y_{i+1}\}$, the fractional part of their difference.
-The condition is that some binary path satisfies
-\begin{equation}\label{eq:binary-coupling}
-\sum_{i=m}^{n-1}2r_i(1-r_i)=o(\log_2 n).
-\end{equation}
-
-Let $K_i^x$ and $K_i^y$ be the discrepancy functions of the two paths
-as in Section~\ref{article:sec:Q}. Write $P_i^x$ and $P_i^y$ for their potentials and
-$D_i=2\int_0^1(K_i^x-K_i^y)^2$ for their squared discrepancy distance in
-energy units. In the next display write $a=x_{i+1}$ and $b=y_{i+1}$.
-Expanding the square after both insertions gives
-\[
-\begin{aligned}
-D_{i+1}-D_i
- &=2r_i(1-r_i)\\
- &\quad-2\bigl(P_i^x(b)-P_i^x(a)+P_i^y(a)-P_i^y(b)\bigr).
-\end{aligned}
-\]
-Indeed, the difference of the two single-point discrepancy functions
-takes the value $r_i-1$ on an arc of length $r_i$ and $r_i$ elsewhere.
-Its squared integral is $r_i(1-r_i)^2+(1-r_i)r_i^2=r_i(1-r_i)$.
-For the mixed term, apply \eqref{article:eq:EK} to the first path before and
-after adding $a$. Adding $a$ raises the energy by $1/6+2P_i^x(a)$, of
-which $1/6$ is the single-point energy. The remaining term is four times
-the integral of $K_i^x$ times the single-point discrepancy at $a$.
-Thus that integral equals $P_i^x(a)/2$. The same calculation applies at $b$
-and to the second path.
-Each potential difference in the display is nonnegative by greedy minimality.
-Summing therefore gives $D_n\le D_m+\sum_{i=m}^{n-1}2r_i(1-r_i)$.
-
-By \eqref{article:eq:EK} and the reverse triangle inequality,
-\[
-\bigl|\sqrt{E_n}-\sqrt{e(n)}\bigr|\le\sqrt{D_n}.
-\]
-Under \eqref{eq:binary-coupling}, divide by $\sqrt{\log_2 n}$.
-The two normalized square roots differ by $o(1)$, and both
-are bounded by Theorem~\ref{thm:one} and this inequality.
-Squaring gives
-$E_n/\log_2 n-e(n)/\log_2 n\to0$. Thus the limit superior is
-$1/18$ and the limit inferior is zero. Binary-aligned seeds
-admit the same continuation by Proposition~\ref{prop:binary-alignment}.
-For a nonaligned seed, finding such a coupling would disprove
-the conjectured strict inequality in Section~\ref{sec:circle-question}.
-
-\paragraph{A signed sum at record times.}
-Let $B_k$ be the largest binary energy through length $2^k$, for an integer $k\ge0$.
-The exact value is
-\begin{equation}\label{eq:binary-record}
-B_k=\max_{0\le r\le2^k}e(r)
-   =\frac{k}{18}+\frac7{54}+\frac{(-1/2)^k}{27}.
-\end{equation}
-To see this, regard one step of the binary recurrence as inserting
-$c=(a+b)/2+1/12$ between adjacent values $a,b$. The maximum after
-any fixed number of refinements is symmetric in the initial endpoints
-and increasing in each endpoint, since every new value is increasing
-in both its parents. Both children contain $c$, so the maximum is
-on the side containing the larger old endpoint. If the old gap is
-$g\le1/6$, the new value is above the larger endpoint by $1/12-g/2$.
-If the initial gap is $g$, the successive gaps are
-$g_j=1/18+(-1/2)^j(g-1/18)$, since $g_{j+1}=1/12-g_j/2$.
-Each $g_j$ for $j\ge1$ is also the increase of the maximum along
-the chosen refinements. Summing gives the peak above the original
-larger endpoint after $k$ refinements:
-\begin{equation}\label{eq:refined-peak}
-\frac{k}{18}+\frac{1-(-1/2)^k}{3}(1/18-g).
-\end{equation}
-Starting with $0,1/6$ gives \eqref{eq:binary-record}.
-
-\emph{Two finite comparisons.}
-The seed $(0,7/17)$ admits the successive insertions
-\[
-\tfrac{12}{17},\quad\tfrac7{34},\quad\tfrac{113}{136},\quad
-\tfrac{361}{680},\quad\tfrac{233}{2040},\quad\tfrac{1253}{2040}.
-\]
-The exact energies at lengths $2$ through $8$ are
-\[
-\left(\tfrac{158}{867},\,\tfrac{107}{578},\,\tfrac{343}{1734},\,
- \tfrac{1681}{6936},\,\tfrac{1273}{5780},\,\tfrac{7789}{34680},\,
- \tfrac{413}{1445}\right).
-\]
-Their record increases by $763/8670$ between cutoffs $4$ and $8$.
-The binary increase at the same cutoffs is $1/24$ by
-\eqref{eq:binary-record}.
-
-The comparison persists at arbitrarily late cutoffs with growing
-seed size. To lift a path, replace each point $y$ by
-$y/2,(y+1)/2$, in pair order. The duplication identity
-\eqref{eq:dup} preserves the potential up to a factor $1/2$ and
-doubling the argument. Hence the lifted pair is greedy, the energy
-at the end of the pair is the original energy, and between pair
-ends it obeys the interpolation rule of Theorem~\ref{thm:one}.
-After $k$ lifts, put $H=2^k$. The maximum from $2H$ to $4H$
-comes from refining the interval between $E_3$ and $E_4$,
-since $E_2\le E_3\le E_4$ and refinements preserve order in
-both endpoint values. The refined interval between $E_7$ and
-$E_8$ lies between $7H$ and $8H$. Its peak exceeds the old
-record by at least
-\[
-\frac{6104}{69360}
--\frac{1-(-1/2)^k}{3}\frac{3366}{69360}
-\ \ge\ \frac{4421}{69360}
-\]
-by \eqref{eq:refined-peak} and $1-(-1/2)^k\le3/2$.
-The binary increase $B_{k+3}-B_{k+2}=(1-(-1/2)^{k+2})/18$
-is at most $1/16<4421/69360$.
-
-A single averaged Haar level can also exceed $1/18$.
-Take the following prefix, with all entries divided by $5040$:
-\[
-(0,2240,3640,1120,3010,4522,1582,502,3967,2567,803,3323,1853).
-\]
-Its first two points are the seed $(0,4/9)$. To check the insertions
-in either example, use the stationary congruence from the proof of
-Proposition~\ref{prop:binary-alignment} at each length $n$. Evaluate
-$\sum_{i\le n}(r_i^2-r_i+1/6)$ with
-$r_i=\{t-x_i\}$ at the $n$ candidates
-$t=(\sum_{i\le n}x_i+n/2+k)/n\bmod1$, $0\le k<n$.
-Every minimum lies among these candidates by Proposition~\ref{prop:sep}.
-The following values are the minima in increasing order of $n$,
-each attained at the specified next point:
-\[
-\begin{array}{c|l}
-\text{seed} & \text{successive potential minima}\\ \hline
-(0,7/17) &
--\tfrac{71}{867},\ -\tfrac{89}{1156},\ -\tfrac{847}{13872},\
--\tfrac{6547}{69360},\ -\tfrac{5629}{69360},\ -\tfrac{1219}{23120}\\[2pt]
-(0,4/9) &
-\tfrac{-1}{90720}(6160,8680,4270,7294,9058,6466,7429,9085,5773,5989,6007)
-\end{array}
-\]
-For the second prefix, the averaged level of mesh $1/4$ is
-$\frac12\int_0^1(T_{1/4}-13/4)^2$ by Section~\ref{sec:detail}.
-For this integral take the ordered breakpoints $b_i/5040$ of the
-tents, including $0$ and $1$. The $b_i$ come from shifting the
-listed numerators by $0$ or $\pm1260$ modulo $5040$.
-Write $v_i=1260(T_{1/4}(b_i/5040)-13/4)$.
-The profile is linear between breakpoints, so the integral with
-its factor $1/2$ is
-\[
-\frac{\sum_i (b_{i+1}-b_i)(v_i^2+v_iv_{i+1}+v_{i+1}^2)}
-     {6\cdot5040\cdot1260^2}
-=\frac{2754787410}{48009024000}
-=\frac{30608749}{533433600}>\frac1{18}.
-\]
-
-\medskip
-\emph{A condition on the ancestors of a record.}
-I use the dyadic ancestors of a record time. Write $F(n)=E_n$ and define
-the binary refinement $RF$ by
-\[
-(RF)(2r)=F(r),\qquad
-(RF)(2r+1)=\frac{F(r)+F(r+1)}2+\frac1{12}.
-\]
-For real numbers $a,b$, define the score
-\[
-S(a,b)=\max\left(\frac{2a+b}3,\frac{a+2b}3,a-\frac1{18},b-\frac1{18}\right).
-\]
-At index $n$ let $A_n=(F(n),F(n+1))$ be the actual pair,
-$I_n=((RF)(n),(RF)(n+1))$ the refined pair, and $\sigma(n)=S(A_n)$ the
-actual score. Here $S$ applied to a pair means $S$ applied to its two entries.
-Let $\ell_n$ be the first affine function in the displayed maximum that
-attains $S(A_n)$.
-
-Both possible refined pairs have score at most the parent score plus
-$1/18$. To see this, let $a,b$ be the parent values, $u=|a-b|$, and
-$m_* = \max(a,b)$. The score formula reads
-$S(a,b)=m_*-\min(u,1/6)/3$. Both child pairs contain the new value
-$c=(a+b)/2+1/12=m_*+1/12-u/2$. Since $S$ is symmetric and increasing
-in each entry, the larger child score is $S(m_*,c)$.
-If $u\le1/6$, then $0\le c-m_*\le1/12$, so
-\[
-S(m_*,c)=m_*+\tfrac23(c-m_*)=m_*-u/3+1/18.
-\]
-If $u>1/6$, then $c<m_*$, so $S(m_*,c)\le m_*=S(a,b)+1/18$.
-
-At index $n$ the parent is at $\lfloor n/2\rfloor$. Define the unused
-allowance $L_n\ge0$ and the signed defect $D(n)$ by
-\[
-\begin{aligned}
-L_n&=\sigma(\lfloor n/2\rfloor)+1/18-S(I_n),\\
-D(n)&=\ell_n(A_n)-\ell_n(I_n)-L_n .
-\end{aligned}
-\]
-Because $\ell_n(A_n)=\sigma(n)$ and $\ell_n(I_n)\le S(I_n)$, these
-definitions give
-\[
-\sigma(n)\le\sigma(\lfloor n/2\rfloor)+\frac1{18}+D(n).
-\]
-For each $k$ choose a time $r_k$ that maximises $F$ on $1\le n\le2^k$.
-The open condition is whether the times can be chosen so that
-\begin{equation}\label{eq:record-ancestry}
-\limsup_{k\to\infty}\frac1k
-\sum_{0\le j<\lfloor\log_2 r_k\rfloor}D\bigl(\lfloor r_k/2^j\rfloor\bigr)\le0.
-\end{equation}
-After $\lfloor\log_2 r_k\rfloor$ halvings the index is $1$. Iterating the
-score inequality and using $F(r_k)\le\sigma(r_k)+1/18$ bounds $F(r_k)$
-by $\sigma(1)+(k+1)/18$ plus the sum in \eqref{eq:record-ancestry}.
-For any $n\ge1$, the cutoff with $k=\lfloor\log_2 n\rfloor+1$
-contains $n$ and $F(n)\le F(r_k)$. Since $k/\log_2n\to1$, the
-condition gives the sharp upper coefficient.
-
-If the sums are bounded above by $C$ at all dyadic cutoffs,
-take $k=\lfloor\log_2 N\rfloor+1$ for $N\ge1$. Then the maximum
-through $N$ is at most $\sigma(1)+(k+1)/18+C$.
-Formula \eqref{eq:binary-record} gives
-$B_{k-1}\ge(k-1)/18+5/54$, so $(k+1)/18\le B_{k-1}+1/54$. Thus
-\[
-\max_{1\le n\le N}F(n)\le B_{\lfloor\log_2 N\rfloor}+\sigma(1)+1/54+C .
-\]
-
-Expanding the definitions gives the following expression for one summand.
-\[
-D(n)=\sigma(n)-\sigma(\lfloor n/2\rfloor)-\frac1{18}
-      +\bigl(S(I_n)-\ell_n(I_n)\bigr).
-\]
-The score differences telescope. The sum therefore equals the difference
-of the endpoint scores minus $1/18$ per level, plus the nonnegative
-losses $S(I_n)-\ell_n(I_n)$.
-
-The minimum potentials give scalar relations. Write
-$v_n=F(n+1)-F(n)$ and let $p_n$ be the minimum of the potential $P_n$. Then
-$v_n=1/6+2p_n$, $p_n\le0$, and $p_{n+1}\ge p_n-1/12$.
-The last inequality follows pointwise from $P_{n+1}=P_n+B_2(\cdot-x_{n+1})$
-and $B_2\ge-1/12$.
-To see the limit of these relations, take the abstract array
-$F(n)=\tfrac19\log_2(n+1)$. Its increments are between $0$ and $1/9$,
-so the values $p_n=(v_n-1/6)/2$ lie in $[-1/12,0]$ and satisfy all
-three relations. The array increases, so $r_k=2^k$.
-At each even index on that ancestry, both the actual pair and the
-refined pair increase by at most $1/6$. For the refined pair, the
-increase is half the parent increment plus $1/12$, at most $5/36$.
-Thus the affine function $(a+2b)/3$ attains both scores and every loss
-is zero. Since $\sigma(2^k)\ge F(2^k)-1/18\ge k/9-1/18$, the sum is
-at least $k/18-\sigma(1)-1/18$. Thus the scalar relations allow linear
-growth of the sum in \eqref{eq:record-ancestry}.
-The conditional bounds and this example are formalised in
-Appendix~\ref{app:lean}.

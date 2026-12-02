@@ -5,7 +5,8 @@
 
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetheorem}{S\arabic{theorem}}
-\renewcommand{\theequation}{S\arabic{equation}}
+\numberwithin{equation}{section}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
 
 \title[Bernoulli energy on the circle (supplement)]{Supplement to Logarithmic growth of Bernoulli energy for greedy sequences on the circle}
 \author{K\"oksal Berkay Denkta\c{s}}
@@ -18,16 +19,54 @@
 \begin{document}
 \maketitle
 
-The article proves logarithmic energy growth for the Bernoulli kernel
-from any initial list. Section~\ref{sec:one} gives the exact coefficient
-$1/18$ in base two for a one-point start. The same upper bound for
-arbitrary starts is open. Sections~\ref{sec:detail} and~\ref{sec:matched}
-give conditions on the energy at individual scales that would prove it.
-Sections~\ref{sec:torus} and~\ref{app:torus} give the two-dimensional
-bounds and explain how the one-dimensional chord comparison enters
-their proofs. The numerical evidence is in
-Section~\ref{sec:circle-question}. References with an S prefix point
-to statements in this supplement.
+This supplement collects results that complement the article. None of them is used in
+the article's proofs. Numbers with an S prefix refer to this supplement; plain numbers refer
+to the article. Every theorem, proposition, lemma and corollary here is checked in Lean
+(Section~\ref{app:lean}); exact computations and numerical observations are labelled as such.
+
+\begin{itemize}
+\item Section~\ref{sec:one} treats one-point starts. It gives an exact recurrence for the
+energy and the coefficient $1/18$ (Theorem~\ref{thm:one}), conditions on the energy at
+individual scales that would give the same upper bound for every start
+(Sections~\ref{sec:detail} and~\ref{sec:matched}), and the starts that attain it
+(Section~\ref{sec:constant}).
+\item Sections~\ref{sec:torus} and~\ref{app:torus} prove a sublinear energy bound on the
+two-dimensional torus and explain how the chord comparison enters.
+\item Section~\ref{sec:circle-question} states what remains open and records numerical
+observations.
+\item Section~\ref{app:kernels} treats other kernels, including a triangular kernel with
+bounded potentials and linear arc count error.
+\item Section~\ref{app:refine} gives quantitative refinements for $B_2$: the coefficient
+$2.438$, the arc count error $2\log_2n+O_m(1)$, and lower bounds.
+\item Section~\ref{app:lean} lists the Lean declarations.
+\end{itemize}
+
+\subsection*{Results used from the article}
+Write $Q=-\frac12P_n$ and $K=Q'_+$ for the Bernoulli potential of $x_1,\dots,x_n$, and let
+$m$ be the length of the initial list.
+\begin{itemize}
+\item \eqref{article:eq:K}: $f$ is a \emph{convex kernel with slopes at most $\sigma$} if it is
+convex on $[0,1]$ and $f(w),f(1-w)\ge f(0)-\sigma w$ for $0\le w\le1$.
+\item \eqref{article:eq:arc}: $K(\alpha+\ell)-K(\alpha)=\#\{k:x_k\in(\alpha,\alpha+\ell]\}-n\ell$.
+\item \eqref{article:eq:EK}: $E_n=2\int_0^1K^2$.
+\item Theorem~\ref{article:thm:chord} (chord estimate): for $R=-P_n^f$ and a greedy sequence for
+$f$, the gap of $R$ below its chord satisfies
+$\Gamma_R(a,t,b)\le\frac{\sigma m}2(b-a)+2\sigma\sqrt{(t-a)(b-t)}$.
+\item Theorem~\ref{article:thm:pot}: $P_n^f(t)-P_n^f(s)\le\sigma(1+\frac m2)$.
+\item Lemma~\ref{article:lem:B}: for $B_2$, the increase between adjacent secant slopes of $Q$
+with comparable arms is at most $\rho=3+\frac{9m}8$.
+\item Lemma~\ref{article:lem:chain}: across $M$ cells of a grid the cell slope of $Q$ rises by at
+most $3\rho\log_2M$.
+\item Lemma~\ref{article:lem:tail} and Corollary~\ref{article:cor:l2}: on a grid of $N$ cells, at most
+$N2^{-\lambda/(3\rho)}$ slope changes $d_{N,x}$ are below $-\lambda$, and
+$\sum_xd_{N,x}^2\le55N\rho^2$.
+\item \eqref{article:eq:FJ}: the squared norm $F_J$ of the cell slopes of $Q$ on the grid of mesh
+$2^{-J}$ is at most $\frac{55}2J\rho^2$.
+\item Lemma~\ref{article:lem:count}: if $nw\le1$, an arc of length $w$ contains at most $2m+6$ points.
+\item Lemmas~\ref{article:lem:pq} and~\ref{article:lem:approx}: a convex kernel is a uniform limit,
+up to constants, of nonnegative combinations of corner kernels
+$\kappa_s=\frac12(B_2-B_2(\cdot-s))$.
+\end{itemize}
 
 \section{Binary starts and the circle constant}\label{sec:one}
 
@@ -334,7 +373,7 @@ T_s(t)-ns=\frac{Q(t+s)+Q(t-s)-2Q(t)}s.
 \]
 This is the change of cell slope at $t$ on a grid of mesh $s$.
 Corollary~\ref{article:cor:l2} holds for every origin. Integrating its sum over
-origins in $[0,s)$ gives $\int_0^1(T_s-ns)^2\le55B^2$. Hence
+origins in $[0,s)$ gives $\int_0^1(T_s-ns)^2\le55\rho^2$. Hence
 $h_j=O(1)$ uniformly. For $ns\le1$, Lemma~\ref{article:lem:count} bounds the
 number of points in the support of the tent about $t$ by $2(2m+6)$,
 by splitting the support into two half-open arcs of length $s$.
@@ -629,7 +668,7 @@ $0$, curvature $2n$, and slope jumps $-2$ at the points crossed.
 If the candidate is on the stationary lattice, $r\in n^{-1}\mathbb Z$,
 so this increase is an integer multiple of $1/(nH)$. A nonminimal
 candidate therefore costs at least $1/(nH)$. For $n\le1/(3\sqrt\epsilon)$,
-we have $nH\le2n(n+1)\le4n^2<1/\epsilon$. The perturbation can change
+one has $nH\le2n(n+1)\le4n^2<1/\epsilon$. The perturbation can change
 the comparison by at most $\epsilon$, so any perturbed minimiser
 is also binary. This proves shadowing by induction through the
 stated range.
@@ -656,7 +695,7 @@ shared insertion at $1/2+1/H$, a site of the binary grid distinct
 from the two initial points. This site lies in the ramp of $D$,
 where its derivative is $2$. The two derivatives at a shared
 insertion must both vanish, a contradiction.
-Appendix~\ref{app:lean} lists the alignment and perturbation results.
+Section~\ref{app:lean} lists the alignment and perturbation results.
 \end{proof}
 
 For two starting points the alignment condition is precisely that they are antipodal.
@@ -716,7 +755,7 @@ applied $j$ times. Its discrepancy is periodic with period $2^{-j}$, so
 \eqref{article:eq:arc} gives exactly $n2^{-j}$ points in each arc of that length.
 For intermediate lengths the count is between those at the two surrounding
 multiples of $2^j$. This gives the bound of one. Adding $p$ adjacent arcs
-gives the bound of $p$. Appendix~\ref{app:lean} lists the arc identities and bounds.
+gives the bound of $p$. Section~\ref{app:lean} lists the arc identities and bounds.
 \end{proof}
 
 The arc comparison uses the actual configurations produced by the global rule.
@@ -860,7 +899,7 @@ the reverse distance, and $w_k\ge1/4$ gives the bound $9/(26n)$.
 \end{proof}
 
 The coordinate separation can also be used in the energy estimate.
-Appendix~\ref{app:torus} uses dyadic chord comparisons to control the
+Section~\ref{app:torus} uses dyadic chord comparisons to control the
 smoothed energy by a term of order $\sqrt{n\log(2n)}\,h^{-2}$.
 Balancing this with the residual $O_m(nh)$ gives
 \[
@@ -897,7 +936,7 @@ $(0,y(n))$.
 \clearpage
 \input{app_torus}
 
-\section{Evidence and open problems}\label{sec:circle-question}
+\section{Open problems and numerical observations}\label{sec:circle-question}
 
 \subsection{The circle constant}
 For any initial list, Theorem~\ref{thm:sharp} and Corollary~\ref{cor:energy-decay}
@@ -907,107 +946,30 @@ and Theorem~\ref{thm:one} give equality for binary-aligned starts. The conjectur
 that these are the only starts attaining equality is also open.
 The limit inferior for general starts is open.
 
-\paragraph{Numerical evidence.}
-At each step I minimised the quadratic on each gap in double precision.
-For a gap of length $g$ with endpoint potentials $A,B$, the polynomial
-at distance $u$ from the left endpoint is
-$(1-u/g)A+(u/g)B-nu(g-u)$. Its minimum on the gap is at
-$u=g/2-(B-A)/(2ng)$, clipped to $[0,g]$.
-The octave scans kept the first candidate in cyclic order unless a later
-candidate improved the potential by more than $10^{-15}$.
-
-For each octave $2^{k-1}<n\le2^k$ I computed the maximum and mean of $E_n$.
-The binary record formula \eqref{eq:binary-record} gives a limiting
-increment $1/18$ for the maxima. For the mean, each of the first $k-1$
-scales completes an integral number of phase cycles over the octave.
-The mean on a cycle tends to
-$2\int_0^{1/2}g(p)\,dp=1/24$ with summable error as the period doubles,
-by the Lipschitz bound on $g$. The finer scales contribute $O(1)$
-by Proposition~\ref{prop:one-scales}, giving an octave mean of
-$k/24+O(1)$.
-
-I scanned 212 two-point seeds $(0,\theta)$ and 100 sampled three-point
-seeds through $2^{16}$. The pair scan used rational $\theta=p/q<1/2$
-with $q<30$ and $\theta=i/200$ in the same range. The fits of the octave
-maxima over $k=10,\ldots,16$ mostly lay between $0.036$ and $0.047$.
-The octave means varied little across seeds. Two runs through $2^{20}$,
-from a pair and a five-point seed, gave a slope near $0.0363$ for the
-means over $k=16,\ldots,20$. The fit ranges and comparison runs are
-recorded in \path{notes/const_regimes.md} in the accompanying repository.
-
-In a separate scan I sampled one uniform seed on the $2^{-44}$ grid for
-each $m=2,\dots,20$. On $2^{16}<n\le2^{17}$ the observed values of
-$E_n/\log_2 n$ were between $0.036$ and $0.053$. The maximum arc count
-error divided by $\log n$ ranged from $0.38$ to $0.56$ across those
-prefixes. The scanner, tie convention, and short exact-arithmetic checks
-are documented in \path{notes/const_report.md}.
-
 \paragraph{What is missing.}
-Proposition~\ref{prop:match-criterion} reduces the upper bound to
-controlling uncovered pairs of scales beyond a fixed transition band.
-Proving the upper bound would still leave the equality classification.
-The estimate concerns the accumulated effect of many insertions.
-The following experiments track this accumulation at a fixed scale.
+Proposition~\ref{prop:match-criterion} reduces the upper bound $1/18$ to controlling the
+scales not covered by a recent binary block, beyond a fixed transition band. I do not know
+how to control them. The difficulty is that the needed estimate concerns the accumulated
+effect of many insertions at a fixed scale, not a single greedy step.
 
-\paragraph{Detail energy over a round.}
-At a dyadic scale $s$, a \emph{round} is $1/s$ consecutive insertions.
-The binary phase formula in Proposition~\ref{prop:detail} gives peak
-detail $1/24$ and round mean $1/32$ for $s\le1/4$. Indeed the phase
-samples over one round traverse the uniform grid of step $s$ and
-the breakpoints of the piecewise-linear detail function lie on this
-grid. Thus the sample mean equals the trapezoidal integral, which is
-$2(\int_0^{1/4}p/6\,dp+\int_{1/4}^{1/2}1/24\,dp)=1/32$.
-
-The round-mean scan in \path{experiments/q1b_m2/lya3_report.md}
-contains 82 nonreference paths, including sampled, lattice, rational,
-and nearly binary starts. The runs reached $2^{17}$.
-At widths from $2^{-6}$ to $2^{-10}$ and lengths with $ns\ge32$,
-the mean of the sampled round means for the random starts was about
-$0.027$. At widths $s\le2^{-7}$ the largest sampled round mean
-across the 82 paths was about $1/24-0.0055$. The separate
-pair scan in \path{experiments/q1b_m2/lya5_report.md} used 11
-nearly binary and lattice starts, 128 sampled times per octave
-plus selected times, and widths with $ns\ge64$. The largest
-observed pair excess over $1/9$ was about $-0.0046$ after a
-transition band of four pairs. Before discarding that band it
-was about $0.033$.
-
-The cell-state regressions in \path{experiments/q1b_m2/lya6_report.md}
-used seven nonaligned paths, from $n=8192$ to $65536$, with four
-spatial shifts and four staggered schedules for the starting times.
-For $s=1/128$ and $s=1/256$, regressing the change of $F_s$ over
-a round on its starting value $c$ gave slopes near $-1$.
-At a given cell center, if the newly inserted points supply total
-tent weight $W$, the change is $W-1$. The fitted relation is
-therefore consistent with receiving weight $1-c$ on average.
-The residual correlations between cell-center states four cells
-apart were about $-0.024$.
-
-For the energy, the relevant variables are the cell means of
-$F_s^2/2$. The separate test in
-\path{experiments/q1b_m2/spatial_mixing_checks.py} estimates these
-means on a grid. For the tested nonaligned pair and triple,
-correlations of these cell means at separations of two or more
-cells had magnitude at most $0.02$ at $s=1/128,1/256$.
-In the test in \path{experiments/q1b_m2/cross_scale_sync_checks.py},
-the time standard deviation of $h_n(s)$
-decreased from $0.0061$ to $0.0015$ over the five widths
-$s=2^{-5},\ldots,2^{-9}$. The corresponding binary value stayed
-near $0.015$. For $1/s$ independent cell means of common variance,
-the standard deviation of their average is $\sqrt{s}$ times
-that of one cell mean. The observed decay is consistent with
-this comparison.
-
-These observations suggest estimating how closely a round cancels
-the starting deviation, and controlling the size and spatial
-correlations of the deviation it leaves. Round averages alone
-leave open the simultaneous scale bounds at individual lengths
-required by Proposition~\ref{prop:match-criterion}.
-
-\paragraph{Other routes.}
-Appendix~\ref{app:routes} gives two further sufficient conditions. One
-couples the sequence to a binary path. The other uses the energies at
-successive dyadic ancestors of a record time.
+\paragraph{Numerical observations (empirical, not proved).}
+These numbers come from double-precision experiments; the code and the recorded outputs are
+in the reproducibility archive. At each step the scan minimised the quadratic on each gap: for
+a gap of length $g$ with endpoint potentials $A,B$, the potential at distance $u$ from the left
+endpoint is $(1-u/g)A+(u/g)B-nu(g-u)$, with minimum at $u=g/2-(B-A)/(2ng)$ clipped to $[0,g]$.
+Ties were resolved by keeping the first candidate in cyclic order unless a later one improved
+the potential by more than $10^{-15}$.
+\begin{itemize}
+\item For $212$ two-point seeds $(0,\theta)$, with $\theta=p/q<\frac12$, $q<30$, or
+$\theta=i/200$, and $100$ sampled three-point seeds, run through $2^{16}$: the slopes of the
+octave maxima of $E_n$ against $\log_2n$, fitted over octaves $10$ to $16$, mostly lay between
+$0.036$ and $0.047$, below $1/18\approx0.0556$.
+\item Two runs through $2^{20}$, from a pair and from a five-point seed, gave a slope near
+$0.0363$ for the octave means over octaves $16$ to $20$.
+\item One uniform seed on the $2^{-44}$ grid for each $m=2,\dots,20$: on $2^{16}<n\le2^{17}$,
+$E_n/\log_2n$ lay between $0.036$ and $0.053$, and the maximum arc count error divided by
+$\log n$ between $0.38$ and $0.56$.
+\end{itemize}
 
 \subsection{Higher dimensions}
 Is $E_n=O((\log n)^2)$ for the kernel of Section~\ref{sec:torus} from every initial list?
@@ -1022,8 +984,8 @@ coordinate axis. A proof along these lines would separately need to bound
 the two marginal energies in the norm representation of $K_2$.
 
 On $\T^2$ the singleton-start sequence leaves rational coordinates
-after the first eight points. The exact cell calculation in
-\path{notes/hd5_proofs.md} gives the ninth point for every tie choice.
+after the first eight points. An exact computation in rational arithmetic (in the
+reproducibility archive; not formalised in Lean) gives the ninth point for every tie choice.
 One representative, relative to the first point, is
 $(\frac1{16}+a,\frac3{16}-a)$, where $a$ is the root of
 $512a^3+142a-1=0$ in $(1/256,1/128)$.
@@ -1037,12 +999,12 @@ a translate of a finite subgroup.
 The $n^{6/7}$ energy estimate uses the energy increment and the
 comparison of the potential with local averages at its minimum.
 Both have analogues for positive densities. Coordinate separation
-and the improved estimate in Appendix~\ref{app:torus} also use
+and the improved estimate in Section~\ref{app:torus} also use
 the kinks of the potential at the sites. The atomic structure may
 matter for the conjectured bound.
 
-The computation in \path{notes/hd6_report.md} certified the
-minimizers through length $4096$ for a singleton and two fixed
+\emph{Numerical observation (empirical, not proved).} A computation in the
+reproducibility archive certified the minimizers through length $4096$ for a singleton and two fixed
 five-point starts, one clustered and one dispersed. It then
 evaluated the energy using fixed-point coordinates with absolute
 error at most $4n^2/2^{50}$. Averaging $E_n/(\log n)^2$ over
@@ -1063,6 +1025,9 @@ block.
 \bibitem{Den2} K.~B.~Denkta\c{s}, \emph{Greedy $L^2$ sequences have logarithmic
 star discrepancy, with a Lean formalization} (2026), Zenodo,
 \href{https://doi.org/10.5281/zenodo.24556273}{doi:10.5281/zenodo.24556273}.
+\bibitem{Gra} C.~Graham, \emph{Irregularity of distribution in Wasserstein
+distance}, J. Fourier Anal. Appl. 26 (2020), 75.
+\href{https://doi.org/10.1007/s00041-020-09786-y}{doi:10.1007/s00041-020-09786-y}.
 \bibitem{Kri} R.~Kritzinger, \emph{Uniformly distributed sequences generated by
 a greedy minimization of the $L_2$ discrepancy}, Moscow J. Combin. Number
 Theory 11 (2022), 215--236.
@@ -1070,5 +1035,9 @@ Theory 11 (2022), 215--236.
 \bibitem{Pau} F.~Pausinger, \emph{Greedy energy minimization can count in binary:
 point charges and the van der Corput sequence}, Ann. Mat. Pura Appl. 200 (2021),
 165--186. \href{https://doi.org/10.1007/s10231-020-00990-7}{doi:10.1007/s10231-020-00990-7}.
+\bibitem{Pro} P.~D.~Proinov, \emph{On irregularities of distribution}, C. R. Acad.
+Bulgare Sci. 39 (1986), no.~9, 31--34.
+\bibitem{Sch} W.~M.~Schmidt, \emph{Irregularities of distribution VII}, Acta
+Arith. 21 (1972), 45--50. \href{https://doi.org/10.4064/aa-21-1-45-50}{doi:10.4064/aa-21-1-45-50}.
 \end{thebibliography}
 \end{document}

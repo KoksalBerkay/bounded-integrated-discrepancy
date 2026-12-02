@@ -194,7 +194,7 @@ square root improves the factor $h^{-3}$ to $h^{-2}$. The original point
 sum is at most $(3200/h^2)$ times the square root of the energy in
 \eqref{eq:strip-energy}. Changing the two coordinates in
 succession doubles this bound. If both square roots are at most
-$M$ through depth $d$, we obtain
+$M$ through depth $d$, this gives
 \[
 \bigl|E_j^{(h_{s+1})}-E_j^{(h_s)}\bigr|
 \le \frac{6400}{h_s^2} M p_j\qquad(0\le s<d).
@@ -220,13 +220,13 @@ E_j\le (m^2+j-m)h_d+
 Fix the horizon $n\ge\max(m,1)$ and put $\ell=\log(2n)$,
 $t=(\ell/n)^{1/6}$ and $V=nt$. Since $t\le1$, there is a
 dyadic width with $t/128<h_d\le t/64$.
-We have $t\ge 1/(2n)$ since $\ell\ge1/2$ and $n\ge1$.
+Here $t\ge 1/(2n)$ since $\ell\ge1/2$ and $n\ge1$.
 Also $d+1\le 2+\log(n/\ell)/(6\log 2)\le6\ell$,
 using $-\log\ell\le\log 2$ and $\log 2\ge2/3$.
 Thus $h_d>1/(256n)$ and the right side of
 \eqref{eq:strip-energy}, at any depth $s\le d$ and length $j\le n$,
 is at most $64Un+180n\ell\le(18U)^2 n\ell$.
-We can take $M=18U\sqrt{n\ell}$.
+One can take $M=18U\sqrt{n\ell}$.
 
 As in Theorem~\ref{thm:torus}, use the estimate only before
 an increasing step. At such a prefix $p_j<5/72$. The crude
