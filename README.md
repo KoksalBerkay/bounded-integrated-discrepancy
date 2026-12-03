@@ -20,6 +20,7 @@ bound for the product kernel on the two-dimensional torus. The sharp
 energy coefficient for arbitrary starts and a polylogarithmic torus
 bound remain open.
 
+[arXiv:2612.03754](https://arxiv.org/abs/2612.03754) ·
 [Zenodo (article, supplement, archive)](https://doi.org/10.5281/zenodo.24678609) ·
 [Article source](paper3/main.tex) · [Supplement source](paper3/supplement.tex) ·
 [Build and reproduction instructions](paper3/README.md)
