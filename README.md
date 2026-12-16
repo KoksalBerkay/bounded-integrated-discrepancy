@@ -1,5 +1,7 @@
 # Greedy discrepancy sequences
 
+[![Paperlane Lean: builds](https://pragyaangaur.dev/paperlane/lean/KoksalBerkay/bounded-integrated-discrepancy.svg)](https://pragyaangaur.dev/paperlane/lean/KoksalBerkay/bounded-integrated-discrepancy.html)
+
 Research papers, Lean 4 proofs, and reproducibility materials for greedy
 point sequences on the interval and circle.
 
